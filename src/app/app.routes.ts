@@ -1,0 +1,120 @@
+import type { Routes } from '@angular/router';
+import { authGuard, inicioGuard } from '@core/guards/auth.guard';
+import { papelEmAlgumaEquipeGuard, papelEquipeGuard } from '@core/guards/papel-equipe.guard';
+import { papelSistemaGuard } from '@core/guards/papel-sistema.guard';
+
+export const routes: Routes = [
+  { path: '', pathMatch: 'full', canActivate: [inicioGuard], children: [] },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('@layout/shell/shell').then((m) => m.Shell),
+    children: [
+      {
+        path: 'plataforma/empresas',
+        canActivate: [papelSistemaGuard('SuperAdmin')],
+        loadChildren: () =>
+          import('@features/plataforma/plataforma.routes').then((m) => m.plataformaRoutes),
+      },
+      {
+        path: 'empresa',
+        canActivate: [papelSistemaGuard('Admin')],
+        children: [
+          {
+            path: 'painel',
+            loadChildren: () =>
+              import('@features/painel-empresa/painel-empresa.routes').then(
+                (m) => m.painelEmpresaRoutes,
+              ),
+          },
+          {
+            path: 'equipes',
+            loadChildren: () =>
+              import('@features/equipes/equipes.routes').then((m) => m.equipesRoutes),
+          },
+          {
+            path: 'usuarios',
+            loadChildren: () =>
+              import('@features/usuarios/usuarios.routes').then((m) => m.usuariosRoutes),
+          },
+        ],
+      },
+      {
+        path: 'minhas-equipes',
+        canActivate: [papelEmAlgumaEquipeGuard('Diretor')],
+        loadChildren: () => import('@features/equipes/equipes.routes').then((m) => m.equipesRoutes),
+      },
+      {
+        path: 'minhas-acoes',
+        canActivate: [papelSistemaGuard('Usuario')],
+        loadChildren: () => import('@features/acoes/acoes.routes').then((m) => m.minhasAcoesRoutes),
+      },
+      {
+        path: 'equipes/:equipeId',
+        children: [
+          {
+            path: 'painel',
+            canActivate: [papelEquipeGuard(['Diretor'])],
+            loadChildren: () =>
+              import('@features/painel-equipe/painel-equipe.routes').then(
+                (m) => m.painelEquipeRoutes,
+              ),
+          },
+          {
+            path: 'documentos',
+            canActivate: [papelEquipeGuard(['Diretor'], { admin: true })],
+            loadChildren: () =>
+              import('@features/documentos/documentos.routes').then((m) => m.documentosRoutes),
+          },
+          {
+            path: 'assistente',
+            canActivate: [papelEquipeGuard(['Diretor', 'Colaborador'])],
+            loadChildren: () =>
+              import('@features/assistente/assistente.routes').then((m) => m.assistenteRoutes),
+          },
+          {
+            // Cada tela de decisões tem o seu próprio guard, no arquivo de rotas do módulo.
+            path: 'decisoes',
+            loadChildren: () =>
+              import('@features/decisoes/decisoes.routes').then((m) => m.decisoesRoutes),
+          },
+          {
+            path: 'minhas-decisoes',
+            loadChildren: () =>
+              import('@features/decisoes/decisoes.routes').then((m) => m.minhasDecisoesRoutes),
+          },
+          {
+            path: 'acoes',
+            canActivate: [papelEquipeGuard(['Diretor'])],
+            loadChildren: () => import('@features/acoes/acoes.routes').then((m) => m.acoesRoutes),
+          },
+          {
+            path: 'relatorios',
+            canActivate: [papelEquipeGuard(['Diretor'])],
+            loadChildren: () =>
+              import('@features/relatorios/relatorios.routes').then((m) => m.relatoriosRoutes),
+          },
+        ],
+      },
+      {
+        path: 'sem-permissao',
+        title: 'Sem permissão',
+        loadComponent: () => import('@layout/paginas/sem-permissao').then((m) => m.SemPermissao),
+      },
+    ],
+  },
+  {
+    path: '',
+    loadChildren: () => import('@features/acesso/acesso.routes').then((m) => m.acessoRoutes),
+  },
+  {
+    path: 'indisponivel',
+    title: 'Serviço indisponível',
+    loadComponent: () => import('@layout/paginas/indisponivel').then((m) => m.Indisponivel),
+  },
+  {
+    path: '**',
+    title: 'Página não encontrada',
+    loadComponent: () => import('@layout/paginas/nao-encontrada').then((m) => m.NaoEncontrada),
+  },
+];
