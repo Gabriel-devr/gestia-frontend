@@ -1,0 +1,63 @@
+<app-moldura-acesso>
+  @switch (situacao()) {
+    @case ('formulario') {
+      <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+        <div class="titulo">
+          <h1>Criar nova senha</h1>
+          <p>Ao salvar, a senha antiga deixa de funcionar.</p>
+        </div>
+        <div class="campos">
+          <app-campo rotulo="Nova senha" ajuda="Pelo menos 8 caracteres, com letras e números.">
+            <input
+              appEntrada
+              type="password"
+              formControlName="novaSenha"
+              autocomplete="new-password"
+              placeholder="Crie uma senha"
+              [readonly]="enviando()"
+            />
+          </app-campo>
+          <app-campo rotulo="Repita a nova senha">
+            <input
+              appEntrada
+              type="password"
+              formControlName="repetida"
+              autocomplete="new-password"
+              placeholder="Digite a mesma senha"
+              [readonly]="enviando()"
+            />
+          </app-campo>
+        </div>
+        <button
+          appBotao
+          type="submit"
+          variante="primario"
+          tamanho="grande"
+          [carregando]="enviando()"
+          rotuloCarregando="Salvando…"
+        >
+          Salvar senha
+        </button>
+      </form>
+    }
+    @case ('expirado') {
+      <div class="titulo">
+        <h1 #tituloFinal tabindex="-1">Este link não vale mais</h1>
+        <p>
+          Por segurança, cada link funciona uma vez e por pouco tempo. Peça outro para continuar.
+        </p>
+      </div>
+      <a appBotao variante="primario" tamanho="grande" routerLink="/esqueci-senha">
+        Pedir novo link
+      </a>
+      <p class="rodape"><a class="ligacao sozinha" routerLink="/login">Voltar para Entrar</a></p>
+    }
+    @case ('salva') {
+      <div class="titulo">
+        <h1 #tituloFinal tabindex="-1">Senha alterada</h1>
+        <p>Pronto. Agora entre com a senha nova.</p>
+      </div>
+      <a appBotao variante="primario" tamanho="grande" routerLink="/login">Entrar</a>
+    }
+  }
+</app-moldura-acesso>

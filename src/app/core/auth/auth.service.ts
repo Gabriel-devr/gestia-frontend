@@ -28,6 +28,7 @@ export interface EquipeDaSessao {
   equipeId: Id;
   nome: string;
   papel: PapelEquipe | null;
+  totalMembros: number;
 }
 
 interface DadosDaSessao {
@@ -140,9 +141,16 @@ export class AuthService {
   /** `/api/me` só traz vínculos, e o Admin não tem nenhum: para ele valem todas as da empresa. */
   private buscarEquipes(usuario: UsuarioAtual): Observable<EquipeDaSessao[]> {
     if (usuario.papelSistema !== 'Admin') return of(usuario.equipes);
-    return this.http
-      .get<EquipeResumo[]>(api('/equipes'))
-      .pipe(map((equipes) => equipes.map(({ id, nome }) => ({ equipeId: id, nome, papel: null }))));
+    return this.http.get<EquipeResumo[]>(api('/equipes')).pipe(
+      map((equipes) =>
+        equipes.map(({ id, nome, totalMembros }) => ({
+          equipeId: id,
+          nome,
+          papel: null,
+          totalMembros,
+        })),
+      ),
+    );
   }
 
   private aplicar(dados: DadosDaSessao): void {

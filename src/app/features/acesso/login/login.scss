@@ -1,0 +1,15 @@
+@use 'app/features/acesso/formulario' as f;
+
+@include f.pagina;
+
+.senha {
+  position: relative;
+
+  // Fica na linha do rótulo, mas vem depois do campo na ordem do teclado.
+  .ligacao {
+    position: absolute;
+    top: 0;
+    right: 0;
+    font: var(--tipo-rotulo);
+  }
+}

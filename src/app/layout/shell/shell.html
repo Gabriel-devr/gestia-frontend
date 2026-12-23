@@ -1,0 +1,25 @@
+@if (usuario(); as usuario) {
+  <a class="pular" href="#conteudo" (click)="irParaConteudo($event)">Pular para o conteúdo</a>
+  <app-menu-lateral [empresa]="empresa()" [grupos]="grupos()" [caminho]="caminho()" />
+  <header>
+    @if (equipeNoTopo(); as equipe) {
+      <app-seletor-equipe
+        [equipes]="equipes()"
+        [atual]="equipe"
+        [ehAdmin]="ehAdmin()"
+        (escolher)="trocarEquipe($event)"
+      />
+    } @else {
+      <div class="contexto">
+        <p>{{ ehPlataforma() ? 'Administração da plataforma' : 'Empresa' }}</p>
+        <strong>{{
+          ehPlataforma() ? 'Sem acesso ao conteúdo das empresas' : usuario.organizacaoNome
+        }}</strong>
+      </div>
+    }
+    <app-menu-usuario [usuario]="usuario" (sair)="sair()" />
+  </header>
+}
+<main #conteudo id="conteudo" tabindex="-1" [class.sem-margem]="semMargem()">
+  <router-outlet />
+</main>

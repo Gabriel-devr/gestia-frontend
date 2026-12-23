@@ -1,6 +1,13 @@
 import type { PainelEmpresa, PainelEquipe } from '@core/models';
 import { dia, noMesAtual } from '../banco/datas';
-import { maisRecentes, verAcao, verDecisao, verDocumento } from '../banco/visoes';
+import {
+  consultasNoMes,
+  maisAntigas,
+  maisRecentes,
+  verAcao,
+  verDecisao,
+  verDocumento,
+} from '../banco/visoes';
 import { rota, type Rota } from '../servidor/roteador';
 
 export const rotasPaineis: Rota[] = [
@@ -13,7 +20,7 @@ export const rotasPaineis: Rota[] = [
 
     const decisoesPendentes = daEquipe(banco.decisoes)
       .filter((d) => d.status === 'AguardandoAprovacao')
-      .sort(maisRecentes)
+      .sort(maisAntigas)
       .map((d) => verDecisao(banco, d));
     const acoesAtrasadas = acoes
       .filter((a) => (a.status === 'Aberta' || a.status === 'EmAndamento') && a.prazo < dia())
@@ -56,10 +63,12 @@ export const rotasPaineis: Rota[] = [
         usuarios: banco.usuarios.filter((u) => u.organizacaoId === ctx.organizacaoId).length,
         equipes: equipes.size,
         documentos: documentos.length,
-        consultasNoMes: daEmpresa(banco.consultas).filter((c) => noMesAtual(c.criadoEm)).length,
+        documentosNoMes: documentos.filter((d) => noMesAtual(d.criadoEm)).length,
+        consultasNoMes: consultasNoMes(banco, ctx.organizacaoId),
         decisoesNoMes: daEmpresa(banco.decisoes).filter((d) => noMesAtual(d.criadoEm)).length,
       },
       documentosComErro: documentos
+        .sort(maisRecentes)
         .map((d) => verDocumento(banco, d))
         .filter((d) => d.statusIndexacao === 'Erro'),
     };

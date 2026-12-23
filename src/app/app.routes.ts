@@ -1,4 +1,6 @@
+import { inject } from '@angular/core';
 import type { Routes } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
 import { authGuard, inicioGuard } from '@core/guards/auth.guard';
 import { papelEmAlgumaEquipeGuard, papelEquipeGuard } from '@core/guards/papel-equipe.guard';
 import { papelSistemaGuard } from '@core/guards/papel-sistema.guard';
@@ -15,6 +17,8 @@ const rotasDeDesenvolvimento: Routes = ngDevMode
       },
     ]
   : [];
+
+const naoEncontrada = () => import('@layout/paginas/nao-encontrada').then((m) => m.NaoEncontrada);
 
 export const routes: Routes = [
   ...rotasDeDesenvolvimento,
@@ -34,6 +38,12 @@ export const routes: Routes = [
         path: 'empresa',
         canActivate: [papelSistemaGuard('Admin')],
         children: [
+          {
+            path: 'boas-vindas',
+            title: 'Boas-vindas',
+            loadComponent: () =>
+              import('@features/acesso/boas-vindas/boas-vindas').then((m) => m.BoasVindas),
+          },
           {
             path: 'painel',
             loadChildren: () =>
@@ -122,6 +132,14 @@ export const routes: Routes = [
     loadChildren: () => import('@features/acesso/acesso.routes').then((m) => m.acessoRoutes),
   },
   {
+    // Quem entrou vê o aviso dentro da moldura, com o menu à mão.
+    path: '',
+    canMatch: [() => !!inject(AuthService).token()],
+    canActivate: [authGuard],
+    loadComponent: () => import('@layout/shell/shell').then((m) => m.Shell),
+    children: [{ path: '**', title: 'Página não encontrada', loadComponent: naoEncontrada }],
+  },
+  {
     path: 'indisponivel',
     title: 'Serviço indisponível',
     loadComponent: () => import('@layout/paginas/indisponivel').then((m) => m.Indisponivel),
@@ -129,6 +147,6 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'Página não encontrada',
-    loadComponent: () => import('@layout/paginas/nao-encontrada').then((m) => m.NaoEncontrada),
+    loadComponent: naoEncontrada,
   },
 ];

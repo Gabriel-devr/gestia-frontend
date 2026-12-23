@@ -14,6 +14,7 @@ export class BancoMock {
   readonly vinculos = this.tabelas.vinculos;
   readonly documentos = this.tabelas.documentos;
   readonly trechos = this.tabelas.trechos;
+  readonly perguntas = this.tabelas.perguntas;
   readonly consultas = this.tabelas.consultas;
   readonly decisoes = this.tabelas.decisoes;
   readonly acoes = this.tabelas.acoes;

@@ -13,7 +13,8 @@ export const FONTES: Fonte[] = [
     tipo: 'Procedimento',
     secao: 'passo 7',
     vigencia: 'Vigente',
-    enviadoPor: 'Marina Couto',
+    substituidoPor: null,
+    enviadoPor: { id: 'u2', nome: 'Marina Couto' },
     enviadoEm: '2026-03-10T13:00:00Z',
     trecho:
       'Aditivos de até R$ 50.000,00 podem ser aprovados diretamente pelo gestor do contrato, dispensada a revisão jurídica.',
@@ -37,11 +38,13 @@ export const FONTES: Fonte[] = [
     tipo: 'Norma',
     secao: 'seção 4.3',
     vigencia: 'Vigente',
-    enviadoPor: 'Marina Couto',
+    substituidoPor: null,
+    enviadoPor: { id: 'u2', nome: 'Marina Couto' },
     enviadoEm: '2026-03-12T13:00:00Z',
     trecho:
       'Aditivos com valor superior a R$ 50.000,00 serão submetidos ao Jurídico, que terá até 5 (cinco) dias úteis para emitir parecer.',
     antes: ['4.3 Aditivos contratuais.'],
+    depois: [],
   },
 ];
 
@@ -51,11 +54,16 @@ export const FONTE_SUBSTITUIDA: Fonte = {
   documentoId: 'd3',
   documentoTitulo: 'Política de Compras 2025',
   pagina: 11,
+  totalPaginas: 28,
+  enviadoPor: { id: 'u2', nome: 'Marina Couto' },
+  enviadoEm: '2025-01-14T13:00:00Z',
   tipo: 'Norma',
   secao: 'seção 4.3',
   vigencia: 'Substituido',
   trecho: 'Aditivos com valor superior a R$ 30.000,00 serão submetidos ao Jurídico.',
-  aviso: 'Substituída pela Política de Compras 2026 em 12/03/2026. Confira a versão vigente.',
+  substituidoPor: { titulo: 'Política de Compras 2026', em: '2026-03-12T13:00:00Z' },
+  antes: [],
+  depois: [],
 };
 
 export const RESPOSTA =

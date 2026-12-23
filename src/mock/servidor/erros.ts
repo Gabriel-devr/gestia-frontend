@@ -51,4 +51,5 @@ export const emailInvalido = (email: unknown) =>
   'Informe um e-mail válido.';
 
 export const senhaInvalida = (senha: unknown) =>
-  (typeof senha !== 'string' || senha.length < 8) && 'A senha precisa de pelo menos 8 caracteres.';
+  (typeof senha !== 'string' || !/^(?=.*\p{L})(?=.*\d).{8,}$/u.test(senha)) &&
+  'Use pelo menos 8 caracteres, com letras e números.';

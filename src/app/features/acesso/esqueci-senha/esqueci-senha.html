@@ -1,0 +1,55 @@
+<app-moldura-acesso>
+  @if (enviadoPara(); as email) {
+    <div class="titulo">
+      <h1 #tituloEnviado tabindex="-1">Confira seu e-mail</h1>
+      <p>Se houver uma conta com {{ email }}, o link chega em alguns minutos.</p>
+    </div>
+    <p class="espera">Não chegou? Procure na caixa de spam ou peça outro{{ espera() }}.</p>
+    <button
+      appBotao
+      type="button"
+      class="reenviar"
+      tamanho="grande"
+      [bloqueado]="!podeReenviar()"
+      [carregando]="enviando()"
+      rotuloCarregando="Enviando…"
+      (click)="enviar()"
+    >
+      Reenviar link
+    </button>
+    <p class="links">
+      <button type="button" class="ligacao" (click)="usarOutro()">Usar outro e-mail</button>
+      <a class="ligacao" routerLink="/login">Voltar para Entrar</a>
+    </p>
+  } @else {
+    <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      <div class="titulo">
+        <h1>Esqueci a senha</h1>
+        <p>Informe o e-mail da sua conta. Enviamos um link para você criar uma senha nova.</p>
+      </div>
+      <div class="campos">
+        <app-campo rotulo="E-mail">
+          <input
+            appEntrada
+            type="email"
+            formControlName="email"
+            autocomplete="username"
+            placeholder="nome@empresa.com.br"
+            [readonly]="enviando()"
+          />
+        </app-campo>
+      </div>
+      <button
+        appBotao
+        type="submit"
+        variante="primario"
+        tamanho="grande"
+        [carregando]="enviando()"
+        rotuloCarregando="Enviando…"
+      >
+        Enviar link
+      </button>
+    </form>
+    <p class="rodape">Lembrou a senha? <a class="ligacao" routerLink="/login">Entrar</a></p>
+  }
+</app-moldura-acesso>

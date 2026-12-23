@@ -1,0 +1,11 @@
+app-estado-erro {
+  max-width: 632px;
+}
+
+// Fora da moldura, o aviso fica no meio da janela.
+:host(.avulsa) {
+  display: grid;
+  place-content: center;
+  min-height: 100dvh;
+  padding: 24px;
+}

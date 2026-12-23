@@ -23,6 +23,7 @@ export interface PainelEmpresa {
     usuarios: number;
     equipes: number;
     documentos: number;
+    documentosNoMes: number;
     consultasNoMes: number;
     decisoesNoMes: number;
   };

@@ -2,6 +2,7 @@ import { DestroyRef, Directive, type DoCheck, inject, signal } from '@angular/co
 import {
   type AbstractControl,
   FormGroupDirective,
+  FormResetEvent,
   NgControl,
   type ValidationErrors,
 } from '@angular/forms';
@@ -37,7 +38,11 @@ export abstract class ControleDeCampo implements DoCheck {
     this.observado = controle;
     this.inscricao?.unsubscribe();
     if (!controle) return;
-    this.inscricao = merge(controle.events, controle.root.events).subscribe(() => this.atualizar());
+    this.inscricao = merge(controle.events, controle.root.events).subscribe((evento) => {
+      this.atualizar();
+      // O `resetForm` avisa antes de limpar o `submitted`.
+      if (evento instanceof FormResetEvent) queueMicrotask(() => this.atualizar());
+    });
     this.atualizar();
   }
 

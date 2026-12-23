@@ -6,7 +6,7 @@ import { lastValueFrom, toArray } from 'rxjs';
 import { DOC, EQUIPE } from '../banco/sementes/ids';
 import { type ClienteDeTeste, configurarMock, entrarComo, statusDe } from './api-de-teste';
 
-const DOCUMENTOS = `/equipes/${EQUIPE.operacoes}/documentos` as const;
+const DOCUMENTOS = `/equipes/${EQUIPE.compras}/documentos` as const;
 
 function formulario(nome = 'plano.pdf', tipoMime = MIME_PDF, titulo = 'Plano de contingência') {
   const dados = new FormData();
@@ -17,20 +17,20 @@ function formulario(nome = 'plano.pdf', tipoMime = MIME_PDF, titulo = 'Plano de 
 }
 
 describe('mock: documentos', () => {
-  let renata: ClienteDeTeste;
+  let beatriz: ClienteDeTeste;
 
   beforeEach(async () => {
     configurarMock();
-    renata = await entrarComo('renata@cedro.example');
+    beatriz = await entrarComo('beatriz');
   });
 
   afterEach(() => vi.restoreAllMocks());
 
   const buscar = async (id: string) =>
-    (await renata.get<Documento[]>(DOCUMENTOS)).find((d) => d.id === id);
+    (await beatriz.get<Documento[]>(DOCUMENTOS)).find((d) => d.id === id);
 
   it('passa de Pendente a Processando e a Indexado, e então responde perguntas', async () => {
-    const { id, statusIndexacao } = await renata.post<Documento>(DOCUMENTOS, formulario());
+    const { id, statusIndexacao } = await beatriz.post<Documento>(DOCUMENTOS, formulario());
     expect(statusIndexacao).toBe('Pendente');
 
     const inicio = Date.now();
@@ -39,7 +39,7 @@ describe('mock: documentos', () => {
     expect((await buscar(id))?.statusIndexacao).toBe('Processando');
 
     const perguntar = () =>
-      renata.post<Consulta>(`/equipes/${EQUIPE.operacoes}/consultas`, {
+      beatriz.post<Consulta>(`/equipes/${EQUIPE.compras}/consultas`, {
         pergunta: 'O que diz o plano de contingência?',
       });
     expect((await perguntar()).encontrouEvidencia).toBe(false);
@@ -50,7 +50,7 @@ describe('mock: documentos', () => {
   });
 
   it('falha a indexação de arquivos com "erro" no nome', async () => {
-    const { id } = await renata.post<Documento>(DOCUMENTOS, formulario('com-erro.pdf'));
+    const { id } = await beatriz.post<Documento>(DOCUMENTOS, formulario('com-erro.pdf'));
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 20_000);
     const documento = await buscar(id);
     expect(documento?.statusIndexacao).toBe('Erro');
@@ -63,7 +63,7 @@ describe('mock: documentos', () => {
         .post(api(DOCUMENTOS), formulario(), {
           observe: 'events',
           reportProgress: true,
-          headers: { Authorization: `Bearer ${renata.token}` },
+          headers: { Authorization: `Bearer ${beatriz.token}` },
         })
         .pipe(toArray()),
     );
@@ -73,39 +73,43 @@ describe('mock: documentos', () => {
   });
 
   it('recusa tipo errado e arquivo repetido', async () => {
-    expect(await statusDe(renata.post(DOCUMENTOS, formulario('foto.png', 'image/png')))).toBe(400);
-    await renata.post(DOCUMENTOS, formulario());
-    expect(await statusDe(renata.post(DOCUMENTOS, formulario()))).toBe(409);
+    expect(await statusDe(beatriz.post(DOCUMENTOS, formulario('foto.png', 'image/png')))).toBe(400);
+    await beatriz.post(DOCUMENTOS, formulario());
+    expect(await statusDe(beatriz.post(DOCUMENTOS, formulario()))).toBe(409);
   });
 
   it('a nova versão substitui a anterior, que não volta a valer', async () => {
-    const nova = await renata.post<Documento>(
-      `${DOCUMENTOS}/${DOC.rotas}/substituir`,
+    const nova = await beatriz.post<Documento>(
+      `${DOCUMENTOS}/${DOC.comprasContratos}/substituir`,
       formulario(),
     );
-    expect(nova.substituiDocumentoId).toBe(DOC.rotas);
-    expect((await buscar(DOC.rotas))?.status).toBe('Substituido');
-    const reativar = renata.patch(`${DOCUMENTOS}/${DOC.rotas}/status`, { status: 'Vigente' });
+    expect(nova.substituiDocumentoId).toBe(DOC.comprasContratos);
+    expect((await buscar(DOC.comprasContratos))?.status).toBe('Substituido');
+    const reativar = beatriz.patch(`${DOCUMENTOS}/${DOC.comprasContratos}/status`, {
+      status: 'Vigente',
+    });
     expect(await statusDe(reativar)).toBe(409);
   });
 
   it('documento revogado sai das respostas do assistente', async () => {
     const perguntar = () =>
-      renata.post<Consulta>(`/equipes/${EQUIPE.operacoes}/consultas`, {
-        pergunta: 'Qual é o peso máximo por doca no carregamento?',
+      beatriz.post<Consulta>(`/equipes/${EQUIPE.compras}/consultas`, {
+        pergunta: 'Quantas cotações uma compra acima de R$ 10 mil exige?',
       });
-    expect((await perguntar()).citacoes[0]?.documentoId).toBe(DOC.carregamento);
-    await renata.patch(`${DOCUMENTOS}/${DOC.carregamento}/status`, { status: 'Revogado' });
-    expect((await perguntar()).citacoes.map((c) => c.documentoId)).not.toContain(DOC.carregamento);
+    expect((await perguntar()).citacoes[0]?.documentoId).toBe(DOC.comprasPolitica);
+    await beatriz.patch(`${DOCUMENTOS}/${DOC.comprasPolitica}/status`, { status: 'Revogado' });
+    expect((await perguntar()).citacoes.map((c) => c.documentoId)).not.toContain(
+      DOC.comprasPolitica,
+    );
   });
 
   it('só Diretor da equipe e Admin enviam; membros apenas leem', async () => {
-    const diego = await entrarComo('diego@cedro.example');
-    const marcos = await entrarComo('marcos@cedro.example');
-    const paulo = await entrarComo('paulo@cedro.example');
-    expect(await statusDe(diego.post(DOCUMENTOS, formulario()))).toBe(403);
-    await expect(diego.get(DOCUMENTOS)).resolves.toBeTruthy();
-    await expect(marcos.post(DOCUMENTOS, formulario())).resolves.toBeTruthy();
-    expect(await statusDe(paulo.get(DOCUMENTOS))).toBe(403);
+    const rafael = await entrarComo('rafael');
+    const helena = await entrarComo('helena');
+    const camila = await entrarComo('camila');
+    expect(await statusDe(rafael.post(DOCUMENTOS, formulario()))).toBe(403);
+    await expect(rafael.get(DOCUMENTOS)).resolves.toBeTruthy();
+    await expect(helena.post(DOCUMENTOS, formulario())).resolves.toBeTruthy();
+    expect(await statusDe(camila.get(DOCUMENTOS))).toBe(403);
   });
 });

@@ -1,0 +1,21 @@
+@use 'app/features/acesso/formulario' as f;
+
+@include f.pagina;
+
+// Duas linhas sempre, para o botão não subir quando a contagem acaba.
+.espera {
+  min-height: 2lh;
+  margin-bottom: 24px;
+  color: var(--cor-texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
+button.reenviar.grande {
+  font: var(--tipo-corpo-destaque);
+}
+
+.links {
+  display: flex;
+  gap: 24px;
+  margin-top: 24px;
+}

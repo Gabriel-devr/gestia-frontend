@@ -1,0 +1,74 @@
+<svg viewBox="0 0 832 1280" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+<circle cx="90" cy="70" r="260" fill="var(--cor-amarelo)"/>
+<circle cx="790" cy="790" r="230" fill="var(--cor-laranja-profundo)"/>
+<rect x="192" y="266" width="466" height="1036" rx="6" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="4"/>
+<rect x="164" y="228" width="522" height="60" rx="10" fill="var(--cor-carvao)"/>
+<text x="194" y="279.9" font-family="var(--fonte-marca)" font-size="30" font-weight="700" fill="var(--cor-superficie)">Aurora Engenharia</text>
+<rect x="215.5" y="315.5" width="419" height="163" rx="10" fill="none" stroke="var(--cor-tinta)" stroke-width="3" stroke-dasharray="13"/>
+<path d="M262 397L306 397M284 375L284 419" fill="none" stroke="var(--cor-tinta)" stroke-width="5"/>
+<text x="330" y="412.64" font-family="var(--fonte-interface)" font-size="24" font-weight="600" fill="var(--cor-tinta)">Nova equipe</text>
+<rect x="214" y="500" width="422" height="170" rx="10" fill="var(--cor-lilas-claro)"/>
+<rect x="239.5" y="537.5" width="27" height="115" rx="4" fill="var(--cor-lilas)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="250" y="552" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="273.5" y="551.5" width="21" height="101" rx="4" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="281" y="566" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="301.5" y="529.5" width="33" height="123" rx="4" fill="var(--cor-laranja)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="315" y="544" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="341.5" y="559.5" width="21" height="93" rx="4" fill="var(--cor-amarelo)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="349" y="574" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="369.5" y="543.5" width="25" height="109" rx="4" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="379" y="558" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="226" y="652" width="398" height="6" rx="3" fill="var(--cor-tinta)"/>
+<text x="430" y="565.36" font-family="var(--fonte-interface)" font-size="26" font-weight="600" fill="var(--cor-tinta)">Jurídico</text>
+<circle cx="456" cy="606" r="24.5" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<text x="441.2" y="617.18" font-family="var(--fonte-interface)" font-size="18" font-weight="700" fill="var(--cor-tinta)">MC</text>
+<circle cx="502" cy="606" r="24.5" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<text x="489.51" y="617.18" font-family="var(--fonte-interface)" font-size="18" font-weight="700" fill="var(--cor-tinta)">RN</text>
+<rect x="214" y="690" width="422" height="170" rx="10" fill="var(--cor-menta-claro)"/>
+<rect x="239.5" y="735.5" width="35" height="107" rx="4" fill="var(--cor-menta)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="254" y="750" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="281.5" y="721.5" width="21" height="121" rx="4" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="289" y="736" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="309.5" y="747.5" width="21" height="95" rx="4" fill="var(--cor-lilas)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="317" y="762" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="337.5" y="729.5" width="31" height="113" rx="4" fill="var(--cor-amarelo)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="350" y="744" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="375.5" y="741.5" width="21" height="101" rx="4" fill="var(--cor-menta)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="383" y="756" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="226" y="842" width="398" height="6" rx="3" fill="var(--cor-tinta)"/>
+<text x="430" y="755.36" font-family="var(--fonte-interface)" font-size="26" font-weight="600" fill="var(--cor-tinta)">Compras</text>
+<circle cx="456" cy="796" r="24.5" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<text x="444.85" y="807.18" font-family="var(--fonte-interface)" font-size="18" font-weight="700" fill="var(--cor-tinta)">BL</text>
+<circle cx="502" cy="796" r="24.5" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<text x="487.91" y="807.18" font-family="var(--fonte-interface)" font-size="18" font-weight="700" fill="var(--cor-tinta)">TM</text>
+<circle cx="548" cy="796" r="24.5" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<text x="538.24" y="807.18" font-family="var(--fonte-interface)" font-size="18" font-weight="700" fill="var(--cor-tinta)">JP</text>
+<rect x="214" y="880" width="422" height="170" rx="10" fill="var(--cor-laranja-claro)"/>
+<rect x="239.5" y="935.5" width="21" height="97" rx="4" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="247" y="950" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="267.5" y="913.5" width="31" height="119" rx="4" fill="var(--cor-laranja)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="280" y="928" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="305.5" y="927.5" width="25" height="105" rx="4" fill="var(--cor-amarelo)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="315" y="942" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="337.5" y="917.5" width="21" height="115" rx="4" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="345" y="932" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="365.5" y="933.5" width="31" height="99" rx="4" fill="var(--cor-lilas)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<rect x="378" y="948" width="6" height="30" rx="3" fill="var(--cor-tinta)"/>
+<rect x="226" y="1032" width="398" height="6" rx="3" fill="var(--cor-tinta)"/>
+<text x="430" y="945.36" font-family="var(--fonte-interface)" font-size="26" font-weight="600" fill="var(--cor-tinta)">Projetos</text>
+<circle cx="456" cy="986" r="24.5" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<text x="443.84" y="997.18" font-family="var(--fonte-interface)" font-size="18" font-weight="700" fill="var(--cor-tinta)">AS</text>
+<circle cx="502" cy="986" r="24.5" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="3"/>
+<text x="491.38" y="997.18" font-family="var(--fonte-interface)" font-size="18" font-weight="700" fill="var(--cor-tinta)">LF</text>
+<rect x="592" y="36" width="132" height="166" rx="14" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="4" transform="rotate(10 658 119)"/>
+<rect x="621.72" y="56.93" width="70" height="12" rx="4" fill="var(--cor-tinta)" transform="rotate(10 656.72 62.93)"/>
+<rect x="617.3" y="84.46" width="92" height="9" rx="4" fill="var(--cor-borda-forte)" transform="rotate(10 663.3 88.96)"/>
+<rect x="614.29" y="100.8" width="76" height="9" rx="4" fill="var(--cor-borda-forte)" transform="rotate(10 652.29 105.3)"/>
+<rect x="603.74" y="121.8" width="104" height="20" rx="4" fill="var(--cor-amarelo)" transform="rotate(10 655.74 131.8)"/>
+<rect x="605.2" y="152.71" width="84" height="9" rx="4" fill="var(--cor-borda-forte)" transform="rotate(10 647.2 157.21)"/>
+<path d="M722 238C772 314 752 400 664 400" fill="none" stroke="var(--cor-tinta)" stroke-width="5" stroke-dasharray="15"/>
+<path d="M684 382L662 400L684 418" fill="none" stroke="var(--cor-tinta)" stroke-width="5"/>
+<circle cx="82" cy="398" r="40" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="4"/>
+<text x="62.51" y="413.28" font-family="var(--fonte-interface)" font-size="28" font-weight="700" fill="var(--cor-tinta)">HP</text>
+<path d="M136 398L182 398M164 380L184 398L164 416" fill="none" stroke="var(--cor-tinta)" stroke-width="5"/>
+</svg>

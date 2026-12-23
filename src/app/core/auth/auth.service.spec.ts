@@ -13,8 +13,8 @@ const MARINA: UsuarioAtual = {
   organizacaoId: 'o1',
   organizacaoNome: 'Empresa',
   equipes: [
-    { equipeId: 'e1', nome: 'Operações', papel: 'Diretor' },
-    { equipeId: 'e2', nome: 'Qualidade', papel: 'Colaborador' },
+    { equipeId: 'e1', nome: 'Operações', papel: 'Diretor', totalMembros: 8 },
+    { equipeId: 'e2', nome: 'Qualidade', papel: 'Colaborador', totalMembros: 3 },
   ],
 };
 
@@ -100,9 +100,11 @@ describe('AuthService', () => {
   it('dá ao Admin todas as equipes da empresa, sem papel', () => {
     const { auth, http } = montar();
     entrar(auth, http, { ...MARINA, papelSistema: 'Admin', equipes: [] });
-    http.expectOne(api('/equipes')).flush([{ id: 'e9', nome: 'Financeiro' }]);
+    http.expectOne(api('/equipes')).flush([{ id: 'e9', nome: 'Financeiro', totalMembros: 4 }]);
 
-    expect(auth.equipes()).toEqual([{ equipeId: 'e9', nome: 'Financeiro', papel: null }]);
+    expect(auth.equipes()).toEqual([
+      { equipeId: 'e9', nome: 'Financeiro', papel: null, totalMembros: 4 },
+    ]);
     expect(auth.papelNaEquipe()).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import type { DataHora, Id } from './comum';
-import type { EquipeDoUsuario, PapelEquipe } from './equipe';
+import type { EquipeDoUsuario, MinhaEquipe, PapelEquipe } from './equipe';
 
 export const PAPEIS_SISTEMA = ['SuperAdmin', 'Admin', 'Usuario'] as const;
 export type PapelSistema = (typeof PAPEIS_SISTEMA)[number];
@@ -16,7 +16,7 @@ export interface Usuario {
 /** Resposta de `GET /api/me`. */
 export interface UsuarioAtual extends Usuario {
   organizacaoNome: string | null;
-  equipes: EquipeDoUsuario[];
+  equipes: MinhaEquipe[];
 }
 
 /** Linha da tela Usuários do Admin. */

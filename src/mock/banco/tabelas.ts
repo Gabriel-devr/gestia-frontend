@@ -2,6 +2,7 @@ import type {
   DataHora,
   DataSemHora,
   Id,
+  NumerosDoPeriodo,
   Organizacao,
   PapelEquipe,
   PapelSistema,
@@ -15,7 +16,7 @@ import type {
 /** Linhas como no banco: só ids. Os nomes entram na montagem das respostas, em `visoes.ts`. */
 
 export interface LinhaOrganizacao extends Organizacao {
-  /** Uso fictício das empresas que só aparecem na tela do SuperAdmin. */
+  /** Uso fictício, somado ao que existe nas tabelas. */
   usoInicial: { usuarios: number; documentos: number; consultasNoMes: number };
 }
 
@@ -54,12 +55,15 @@ export interface LinhaDocumento {
   status: StatusDocumento;
   /** Momento em que entrou na fila. O status de indexação é calculado a partir dele. */
   naFilaDesde: number;
+  /** Duração da indexação, quando não é a padrão. */
+  segundosIndexando?: number;
   /** Preenchido quando a indexação deste documento termina em falha. */
   erroIndexacao: string | null;
   substituiDocumentoId: Id | null;
   nomeArquivo: string;
   mimeType: string;
   tamanhoBytes: number;
+  totalPaginas: number;
   enviadoPorId: Id;
   criadoEm: DataHora;
   arquivo?: File;
@@ -70,9 +74,23 @@ export interface LinhaTrecho {
   documentoId: Id;
   equipeId: Id;
   pagina: number;
+  /** Onde fica na página, como "seção 4.3". */
+  secao: string | null;
   conteudo: string;
+  /** Parágrafos vizinhos, para o trecho ser lido no contexto. */
+  antes: string[];
+  depois: string[];
   /** Frase que o assistente simulado escreve quando usa este trecho. */
   afirmacao: string;
+}
+
+/** Pergunta com resposta certa, para o mock responder como as telas do design. */
+export interface LinhaPergunta {
+  equipeId: Id;
+  pergunta: string;
+  trechoIds: Id[];
+  /** Aparece entre as sugestões do assistente. */
+  sugerida: boolean;
 }
 
 export interface LinhaConsulta {
@@ -122,6 +140,7 @@ export interface LinhaRelatorio {
   tipo: TipoRelatorio;
   periodoInicio: DataSemHora;
   periodoFim: DataSemHora;
+  numeros: NumerosDoPeriodo;
   conteudoMarkdown: string;
   trechoIds: Id[];
   geradoPorId: Id;
@@ -135,6 +154,7 @@ export interface Tabelas {
   vinculos: LinhaVinculo[];
   documentos: LinhaDocumento[];
   trechos: LinhaTrecho[];
+  perguntas: LinhaPergunta[];
   consultas: LinhaConsulta[];
   decisoes: LinhaDecisao[];
   acoes: LinhaAcao[];

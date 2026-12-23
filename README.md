@@ -44,10 +44,11 @@ Abra http://localhost:4200.
 
 ## Dados simulados
 
+- O conteúdo é o das telas do design, com as datas movidas para perto de hoje.
 - Tudo fica em memória: recarregar a página volta aos dados iniciais. A sessão continua, exceto a de quem foi cadastrado durante o teste.
 - Cada resposta leva 400 ms, e as permissões são conferidas como a API faria.
 - Um documento enviado leva cerca de 12 s para indexar. Com "erro" no nome do arquivo, a indexação falha.
-- O assistente procura palavras em comum com os documentos. "Qual é o prazo para pedir a devolução?" encontra resposta; "Qual é a política de férias?" não.
+- O assistente procura palavras em comum com os documentos. "Quem aprova um aditivo de contrato?" encontra resposta; "Qual é o limite de diária em viagem internacional?" não.
 - O link de "Esqueci a senha" aparece no console do navegador, porque nenhum e-mail é enviado.
 
 ## Estrutura
@@ -85,6 +86,8 @@ Use os aliases `@core`, `@shared`, `@features`, `@layout`, `@mock` e `@environme
 ### Construir uma tela
 
 As rotas e os guards já existem. Troque `PaginaProvisoria` pelo componente da tela em `features/<modulo>/<modulo>.routes.ts` e use o service de `data-access` do módulo.
+
+O layout dá 40 px de margem ao conteúdo. Uma tela que precise ir até as bordas declara `data: { semMargem: true }` na rota. O menu de cada papel fica em `layout/navegacao/menus.ts`.
 
 Os erros da API já são tratados: 401 volta ao login, 403 abre "Sem permissão" e os demais viram toast. Os services de formulário deixam a tela mostrar os erros de validação; use `lerProblema(erro)` para obter as mensagens por campo.
 

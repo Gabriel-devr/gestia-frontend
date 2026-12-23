@@ -26,9 +26,15 @@ function pessoaDaRota(ctx: Contexto): LinhaUsuario {
   return usuario;
 }
 
-/** O Admin alcança a empresa toda; o Diretor, só os colaboradores das equipes que dirige. */
+/**
+ * O Admin alcança a empresa toda. O Diretor, só os colaboradores das equipes que dirige, e nunca
+ * quem também dirige alguma: com a senha nova, ele poderia agir na outra equipe.
+ */
 function podeRedefinirSenha(ctx: Contexto, alvo: LinhaUsuario): boolean {
   if (ctx.ehAdmin) return true;
+  if (ctx.banco.equipes.some((e) => ctx.banco.vinculo(e.id, alvo.id)?.papel === 'Diretor')) {
+    return false;
+  }
   return ctx
     .equipesDirigidas()
     .some((e) => ctx.banco.vinculo(e.id, alvo.id)?.papel === 'Colaborador');
@@ -90,7 +96,9 @@ export const rotasUsuarios: Rota[] = [
   rota('PATCH', '/usuarios/:id/senha', 'empresa', (ctx) => {
     const alvo = pessoaDaRota(ctx);
     if (!podeRedefinirSenha(ctx, alvo)) {
-      throw semPermissao('Você só redefine a senha de colaboradores das equipes que dirige.');
+      throw semPermissao(
+        'Você só redefine a senha de colaboradores das suas equipes que não dirigem nenhuma. Nos outros casos, fale com o Admin.',
+      );
     }
     const { novaSenha } = ctx.corpo<{ novaSenha: string }>();
     validar({ novaSenha: senhaInvalida(novaSenha) });

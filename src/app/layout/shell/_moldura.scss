@@ -1,0 +1,31 @@
+// Medidas da moldura, iguais no layout pronto e no carregando, para nada se mover na troca.
+@mixin moldura {
+  display: grid;
+  grid-template:
+    'menu barra' var(--altura-barra)
+    'menu conteudo' 1fr / var(--largura-menu) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+@mixin lateral {
+  position: sticky;
+  top: 0;
+  z-index: 11;
+  grid-area: menu;
+  height: 100dvh;
+}
+
+@mixin barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  grid-area: barra;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  // O pixel de cima compensa a borda, para os itens ficarem no centro dos 64 px.
+  padding: 1px 40px 0;
+  border-bottom: 1px solid var(--cor-borda);
+  background: var(--cor-superficie);
+}

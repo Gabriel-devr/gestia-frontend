@@ -11,8 +11,13 @@ import { papelSistemaGuard } from './papel-sistema.guard';
 @Component({ template: '' })
 class Vazia {}
 
-const DIRIGE: EquipeDaSessao = { equipeId: 'dirige', nome: 'A', papel: 'Diretor' };
-const COLABORA: EquipeDaSessao = { equipeId: 'colabora', nome: 'B', papel: 'Colaborador' };
+const DIRIGE: EquipeDaSessao = { equipeId: 'dirige', nome: 'A', papel: 'Diretor', totalMembros: 2 };
+const COLABORA: EquipeDaSessao = {
+  equipeId: 'colabora',
+  nome: 'B',
+  papel: 'Colaborador',
+  totalMembros: 2,
+};
 
 const component = Vazia;
 const rotas = [
@@ -98,13 +103,15 @@ describe('guards', () => {
   it('papelEquipeGuard considera o papel na equipe da rota, não em outra', async () => {
     const { abrir, selecionarEquipe } = montar('Usuario', [DIRIGE, COLABORA]);
     expect(await abrir('/equipes/colabora/decisoes')).toBe('/sem-permissao');
-    expect(selecionarEquipe).not.toHaveBeenCalled();
+    expect(selecionarEquipe).toHaveBeenLastCalledWith('colabora');
     expect(await abrir('/equipes/dirige/decisoes')).toBe('/equipes/dirige/decisoes');
-    expect(selecionarEquipe).toHaveBeenCalledWith('dirige');
+    expect(selecionarEquipe).toHaveBeenLastCalledWith('dirige');
   });
 
   it('o Admin entra em Documentos da empresa, mas não em Decisões nem em outra empresa', async () => {
-    const { abrir } = montar('Admin', [{ equipeId: 'e1', nome: 'A', papel: null }]);
+    const { abrir } = montar('Admin', [
+      { equipeId: 'e1', nome: 'A', papel: null, totalMembros: 2 },
+    ]);
     expect(await abrir('/equipes/e1/documentos')).toBe('/equipes/e1/documentos');
     expect(await abrir('/equipes/e1/decisoes')).toBe('/sem-permissao');
     expect(await abrir('/equipes/alheia/documentos')).toBe('/sem-permissao');

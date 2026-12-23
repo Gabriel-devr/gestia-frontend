@@ -1,134 +1,70 @@
-import { diasAtras } from '../datas';
-import type { LinhaEquipe, LinhaOrganizacao, LinhaUsuario, LinhaVinculo } from '../tabelas';
-import { EQUIPE, ORG, PESSOA } from './ids';
+import { noDesign } from '../datas';
+import type { LinhaEquipe, LinhaOrganizacao } from '../tabelas';
+import { EQUIPE, guid, ORG } from './ids';
 
-/** Senha de todas as contas fictícias. O domínio .example é reservado e não recebe e-mail. */
-export const SENHA_PADRAO = 'gestia123';
+type Uso = LinhaOrganizacao['usoInicial'];
 
-const SEM_USO = { usuarios: 0, documentos: 0, consultasNoMes: 0 };
-
-export function criarOrganizacoes(): LinhaOrganizacao[] {
-  return [
-    {
-      id: ORG.cedro,
-      nome: 'Cedro Logística',
-      cnpj: '11.222.333/0001-81',
-      status: 'Ativa',
-      criadoEm: diasAtras(210),
-      usoInicial: SEM_USO,
-    },
-    {
-      id: ORG.aurora,
-      nome: 'Aurora Engenharia',
-      cnpj: '22.333.444/0001-81',
-      status: 'Ativa',
-      criadoEm: diasAtras(96),
-      usoInicial: { usuarios: 17, documentos: 42, consultasNoMes: 128 },
-    },
-    {
-      id: ORG.valeVerde,
-      nome: 'Vale Verde Alimentos',
-      cnpj: '33.444.555/0001-81',
-      status: 'Suspensa',
-      criadoEm: diasAtras(158),
-      usoInicial: { usuarios: 8, documentos: 23, consultasNoMes: 0 },
-    },
-    {
-      id: ORG.litoral,
-      nome: 'Clínica Litoral',
-      cnpj: '44.555.666/0001-81',
-      status: 'Ativa',
-      criadoEm: diasAtras(12),
-      usoInicial: { usuarios: 5, documentos: 6, consultasNoMes: 19 },
-    },
-  ];
+function empresa(
+  id: string,
+  nome: string,
+  cnpj: string,
+  cadastro: string,
+  [usuarios, documentos, consultasNoMes]: [number, number, number],
+  status: LinhaOrganizacao['status'] = 'Ativa',
+): LinhaOrganizacao {
+  const usoInicial: Uso = { usuarios, documentos, consultasNoMes };
+  return { id, nome, cnpj, status, criadoEm: noDesign(cadastro), usoInicial };
 }
 
-export function criarUsuarios(): LinhaUsuario[] {
-  const pessoa = (
-    id: string,
-    organizacaoId: string | null,
-    nome: string,
-    email: string,
-    dias: number,
-    outros: Partial<LinhaUsuario> = {},
-  ): LinhaUsuario => ({
-    id,
-    organizacaoId,
-    nome,
-    email,
-    senha: SENHA_PADRAO,
-    papelSistema: 'Usuario',
-    ativo: true,
-    criadoEm: diasAtras(dias),
-    ...outros,
-  });
-
+/**
+ * Os números completam o que já está nas tabelas: a Bosque tem 9 pessoas na tela do SuperAdmin,
+ * mas só uma existe de fato aqui. As consultas da Aurora são somadas em `index.ts`.
+ */
+export function criarOrganizacoes(): LinhaOrganizacao[] {
   return [
-    pessoa(PESSOA.helena, null, 'Helena Prado', 'helena@gestia.example', 240, {
-      papelSistema: 'SuperAdmin',
-    }),
-    pessoa(PESSOA.marcos, ORG.cedro, 'Marcos Teixeira', 'marcos@cedro.example', 210, {
-      papelSistema: 'Admin',
-    }),
-    pessoa(PESSOA.renata, ORG.cedro, 'Renata Lopes', 'renata@cedro.example', 205),
-    pessoa(PESSOA.diego, ORG.cedro, 'Diego Martins', 'diego@cedro.example', 180),
-    pessoa(PESSOA.camila, ORG.cedro, 'Camila Duarte', 'camila@cedro.example', 172),
-    pessoa(PESSOA.paulo, ORG.cedro, 'Paulo Nogueira', 'paulo@cedro.example', 95),
-    pessoa(PESSOA.lucas, ORG.cedro, 'Lucas Azevedo', 'lucas@cedro.example', 6),
-    pessoa(PESSOA.sonia, ORG.cedro, 'Sônia Barros', 'sonia@cedro.example', 204, { ativo: false }),
-    pessoa(PESSOA.beatriz, ORG.aurora, 'Beatriz Amaral', 'beatriz@aurora.example', 96, {
-      papelSistema: 'Admin',
-    }),
-    pessoa(PESSOA.otavio, ORG.valeVerde, 'Otávio Reis', 'otavio@valeverde.example', 158, {
-      papelSistema: 'Admin',
-    }),
+    empresa(ORG.aurora, 'Aurora Engenharia', '12.345.678/0001-90', '2025-01-08', [0, 0, 0]),
+    empresa(ORG.bosque, 'Bosque Paisagismo', '23.418.905/0001-12', '2026-05-19', [8, 30, 48]),
+    empresa(guid(4), 'Cia. do Grão Alimentos', '08.774.213/0001-55', '2025-03-14', [67, 148, 391]),
+    empresa(guid(5), 'Clínica Santa Rita', '31.902.664/0001-08', '2025-09-02', [28, 74, 126]),
+    empresa(
+      ORG.delta,
+      'Delta Logística',
+      '17.560.338/0001-71',
+      '2025-07-22',
+      [34, 52, 0],
+      'Suspensa',
+    ),
+    empresa(guid(6), 'Editora Pátio', '40.221.897/0001-34', '2026-02-11', [14, 96, 83]),
+    empresa(guid(7), 'Farol Contabilidade', '05.639.140/0001-26', '2025-10-06', [21, 117, 205]),
+    empresa(
+      guid(8),
+      'Instituto Girassol',
+      '28.115.472/0001-60',
+      '2026-03-30',
+      [12, 18, 0],
+      'Suspensa',
+    ),
+    empresa(guid(9), 'Moinho Santa Fé', '19.307.558/0001-43', '2025-11-17', [26, 63, 97]),
+    empresa(guid(10), 'Norte Energia Solar', '36.840.217/0001-09', '2026-01-26', [18, 45, 72]),
+    empresa(guid(11), 'Olaria do Vale', '14.092.763/0001-88', '2026-06-08', [7, 12, 15]),
+    empresa(guid(12), 'Rede Vida Farma', '09.531.426/0001-37', '2025-08-12', [53, 132, 318]),
   ];
 }
 
 export function criarEquipes(): LinhaEquipe[] {
   return [
-    {
-      id: EQUIPE.operacoes,
-      organizacaoId: ORG.cedro,
-      nome: 'Operações',
-      descricao: 'Docas, carregamento, rotas e devoluções.',
-      ativa: true,
-    },
-    {
-      id: EQUIPE.qualidade,
-      organizacaoId: ORG.cedro,
-      nome: 'Qualidade',
-      descricao: 'Inspeção de recebimento, indicadores e não conformidades.',
-      ativa: true,
-    },
-    {
-      id: EQUIPE.obras,
-      organizacaoId: ORG.aurora,
-      nome: 'Obras',
-      descricao: 'Acompanhamento dos canteiros.',
-      ativa: true,
-    },
+    equipe(EQUIPE.juridico, ORG.aurora, 'Jurídico', 'Contratos, pareceres e riscos'),
+    equipe(EQUIPE.compras, ORG.aurora, 'Compras', 'Cotações, fornecedores e pedidos'),
+    equipe(
+      EQUIPE.projetos,
+      ORG.aurora,
+      'Engenharia de Projetos',
+      'Projetos, memoriais e listas de materiais',
+    ),
+    equipe(EQUIPE.jardins, ORG.bosque, 'Jardins', 'Plantio, poda e irrigação'),
   ];
 }
 
-export function criarVinculos(): LinhaVinculo[] {
-  return [
-    vinculo(EQUIPE.operacoes, PESSOA.renata, 'Diretor', 205),
-    vinculo(EQUIPE.operacoes, PESSOA.diego, 'Colaborador', 180),
-    // Camila colabora em Operações e dirige Qualidade.
-    vinculo(EQUIPE.operacoes, PESSOA.camila, 'Colaborador', 172),
-    vinculo(EQUIPE.qualidade, PESSOA.camila, 'Diretor', 120),
-    vinculo(EQUIPE.qualidade, PESSOA.paulo, 'Colaborador', 95),
-    { ...vinculo(EQUIPE.operacoes, PESSOA.sonia, 'Colaborador', 204), saiuEm: diasAtras(40) },
-  ];
-}
-
-function vinculo(
-  equipeId: string,
-  usuarioId: string,
-  papel: LinhaVinculo['papel'],
-  dias: number,
-): LinhaVinculo {
-  return { equipeId, usuarioId, papel, entrouEm: diasAtras(dias), saiuEm: null };
+function equipe(id: string, organizacaoId: string, nome: string, descricao: string): LinhaEquipe {
+  return { id, organizacaoId, nome, descricao, ativa: true };
 }
