@@ -37,7 +37,7 @@ import { acomodar } from '@shared/util/acomodar';
 import { enquantoNaTela } from '@shared/util/enquanto-na-tela';
 import { focarPrimeiroErro } from '@shared/util/foco';
 import { preenchido } from '@shared/util/validadores';
-import { finalize, map, type Observable, of } from 'rxjs';
+import { finalize, map, type Observable, of, tap } from 'rxjs';
 import { DecisoesService } from '../data-access/decisoes.service';
 import { AdicionarFonte, type DadosAdicionarFonte } from './adicionar-fonte';
 import { daConsulta, daDecisao, type Origem, SEM_ORIGEM } from './origem';
@@ -149,6 +149,27 @@ export class ProporDecisao {
     });
   }
 
+  /**
+   * Pergunta antes de perder o que foi digitado. Não pergunta durante o envio, que segue sozinho,
+   * nem quando a saída não é escolha da pessoa: ao sair da conta ou ao perder o acesso.
+   */
+  podeSair(destino: string): boolean | Observable<boolean> {
+    const obrigada = !this.auth.token() || destino.startsWith('/sem-permissao');
+    const digitou =
+      this.form.dirty && Object.values(this.form.getRawValue()).some((texto) => texto.trim());
+    if (obrigada || this.enviando() || !digitou) return true;
+    return this.dialogos
+      .confirmar({
+        titulo: 'Sair sem enviar a proposta?',
+        detalhe: 'O que você escreveu será perdido.',
+        confirmar: 'Sair sem enviar',
+      })
+      .pipe(
+        // Um redirecionamento no caminho não deve perguntar de novo.
+        tap((sair) => sair && this.form.markAsPristine()),
+      );
+  }
+
   protected adicionarFonte(): void {
     const usuarioId = this.auth.usuario()?.id;
     if (!usuarioId || this.enviando()) return;
@@ -216,6 +237,7 @@ export class ProporDecisao {
       .pipe(finalize(() => this.enviando.set(false)))
       .subscribe({
         next: ({ id, equipeId, equipeNome }) => {
+          this.form.markAsPristine();
           this.seAindaAqui(() => {
             // Trocar de equipe no meio do envio reaproveita a tela para outra proposta.
             if (this.equipeId() !== equipeId) return;
