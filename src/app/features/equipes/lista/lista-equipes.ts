@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { booleanAttribute, Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import type { EquipeDetalhe, EquipeResumo } from '@core/models';
@@ -16,6 +16,7 @@ import { type Coluna, Tabela } from '@shared/ui/tabela/tabela';
 import { porNome } from '@shared/util/texto';
 import { EditarEquipe } from '../editar-equipe';
 
+/** Equipes da empresa, para o Admin, ou só as que a pessoa dirige. */
 @Component({
   selector: 'app-lista-equipes',
   imports: [
@@ -51,6 +52,9 @@ export class ListaEquipes {
   private readonly dialogos = inject(Dialogos);
   private readonly dialogosDeEquipe = inject(DialogosDeEquipe);
   private readonly router = inject(Router);
+
+  /** Vem da rota: quem abre é o Diretor, que não edita nome nem descrição. */
+  readonly daDirecao = input(false, { transform: booleanAttribute });
 
   protected readonly equipes = rxResource({ stream: () => this.service.listar() });
   protected readonly lista = computed(() =>
@@ -90,7 +94,17 @@ export class ListaEquipes {
   protected criar(): void {
     this.dialogosDeEquipe
       .criarEquipe()
-      .subscribe(({ id }) => void this.router.navigate(['/empresa/equipes', id]));
+      .subscribe(
+        ({ id }) =>
+          void this.router.navigate([
+            this.daDirecao() ? '/minhas-equipes' : '/empresa/equipes',
+            id,
+          ]),
+      );
+  }
+
+  protected cadastrar(): void {
+    this.dialogosDeEquipe.cadastrarMembro().subscribe(() => this.equipes.reload());
   }
 
   protected editar(equipe: EquipeResumo): void {

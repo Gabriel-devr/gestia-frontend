@@ -1,4 +1,4 @@
-<a class="voltar" routerLink="/empresa/equipes">
+<a class="voltar" [routerLink]="lista()">
   <app-icone nome="seta-esquerda" [tamanho]="14" />
   Voltar para Equipes
 </a>
@@ -13,7 +13,11 @@
 } @else {
   @if (dados(); as dados) {
     <app-cabecalho-pagina [titulo]="dados.nome" [descricao]="dados.descricao">
-      <button appBotao type="button" (click)="editar(dados)">Editar equipe</button>
+      @if (daDirecao()) {
+        <button appBotao type="button" (click)="cadastrar(dados)">Cadastrar membro</button>
+      } @else {
+        <button appBotao type="button" (click)="editar(dados)">Editar equipe</button>
+      }
       @if (membros().length) {
         <button appBotao variante="primario" type="button" (click)="adicionar(dados)">
           Adicionar membro
@@ -70,6 +74,20 @@
           {{ dataCurta(membro.entrouEm) }}
         </ng-template>
         <ng-template appCelula="acoes" [appCelulaDe]="membros()" let-membro>
+          @if (daDirecao()) {
+            @let motivo = porQueNaoRedefinir(membro);
+            <button
+              appBotao
+              variante="texto"
+              type="button"
+              [bloqueado]="!!motivo"
+              [appDica]="motivo"
+              [attr.aria-label]="'Redefinir senha de ' + membro.nome"
+              (click)="redefinirSenha(membro)"
+            >
+              Redefinir senha
+            </button>
+          }
           <button
             appBotao
             variante="texto"

@@ -1,5 +1,6 @@
 import {
   afterNextRender,
+  booleanAttribute,
   Component,
   computed,
   ElementRef,
@@ -8,7 +9,8 @@ import {
   input,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
 import type { EquipeDetalhe, Id, MembroEquipe } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { EquipesService } from '@shared/data-access/equipes.service';
@@ -19,6 +21,7 @@ import { TituloSecao } from '@shared/ui/cabecalho/titulo-secao';
 import { Chip } from '@shared/ui/chip/chip';
 import { ChipStatus } from '@shared/ui/chip/chip-status';
 import { Dialogos } from '@shared/ui/dialogo/dialogos';
+import { Dica } from '@shared/ui/dica/dica';
 import { Esqueleto } from '@shared/ui/estados/esqueleto';
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
 import { EstadoVazio } from '@shared/ui/estados/estado-vazio';
@@ -28,9 +31,13 @@ import { CelulaPessoa } from '@shared/ui/tabela/celula-pessoa';
 import { type Coluna, Tabela } from '@shared/ui/tabela/tabela';
 import { dataCurta } from '@shared/util/tempo';
 import { primeiroNome } from '@shared/util/texto';
+import { catchError, of } from 'rxjs';
 import { EditarEquipe } from '../editar-equipe';
 
-/** Quem participa de uma equipe, com que papel e desde quando. */
+/**
+ * Quem participa de uma equipe, com que papel e desde quando. O Admin edita a equipe; o Diretor
+ * cadastra pessoas nela e redefine a senha dos colaboradores.
+ */
 @Component({
   selector: 'app-detalhe-equipe',
   imports: [
@@ -40,6 +47,7 @@ import { EditarEquipe } from '../editar-equipe';
     CelulaPessoa,
     Chip,
     ChipStatus,
+    Dica,
     Esqueleto,
     EstadoErro,
     EstadoVazio,
@@ -57,10 +65,18 @@ export class DetalheEquipe {
   private readonly dialogosDeEquipe = inject(DialogosDeEquipe);
   private readonly notificacao = inject(NotificacaoService);
 
+  private readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly equipeId = input.required<Id>();
+  /** Vem da rota: quem abre é o Diretor. */
+  readonly daDirecao = input(false, { transform: booleanAttribute });
+
+  protected readonly lista = computed(() =>
+    this.daDirecao() ? '/minhas-equipes' : '/empresa/equipes',
+  );
 
   protected readonly equipe = rxResource({
     params: () => this.equipeId(),
@@ -102,20 +118,38 @@ export class DetalheEquipe {
       .subscribe((membro) => this.trocarMembros((atuais) => [...atuais, membro].sort(porPapel)));
   }
 
+  protected cadastrar({ id }: EquipeDetalhe): void {
+    // A pessoa pode ter ido para outra equipe que o Diretor dirige; a lista vem de novo da API.
+    this.dialogosDeEquipe.cadastrarMembro({ equipeId: id }).subscribe(() => this.equipe.reload());
+  }
+
+  /** Vazio quando pode. Quem dirige só outra equipe é recusado pela API, com a mesma explicação. */
+  protected porQueNaoRedefinir({ usuarioId, papel }: MembroEquipe): string {
+    if (usuarioId === this.auth.usuario()?.id) {
+      return 'Para trocar a sua, saia e use “Esqueci a senha”.';
+    }
+    return papel === 'Diretor' ? 'Só o Admin redefine a senha de quem dirige uma equipe.' : '';
+  }
+
+  protected redefinirSenha({ usuarioId, nome, email }: MembroEquipe): void {
+    this.dialogosDeEquipe.redefinirSenha({ id: usuarioId, nome, email }).subscribe();
+  }
+
   protected encerrar(equipe: EquipeDetalhe, membro: MembroEquipe): void {
     const nome = primeiroNome(membro.nome);
-    const saida = `${nome} deixa de acessar a equipe ${equipe.nome}. O que registrou continua na equipe`;
+    const euMesmo = membro.usuarioId === this.auth.usuario()?.id;
+    const saida = `${euMesmo ? 'Você' : nome} deixa de acessar a equipe ${equipe.nome}. O que registrou continua na equipe`;
     const semDirecao = ehUnicaDirecao(equipe.membros, membro);
     this.dialogos
       .confirmar({
-        titulo: `Encerrar o vínculo de ${membro.nome}?`,
+        titulo: euMesmo ? 'Encerrar o seu vínculo?' : `Encerrar o vínculo de ${membro.nome}?`,
         detalhe:
-          semDirecao || !membro.ativo
+          semDirecao || euMesmo || !membro.ativo
             ? `${saida}.`
             : `${saida}, e o usuário segue ativo na Gestia.`,
         ...(semDirecao && {
           aviso: {
-            titulo: `${nome} é a única pessoa na direção`,
+            titulo: euMesmo ? 'Só você dirige esta equipe' : `${nome} é a única pessoa na direção`,
             texto: `Sem diretor, ninguém aprova decisões em ${equipe.nome}. Se puder, adicione outro diretor antes.`,
           },
         }),
@@ -125,6 +159,17 @@ export class DetalheEquipe {
       })
       .subscribe((confirmou) => {
         if (!confirmou) return;
+        if (euMesmo) {
+          this.notificacao.sucesso('Vínculo encerrado', {
+            detalhe: `Você não participa mais da equipe ${equipe.nome}.`,
+          });
+          // A sessão ainda está sendo relida; o início decide para onde a pessoa pode ir.
+          this.auth
+            .recarregar()
+            .pipe(catchError(() => of(null)))
+            .subscribe(() => void this.router.navigateByUrl('/'));
+          return;
+        }
         this.trocarMembros((atuais) => atuais.filter((m) => m.usuarioId !== membro.usuarioId));
         this.devolverFoco();
         this.notificacao.sucesso('Vínculo encerrado', {
