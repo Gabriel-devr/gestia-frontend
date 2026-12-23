@@ -1,0 +1,175 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.campo-rotulo {
+  align-self: flex-start;
+  color: var(--cor-tinta);
+  font: var(--tipo-rotulo);
+}
+
+// A borda é uma sombra interna: engrossa no foco e no erro sem mover o texto.
+.campo-caixa {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: var(--raio-2);
+  background: var(--cor-superficie);
+  box-shadow: inset 0 0 0 1px var(--cor-borda-campo);
+  transition: box-shadow var(--tempo-cor) ease-out;
+
+  &:hover {
+    box-shadow: inset 0 0 0 1px var(--cor-tinta);
+  }
+
+  .campo-com-erro & {
+    box-shadow: inset 0 0 0 2px var(--cor-erro);
+  }
+
+  &:has(.campo-entrada:focus, .campo-selecao:focus, .campo-selecao[aria-expanded='true']) {
+    box-shadow: inset 0 0 0 2px var(--cor-azul);
+  }
+
+  // Com erro, a borda continua vermelha e o foco vira um anel por fora.
+  .campo-com-erro &:has(.campo-entrada:focus, .campo-selecao:focus) {
+    outline: 2px solid var(--cor-foco);
+    outline-offset: 2px;
+    box-shadow: inset 0 0 0 2px var(--cor-erro);
+  }
+
+  .campo-desabilitado & {
+    background: var(--cor-rebaixada);
+    box-shadow: inset 0 0 0 1px var(--cor-borda);
+  }
+}
+
+.campo-entrada {
+  flex: 1;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--cor-tinta);
+  font: var(--tipo-corpo);
+  appearance: none;
+
+  &::placeholder {
+    color: var(--cor-texto-terciario);
+    opacity: 1;
+  }
+
+  // O foco aparece na borda da caixa.
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+}
+
+textarea.campo-entrada {
+  min-height: 112px;
+  padding: 11px 12px;
+  resize: vertical;
+}
+
+.campo-icone {
+  margin-left: 12px;
+  color: var(--cor-texto-terciario);
+
+  ~ .campo-entrada {
+    padding-left: 0;
+  }
+}
+
+.campo-senha {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0 5px 0 -4px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-2);
+  background: none;
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--cor-tinta);
+  }
+
+  &:disabled {
+    color: var(--cor-texto-desabilitado);
+    cursor: not-allowed;
+  }
+}
+
+.campo-selecao {
+  .mat-mdc-select-trigger {
+    height: 44px;
+    padding: 0 12px;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+
+  // Troca o triângulo do Material pela seta do design.
+  .mat-mdc-select-arrow-wrapper {
+    height: auto;
+    transform: none;
+  }
+
+  .mat-mdc-select-arrow {
+    width: 20px;
+    height: 20px;
+    margin-left: 8px;
+    background: var(--cor-texto-secundario);
+    mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>');
+
+    svg {
+      display: none;
+    }
+  }
+}
+
+.campo-apoio {
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-legenda);
+}
+
+.campo-erro {
+  display: flex;
+  gap: 6px;
+  color: var(--cor-erro);
+
+  app-icone {
+    height: 1lh;
+    align-items: center;
+  }
+}
+
+.campo-desabilitado {
+  .campo-rotulo,
+  .campo-apoio,
+  .campo-entrada,
+  .campo-entrada::placeholder {
+    color: var(--cor-texto-desabilitado);
+  }
+
+  .campo-entrada {
+    cursor: not-allowed;
+  }
+}
