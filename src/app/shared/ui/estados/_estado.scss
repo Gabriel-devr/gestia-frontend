@@ -1,0 +1,36 @@
+@mixin bloco {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  min-height: 280px;
+  overflow: hidden;
+  padding-left: 40px;
+}
+
+@mixin texto {
+  display: flex;
+  flex: 0 1 328px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 32px 0;
+
+  p {
+    margin-top: 8px;
+    color: var(--cor-texto-secundario);
+  }
+}
+
+@mixin ilustracao {
+  align-self: flex-end;
+}
+
+@mixin acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+
+  &:empty {
+    display: none;
+  }
+}
