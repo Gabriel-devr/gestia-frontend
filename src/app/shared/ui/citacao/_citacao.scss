@@ -1,0 +1,11 @@
+// Marca-texto de 26 px por linha, com 2 px de papel entre as linhas.
+@mixin marca-texto {
+  padding: 2.7px 4px;
+  border-radius: 2px;
+  background: var(--cor-marca-texto);
+  color: var(--cor-tinta);
+  font: var(--tipo-trecho);
+  line-height: 28px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

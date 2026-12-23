@@ -1,0 +1,64 @@
+<app-painel-lateral
+  [rotulo]="'Trecho da fonte ' + fonte().ordem + ': ' + fonte().documentoTitulo"
+  (fechar)="aberta.set(null)"
+>
+  <div cabecalho class="cabecalho">
+    <span aria-hidden="true" [appMarcador]="fonte().ordem" ativo></span>
+    <div>
+      <h3>{{ fonte().documentoTitulo }}</h3>
+      <p class="legenda">{{ localizacao() }}</p>
+      @if (fonte().vigencia || fonte().enviadoPor) {
+        <p class="vigencia">
+          @if (fonte().vigencia; as vigencia) {
+            <app-chip-status [status]="vigencia" />
+          }
+          @if (fonte().enviadoPor; as pessoa) {
+            <span class="legenda">
+              Enviado por {{ pessoa }}
+              @if (fonte().enviadoEm; as data) {
+                em {{ data | date: 'dd/MM/yyyy' }}
+              }
+            </span>
+          }
+        </p>
+      }
+    </div>
+  </div>
+
+  <div class="pagina">
+    @for (paragrafo of fonte().antes; track $index) {
+      <p [class.titulo-do-trecho]="$first">{{ paragrafo }}</p>
+    }
+    <p class="citado">
+      <mark>{{ fonte().trecho }}</mark>
+    </p>
+    @for (paragrafo of fonte().depois; track $index) {
+      <p>{{ paragrafo }}</p>
+    }
+  </div>
+
+  <div rodape class="fontes">
+    <button
+      appBotaoIcone="seta-esquerda"
+      rotulo="Fonte anterior"
+      [disabled]="indice() === 0"
+      (click)="andar(-1)"
+    ></button>
+    <span aria-live="polite">Fonte {{ indice() + 1 }} de {{ fontes().length }}</span>
+    <button
+      appBotaoIcone="seta-direita"
+      rotulo="Próxima fonte"
+      [disabled]="indice() === fontes().length - 1"
+      (click)="andar(1)"
+    ></button>
+  </div>
+  <button
+    rodape
+    appBotao
+    type="button"
+    [variante]="varianteBotao()"
+    (click)="abrirDocumento.emit(fonte())"
+  >
+    Abrir documento na p. {{ fonte().pagina }}
+  </button>
+</app-painel-lateral>

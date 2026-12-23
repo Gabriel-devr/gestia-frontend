@@ -1,0 +1,39 @@
+<p class="resposta">
+  @for (segmento of segmentos(); track $index) {
+    @if (segmento.tipo === 'texto') {
+      <ng-container>{{ segmento.texto }}</ng-container>
+    } @else {
+      <button
+        type="button"
+        [appMarcador]="segmento.ordem"
+        [ativo]="aberta() === segmento.ordem"
+        [realcado]="apontada() === segmento.ordem"
+        [attr.aria-expanded]="aberta() === segmento.ordem"
+        (click)="aberta.set(segmento.ordem)"
+        (pointerenter)="apontada.set(segmento.ordem)"
+        (pointerleave)="apontada.set(null)"
+        (focus)="apontada.set(segmento.ordem)"
+        (blur)="apontada.set(null)"
+      ></button>
+    }
+  }
+</p>
+
+<section>
+  <header>
+    <h3>Fontes desta resposta</h3>
+    <span>{{ contagem() }}</span>
+  </header>
+  @for (fonte of fontes(); track fonte.ordem) {
+    <app-card-fonte
+      [fonte]="fonte"
+      [ativo]="aberta() === fonte.ordem"
+      [realcado]="apontada() === fonte.ordem"
+      (apontado)="apontada.set($event ? fonte.ordem : null)"
+      (verTrecho)="aberta.set(fonte.ordem)"
+      (abrirDocumento)="abrirDocumento.emit(fonte)"
+    />
+  }
+</section>
+
+<div class="acoes"><ng-content /></div>

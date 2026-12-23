@@ -1,0 +1,70 @@
+@use 'app/shared/ui/citacao/citacao' as c;
+
+:host {
+  display: contents;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  > .marcador {
+    margin-top: 5px;
+  }
+
+  > div {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+}
+
+.legenda {
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-legenda);
+}
+
+h3 + .legenda,
+.vigencia {
+  margin-top: 8px;
+}
+
+.vigencia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pagina {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-height: 100%;
+  padding: 24px 28px;
+  background: var(--cor-papel);
+
+  > p {
+    color: var(--cor-texto-secundario);
+    font: var(--tipo-trecho);
+  }
+
+  > .titulo-do-trecho {
+    color: var(--cor-tinta);
+  }
+
+  > .citado {
+    margin: 0 -4px;
+    line-height: 28px;
+  }
+}
+
+mark {
+  @include c.marca-texto;
+}
+
+.fontes {
+  display: flex;
+  align-items: center;
+  color: var(--cor-texto-secundario);
+}
