@@ -1,5 +1,12 @@
+import { mergeApplicationConfig } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
-import { appConfig } from './app/app.config';
+import { environment } from '@environments/environment';
 import { App } from './app/app';
+import { appConfig } from './app/app.config';
 
-bootstrapApplication(App, appConfig).catch((err) => console.error(err));
+async function iniciar(): Promise<void> {
+  const mock = environment.useMock ? [await environment.carregarMock()] : [];
+  await bootstrapApplication(App, mergeApplicationConfig(appConfig, { providers: mock }));
+}
+
+iniciar().catch((erro: unknown) => console.error(erro));
