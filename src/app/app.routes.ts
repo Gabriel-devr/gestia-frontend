@@ -3,7 +3,21 @@ import { authGuard, inicioGuard } from '@core/guards/auth.guard';
 import { papelEmAlgumaEquipeGuard, papelEquipeGuard } from '@core/guards/papel-equipe.guard';
 import { papelSistemaGuard } from '@core/guards/papel-sistema.guard';
 
+declare const ngDevMode: unknown;
+
+// No build de produção `ngDevMode` vale `false`, e a página nem entra no pacote.
+const rotasDeDesenvolvimento: Routes = ngDevMode
+  ? [
+      {
+        path: '_design',
+        title: 'Design system',
+        loadComponent: () => import('@features/design/design').then((m) => m.Design),
+      },
+    ]
+  : [];
+
 export const routes: Routes = [
+  ...rotasDeDesenvolvimento,
   { path: '', pathMatch: 'full', canActivate: [inicioGuard], children: [] },
   {
     path: '',
