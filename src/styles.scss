@@ -1,0 +1,20 @@
+@use '@angular/material' as mat;
+
+// Tema neutro do Material só para os componentes funcionarem.
+// As cores, fontes e medidas definitivas chegam com o design system.
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: mat.$azure-palette,
+      typography: system-ui,
+      density: 0,
+    )
+  );
+}
+
+body {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+}
