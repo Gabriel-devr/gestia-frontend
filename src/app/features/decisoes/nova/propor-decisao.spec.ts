@@ -22,7 +22,7 @@ const consulta = {
 describe('ProporDecisao', () => {
   const service = { consultaDeOrigem: vi.fn(), obter: vi.fn(), propor: vi.fn() };
   const dialogos = { abrir: vi.fn() };
-  const notificacao = { sucesso: vi.fn() };
+  const notificacao = { sucesso: vi.fn(), erro: vi.fn() };
 
   beforeEach(() => {
     vi.resetAllMocks();
@@ -66,7 +66,7 @@ describe('ProporDecisao', () => {
       raiz.querySelector<HTMLElement>('[type=submit]')!.click();
       await estavel();
     };
-    return { raiz, campo, preencher, enviar, estavel };
+    return { harness, raiz, campo, preencher, enviar, estavel };
   }
 
   it('abre com o contexto e as fontes da resposta e envia a proposta', async () => {
@@ -124,6 +124,36 @@ describe('ProporDecisao', () => {
     await enviar();
     expect(service.propor).toHaveBeenCalledOnce();
     expect(campo('titulo').readOnly).toBe(true);
+  });
+
+  it('avisa do envio sem tirar a pessoa da tela para onde ela foi', async () => {
+    const chegada = new Subject<Pick<Decisao, 'id' | 'equipeId' | 'equipeNome'>>();
+    service.propor.mockReturnValue(chegada);
+    const { harness, preencher, enviar } = await abrir();
+    await preencher('titulo', 'Título');
+    await preencher('justificativa', 'Porque sim');
+    await enviar();
+    await harness.navigateByUrl('/minhas-acoes');
+    expect(chegada.observed).toBe(true);
+    chegada.next({ id: 'd9', equipeId: 'e1', equipeNome: 'Compras' });
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/minhas-acoes');
+    expect(notificacao.sucesso).toHaveBeenCalledOnce();
+  });
+
+  it('avisa da recusa que chega depois de a pessoa sair da tela', async () => {
+    const chegada = new Subject<never>();
+    service.propor.mockReturnValue(chegada);
+    const { harness, preencher, enviar } = await abrir();
+    await preencher('titulo', 'Título');
+    await preencher('justificativa', 'Porque sim');
+    await enviar();
+    await harness.navigateByUrl('/minhas-acoes');
+    const corpo = { title: 'Dados inválidos', status: 400, errors: { titulo: ['Já existe.'] } };
+    chegada.error(new HttpErrorResponse({ status: 400, error: corpo }));
+    expect(notificacao.erro).toHaveBeenCalledWith('A decisão não foi enviada', {
+      detalhe: 'Já existe.',
+    });
   });
 
   it('remove e adiciona fontes, renumerando', async () => {

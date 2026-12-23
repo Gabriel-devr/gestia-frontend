@@ -3,6 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -36,6 +37,7 @@ import { PainelTrecho } from '@shared/ui/citacao/painel-trecho';
 import { Dialogos } from '@shared/ui/dialogo/dialogos';
 import { Esqueleto } from '@shared/ui/estados/esqueleto';
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
+import { enquantoNaTela } from '@shared/util/enquanto-na-tela';
 import { focarPrimeiroErro } from '@shared/util/foco';
 import { finalize, map, type Observable, of } from 'rxjs';
 import { DecisoesService } from '../data-access/decisoes.service';
@@ -77,7 +79,9 @@ export class ProporDecisao {
   private readonly notificacao = inject(NotificacaoService);
   private readonly documentos = inject(AbrirDocumentoService);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destruicao = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly seAindaAqui = enquantoNaTela();
 
   readonly equipeId = input.required<Id>();
   readonly consulta = input<Id>();
@@ -212,8 +216,12 @@ export class ProporDecisao {
       .pipe(finalize(() => this.enviando.set(false)))
       .subscribe({
         next: ({ id, equipeId, equipeNome }) => {
-          // Voltar depois do envio não deve reabrir o formulário já enviado.
-          void this.router.navigate(['/equipes', equipeId, 'decisoes', id], { replaceUrl: true });
+          this.seAindaAqui(() => {
+            // Trocar de equipe no meio do envio reaproveita a tela para outra proposta.
+            if (this.equipeId() !== equipeId) return;
+            // Voltar depois do envio não deve reabrir o formulário já enviado.
+            void this.router.navigate(['/equipes', equipeId, 'decisoes', id], { replaceUrl: true });
+          });
           this.notificacao.sucesso('Decisão enviada', {
             detalhe: `O diretor de ${equipeNome} já pode avaliar.`,
           });
@@ -226,6 +234,13 @@ export class ProporDecisao {
   private mostrarErros(erro: unknown): void {
     const problema = lerProblema(erro);
     if (problema.status !== 400) return;
+    if (this.destruicao.destroyed) {
+      // Sem o formulário para mostrar o motivo, o aviso é o único jeito de saber que não foi.
+      this.notificacao.erro('A decisão não foi enviada', {
+        detalhe: Object.values(problema.errors ?? {})[0]?.[0] ?? problema.detail,
+      });
+      return;
+    }
     const gerais: string[] = [];
     for (const [nome, mensagens] of Object.entries(problema.errors ?? {})) {
       const texto = mensagens.join(' ');
