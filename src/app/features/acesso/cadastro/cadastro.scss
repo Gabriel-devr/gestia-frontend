@@ -1,0 +1,18 @@
+@use 'app/features/acesso/formulario' as f;
+
+@include f.pagina(20px);
+
+.grupo {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 20px;
+
+  h2 {
+    font: var(--tipo-titulo-4);
+  }
+
+  p {
+    margin-top: 2px;
+    color: var(--cor-texto-secundario);
+  }
+}

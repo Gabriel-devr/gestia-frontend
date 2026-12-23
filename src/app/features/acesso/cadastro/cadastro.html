@@ -1,0 +1,88 @@
+<app-moldura-acesso cena="cadastro">
+  <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+    <div class="titulo">
+      <h1>Criar conta</h1>
+      <p>A conta é da empresa, e você entra como admin.</p>
+    </div>
+
+    @if (cnpjEmUso()) {
+      <app-alerta titulo="Esta empresa já tem conta na Gestia">
+        Se você trabalha nela, peça acesso ao admin. Se o CNPJ é da sua empresa e ninguém criou a
+        conta, fale com o suporte.
+      </app-alerta>
+    }
+
+    <div class="grupo" formGroupName="empresa">
+      <app-campo rotulo="Nome da empresa">
+        <input
+          appEntrada
+          formControlName="nome"
+          autocomplete="organization"
+          placeholder="Ex.: Aurora Engenharia"
+          [readonly]="enviando()"
+        />
+      </app-campo>
+      <app-campo rotulo="CNPJ" ajuda="Digite só os números; a pontuação entra sozinha.">
+        <input
+          appEntrada
+          appMascaraCnpj
+          formControlName="cnpj"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="00.000.000/0000-00"
+          [readonly]="enviando()"
+        />
+      </app-campo>
+    </div>
+
+    <div class="grupo" formGroupName="admin" role="group" aria-labelledby="seu-acesso">
+      <div>
+        <h2 id="seu-acesso">Seu acesso</h2>
+        <p>O admin cuida das equipes, das pessoas e do acervo.</p>
+      </div>
+      <app-campo rotulo="Seu nome">
+        <input
+          appEntrada
+          formControlName="nome"
+          autocomplete="name"
+          placeholder="Nome e sobrenome"
+          [readonly]="enviando()"
+        />
+      </app-campo>
+      <app-campo rotulo="E-mail">
+        <input
+          appEntrada
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          placeholder="nome@empresa.com.br"
+          [readonly]="enviando()"
+        />
+      </app-campo>
+      <app-campo rotulo="Senha" ajuda="Pelo menos 8 caracteres, com letras e números.">
+        <input
+          appEntrada
+          type="password"
+          formControlName="senha"
+          autocomplete="new-password"
+          placeholder="Crie uma senha"
+          [readonly]="enviando()"
+        />
+      </app-campo>
+    </div>
+
+    <button
+      appBotao
+      type="submit"
+      variante="primario"
+      tamanho="grande"
+      [carregando]="enviando()"
+      rotuloCarregando="Criando conta…"
+    >
+      Criar conta
+    </button>
+  </form>
+
+  <p class="rodape">Já tem conta? <a class="ligacao" routerLink="/login">Entrar</a></p>
+</app-moldura-acesso>

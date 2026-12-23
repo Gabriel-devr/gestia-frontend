@@ -1,0 +1,25 @@
+<section class="abertura">
+  <div>
+    <h1>Boas-vindas, {{ primeiroNome() }}</h1>
+    <p>
+      A conta da {{ empresa() }} está pronta. Comece pela primeira equipe: é nela que ficam os
+      documentos, as pessoas e as decisões.
+    </p>
+    <a appBotao variante="primario" routerLink="/empresa/equipes">Criar equipe</a>
+  </div>
+  <app-ilustracao nome="conta-criada" [empresa]="empresa()" />
+</section>
+
+<h2 id="proximos-passos">Próximos passos</h2>
+<ol aria-labelledby="proximos-passos">
+  @for (passo of passos; track passo.titulo) {
+    <li>
+      <span class="numero" aria-hidden="true">{{ $index + 1 }}</span>
+      <div>
+        <h3>{{ passo.titulo }}</h3>
+        <p>{{ passo.descricao }}</p>
+      </div>
+      <span class="quando">{{ passo.quando }}</span>
+    </li>
+  }
+</ol>

@@ -39,6 +39,12 @@ export const routes: Routes = [
         canActivate: [papelSistemaGuard('Admin')],
         children: [
           {
+            path: 'boas-vindas',
+            title: 'Boas-vindas',
+            loadComponent: () =>
+              import('@features/acesso/boas-vindas/boas-vindas').then((m) => m.BoasVindas),
+          },
+          {
             path: 'painel',
             loadChildren: () =>
               import('@features/painel-empresa/painel-empresa.routes').then(

@@ -18,7 +18,7 @@ export const acessoRoutes: Routes = [
     path: 'cadastro',
     title: 'Criar conta',
     canActivate: [visitanteGuard],
-    component: PaginaProvisoria,
+    loadComponent: () => import('./cadastro/cadastro').then((m) => m.Cadastro),
   },
   {
     path: 'esqueci-senha',
