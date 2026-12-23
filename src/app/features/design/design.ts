@@ -134,8 +134,8 @@ export class Design {
 
   protected readonly formulario = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
-    preenchido: new FormControl('marina.couto@aurora.com.br'),
-    invalido: new FormControl('marina.couto@aurora', Validators.pattern(/\.\w+$/)),
+    preenchido: new FormControl('nome@empresa.com.br'),
+    invalido: new FormControl('nome@empresa', Validators.pattern(/\.\w+$/)),
     desabilitado: new FormControl({ value: '', disabled: true }),
     senha: new FormControl('', [Validators.required, Validators.minLength(8)]),
     senhaCurta: new FormControl('gestia', Validators.minLength(8)),
