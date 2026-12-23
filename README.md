@@ -87,6 +87,8 @@ Use os aliases `@core`, `@shared`, `@features`, `@layout`, `@mock` e `@environme
 
 As rotas e os guards já existem. Troque `PaginaProvisoria` pelo componente da tela em `features/<modulo>/<modulo>.routes.ts` e use o service de `data-access` do módulo.
 
+O layout dá 40 px de margem ao conteúdo. Uma tela que precise ir até as bordas declara `data: { semMargem: true }` na rota. O menu de cada papel fica em `layout/navegacao/menus.ts`.
+
 Os erros da API já são tratados: 401 volta ao login, 403 abre "Sem permissão" e os demais viram toast. Os services de formulário deixam a tela mostrar os erros de validação; use `lerProblema(erro)` para obter as mensagens por campo.
 
 ## Trocar o mock pela API
