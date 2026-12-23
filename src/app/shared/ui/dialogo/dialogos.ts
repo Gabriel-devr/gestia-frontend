@@ -1,7 +1,9 @@
 import type { ComponentType } from '@angular/cdk/portal';
 import { inject, Injectable } from '@angular/core';
 import { MatDialog, type MatDialogConfig, type MatDialogRef } from '@angular/material/dialog';
-import { map, type Observable } from 'rxjs';
+import { NavigationStart, Router } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
+import { filter, map, merge, type Observable } from 'rxjs';
 import { Confirmacao, type DadosConfirmacao } from './confirmacao';
 
 const PADRAO = {
@@ -18,6 +20,15 @@ const PADRAO = {
 @Injectable({ providedIn: 'root' })
 export class Dialogos {
   private readonly dialog = inject(MatDialog);
+
+  constructor() {
+    // Um diálogo não pode ficar sobre a tela de login nem sobre a de sem permissão, para onde um
+    // 401 ou um 403 leva. Ouvir daqui deixa o Material fora do pacote inicial.
+    const recusa = inject(Router).events.pipe(
+      filter((e) => e instanceof NavigationStart && e.url.startsWith('/sem-permissao')),
+    );
+    merge(inject(AuthService).encerrada, recusa).subscribe(() => this.dialog.closeAll());
+  }
 
   /** Formulário em diálogo, de 560 px. */
   abrir<C, R = unknown, D = unknown>(

@@ -5,7 +5,7 @@ import { AuthService } from '@core/auth/auth.service';
 import type { Decisao } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import type { OpcoesToast } from '@core/notificacoes/toast';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { DecisoesService } from '../data-access/decisoes.service';
 import { AvaliarDecisao } from './avaliar-decisao';
 
@@ -45,7 +45,7 @@ describe('AvaliarDecisao', () => {
         { provide: NotificacaoService, useValue: notificacao },
         {
           provide: AuthService,
-          useValue: { usuario: () => ({ id: 'p1', nome: 'Marina Couto' }) },
+          useValue: { encerrada: NEVER, usuario: () => ({ id: 'p1', nome: 'Marina Couto' }) },
         },
       ],
     });

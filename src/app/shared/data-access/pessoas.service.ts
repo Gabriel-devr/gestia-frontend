@@ -34,7 +34,7 @@ export class PessoasService {
     return this.http.patch<void>(
       api(`/usuarios/${usuarioId}/senha`),
       { novaSenha },
-      { context: tratarNaTela(400) },
+      { context: tratarNaTela(400, 403, 409) },
     );
   }
 }

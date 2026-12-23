@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { DialogosDeEquipe } from '@shared/equipes/dialogos-de-equipe';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { PainelEmpresaService } from './data-access/painel-empresa.service';
 import { PainelDaEmpresa } from './painel-empresa';
 
@@ -34,7 +34,10 @@ describe('PainelDaEmpresa', () => {
         { provide: DialogosDeEquipe, useValue: {} },
         {
           provide: AuthService,
-          useValue: { usuario: signal({ nome: 'Helena Prado', organizacaoNome: 'Aurora' }) },
+          useValue: {
+            encerrada: NEVER,
+            usuario: signal({ nome: 'Helena Prado', organizacaoNome: 'Aurora' }),
+          },
         },
       ],
     });

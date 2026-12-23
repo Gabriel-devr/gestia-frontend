@@ -6,7 +6,7 @@ import type { ProblemDetails } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { EquipesService } from '@shared/data-access/equipes.service';
 import { PessoasService } from '@shared/data-access/pessoas.service';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { DialogosDeEquipe } from './dialogos-de-equipe';
 
 const ANA = { id: 'ana', nome: 'Ana Dias', email: 'ana@x.com.br' };
@@ -61,6 +61,7 @@ describe('DialogosDeEquipe', () => {
         {
           provide: AuthService,
           useValue: {
+            encerrada: NEVER,
             equipes: equipesDaSessao,
             usuario: signal({ id: 'eu' }),
             papelSistema: signal('Admin'),
@@ -170,6 +171,23 @@ describe('DialogosDeEquipe', () => {
     expect(pessoas.redefinirSenha).toHaveBeenCalledWith('ana', SENHA);
     expect(JSON.stringify(notificacao.sucesso.mock.calls)).not.toContain(SENHA);
   });
+
+  it.each([403, 409])(
+    'no %s, mostra o motivo da API no diálogo, que continua aberto',
+    async (status) => {
+      pessoas.redefinirSenha.mockReturnValue(
+        falha({ status, title: 'Recusado', detail: 'Fale com o Admin.' }),
+      );
+      TestBed.inject(DialogosDeEquipe).redefinirSenha(ANA).subscribe();
+      await estavel();
+      digitar('[formcontrolname=novaSenha]', SENHA);
+      await enviar();
+      const alerta = dialogo().querySelector('app-alerta')!;
+      expect(alerta.textContent).toContain('A senha não foi redefinida');
+      expect(alerta.textContent).toContain('Fale com o Admin.');
+      expect(document.activeElement).toBe(alerta);
+    },
+  );
 
   describe('criar equipe', () => {
     const marcar = async (indice: number) => {

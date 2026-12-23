@@ -1,9 +1,19 @@
-import { Component, ElementRef, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { lerProblema, mensagemDoErro } from '@core/http/problema';
 import type { PessoaDaEmpresa } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { PessoasService } from '@shared/data-access/pessoas.service';
+import { Alerta } from '@shared/ui/alerta/alerta';
 import { Botao } from '@shared/ui/botao/botao';
 import { Campo } from '@shared/ui/campo/campo';
 import { Entrada } from '@shared/ui/campo/entrada';
@@ -15,7 +25,7 @@ import { mostrarErrosDaApi, senhaForte } from '@shared/util/validadores';
 /** Troca a senha de outra pessoa, que a esqueceu. Abra por `DialogosDeEquipe`. */
 @Component({
   selector: 'app-redefinir-senha-de-membro',
-  imports: [Botao, Campo, CelulaPessoa, Dialogo, Entrada, ReactiveFormsModule],
+  imports: [Alerta, Botao, Campo, CelulaPessoa, Dialogo, Entrada, ReactiveFormsModule],
   template: `
     <app-dialogo
       titulo="Redefinir senha"
@@ -23,6 +33,9 @@ import { mostrarErrosDaApi, senhaForte } from '@shared/util/validadores';
       [ocupado]="enviando()"
     >
       <form id="redefinir-senha" [formGroup]="formulario" (ngSubmit)="enviar()">
+        @if (recusa(); as motivo) {
+          <app-alerta titulo="A senha não foi redefinida">{{ motivo }}</app-alerta>
+        }
         <app-celula-pessoa [nome]="pessoa.nome" [email]="pessoa.email" />
         <app-campo
           rotulo="Nova senha"
@@ -71,10 +84,14 @@ export class RedefinirSenhaDeMembro {
   private readonly pessoas = inject(PessoasService);
   private readonly notificacao = inject(NotificacaoService);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+  private readonly alerta = viewChild(Alerta);
   protected readonly ref = inject<MatDialogRef<RedefinirSenhaDeMembro, boolean>>(MatDialogRef);
   protected readonly pessoa = inject<PessoaDaEmpresa>(MAT_DIALOG_DATA);
 
   protected readonly enviando = signal(false);
+  /** Motivo da API que não é de um campo, como não poder redefinir a senha desta pessoa. */
+  protected readonly recusa = signal<string | null>(null);
   protected readonly formulario = inject(NonNullableFormBuilder).group({
     novaSenha: ['', senhaForte],
   });
@@ -86,6 +103,7 @@ export class RedefinirSenhaDeMembro {
       return;
     }
     this.enviando.set(true);
+    this.recusa.set(null);
     const { novaSenha } = this.formulario.getRawValue();
     this.pessoas.redefinirSenha(this.pessoa.id, novaSenha).subscribe({
       next: () => {
@@ -96,7 +114,12 @@ export class RedefinirSenhaDeMembro {
       },
       error: (erro: unknown) => {
         this.enviando.set(false);
-        if (mostrarErrosDaApi(this.formulario, erro)) focarPrimeiroErro(this.elemento);
+        if (mostrarErrosDaApi(this.formulario, erro)) {
+          focarPrimeiroErro(this.elemento);
+        } else if ([400, 403, 409].includes(lerProblema(erro).status)) {
+          this.recusa.set(mensagemDoErro(erro));
+          afterNextRender(() => this.alerta()?.focar(), { injector: this.injector });
+        }
       },
     });
   }
