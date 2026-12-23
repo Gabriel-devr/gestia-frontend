@@ -11,8 +11,21 @@
   box-shadow: var(--sombra-sobreposta);
   outline: none;
 
+  // Em transição, para fechar no meio da abertura continuar de onde a folha está.
   &.animada {
-    animation: abrir 160ms var(--saida-suave);
+    transition:
+      opacity 160ms var(--saida-suave),
+      transform 160ms var(--saida-suave);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+    }
+
+    &.saindo {
+      opacity: 0;
+      transition: opacity 100ms ease-in;
+    }
   }
 
   hr {
@@ -24,21 +37,10 @@
     background: var(--cor-borda);
   }
 
-  @keyframes abrir {
-    from {
-      opacity: 0;
-      transform: translateY(-4px) scale(0.98);
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     &.animada {
-      animation-name: surgir;
-    }
-
-    @keyframes surgir {
-      from {
-        opacity: 0;
+      @starting-style {
+        transform: none;
       }
     }
   }

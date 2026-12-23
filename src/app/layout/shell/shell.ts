@@ -9,6 +9,7 @@ import { caminhoAtual } from '../navegacao/caminho-atual';
 import { montarMenu, telaNaOutraEquipe } from '../navegacao/menus';
 import { MenuLateral } from './menu-lateral';
 import { MenuUsuario } from './menu-usuario';
+import { Movimento } from './movimento';
 import { SeletorEquipe } from './seletor-equipe';
 
 /**
@@ -19,7 +20,7 @@ import { SeletorEquipe } from './seletor-equipe';
  */
 @Component({
   selector: 'app-shell',
-  imports: [MenuLateral, MenuUsuario, RouterOutlet, SeletorEquipe],
+  imports: [MenuLateral, MenuUsuario, Movimento, RouterOutlet, SeletorEquipe],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })

@@ -27,7 +27,13 @@ import { Icone } from '@shared/ui/icone/icone';
     </button>
 
     <ng-template #lista>
-      <div class="folha" [class.animada]="animar()" cdkMenu aria-label="Suas equipes">
+      <div
+        class="folha"
+        [class.animada]="animar()"
+        animate.leave="saindo"
+        cdkMenu
+        aria-label="Suas equipes"
+      >
         <p class="titulo" aria-hidden="true">
           {{ ehAdmin() ? 'Equipes da empresa' : 'Suas equipes' }}
         </p>
