@@ -1,0 +1,51 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 23px 23px 19px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  background: var(--cor-superficie);
+}
+
+.resposta {
+  max-width: 616px;
+  font: var(--tipo-corpo-grande);
+  white-space: pre-line;
+
+  > .marcador {
+    margin: 0 3px 0 8px;
+    vertical-align: 1px;
+  }
+}
+
+section {
+  display: grid;
+  gap: 12px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  > h3 {
+    font: var(--tipo-titulo-4);
+  }
+
+  > span {
+    color: var(--cor-texto-secundario);
+    font: var(--tipo-legenda);
+  }
+}
+
+.acoes {
+  display: flex;
+  gap: 8px;
+  padding-top: 20px;
+  border-top: 1px solid var(--cor-borda);
+
+  &:empty {
+    display: none;
+  }
+}

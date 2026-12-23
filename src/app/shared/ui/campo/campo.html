@@ -1,0 +1,31 @@
+<label class="campo-rotulo" [id]="idRotulo()" [attr.for]="controle().id">{{ rotulo() }}</label>
+
+<div class="campo-caixa" [class.campo-caixa-alta]="entrada()?.multilinha">
+  @if (icone(); as nome) {
+    <app-icone class="campo-icone" [nome]="nome" [tamanho]="16" />
+  }
+  <ng-content />
+  @if (entrada(); as entrada) {
+    @if (entrada.ehSenha) {
+      <button
+        type="button"
+        class="campo-senha"
+        [attr.aria-label]="entrada.senhaVisivel() ? 'Ocultar senha' : 'Mostrar senha'"
+        [attr.aria-controls]="entrada.id"
+        [disabled]="entrada.desabilitado()"
+        (click)="entrada.alternarSenha()"
+      >
+        <app-icone [nome]="entrada.senhaVisivel() ? 'ocultar' : 'ver'" [tamanho]="18" />
+      </button>
+    }
+  }
+</div>
+
+@if (erro(); as mensagem) {
+  <p class="campo-apoio campo-erro" [id]="idApoio()">
+    <app-icone nome="alerta" [tamanho]="14" />
+    <span>{{ mensagem }}</span>
+  </p>
+} @else if (ajuda()) {
+  <p class="campo-apoio" [id]="idApoio()">{{ ajuda() }}</p>
+}

@@ -1,0 +1,164 @@
+:host {
+  display: block;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 72px 72px 96px;
+}
+
+.intro {
+  margin-top: 12px;
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-corpo-grande);
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 24px;
+}
+
+section {
+  padding-top: 64px;
+}
+
+h2 + :not(h3) {
+  margin-top: 24px;
+}
+
+h3 {
+  margin: 40px 0 16px;
+
+  + .nota {
+    margin: -10px 0 16px;
+  }
+}
+
+.nota,
+.secundario {
+  color: var(--cor-texto-secundario);
+}
+
+.nome {
+  font: var(--tipo-corpo-destaque);
+}
+
+.legenda {
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-legenda);
+}
+
+.linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.duas {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 24px 32px;
+}
+
+.amostras {
+  display: grid;
+  grid-template-columns: repeat(6, 200px);
+  gap: 24px 16px;
+}
+
+.cor {
+  height: 88px;
+  margin-bottom: 8px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+}
+
+.tipo {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  align-items: center;
+  gap: 32px;
+  padding: 18px 0;
+}
+
+.espaco {
+  display: flex;
+  align-items: center;
+  height: 32px;
+
+  > :first-child {
+    width: 80px;
+    font: var(--tipo-corpo-destaque);
+  }
+
+  > :last-child {
+    height: 16px;
+    border-radius: 2px;
+    background: var(--cor-laranja);
+  }
+}
+
+.forma {
+  width: 220px;
+  padding: 24px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  background: var(--cor-superficie);
+}
+
+.rodape-exemplo {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  width: 640px;
+  padding: 19px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  background: var(--cor-superficie);
+}
+
+.campos {
+  display: grid;
+  grid-template-columns: repeat(3, 368px);
+  align-items: start;
+  gap: 24px 32px;
+  margin-top: 24px;
+}
+
+.largo {
+  width: 560px;
+}
+
+.metricas {
+  gap: 16px;
+
+  > * {
+    width: 266px;
+  }
+}
+
+.painel-da-aba {
+  padding: 16px 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.icone {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 96px;
+}
+
+@each $largura in 300, 400, 424, 760, 1070, 1112 {
+  .largura-#{$largura} {
+    width: #{$largura}px;
+  }
+}

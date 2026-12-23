@@ -1,0 +1,226 @@
+@use '@angular/material' as mat;
+
+// O Material entra pelo comportamento e pela acessibilidade. A aparência vem dos tokens.
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        theme-type: light,
+      ),
+      typography: (
+        plain-family: var(--fonte-interface),
+        brand-family: var(--fonte-interface),
+      ),
+      density: 0,
+    ),
+    $overrides: (
+      primary: var(--cor-azul),
+      on-primary: var(--cor-superficie),
+      primary-container: var(--cor-azul-suave),
+      on-primary-container: var(--cor-azul),
+      secondary-container: var(--cor-rebaixada),
+      on-secondary-container: var(--cor-tinta),
+      background: var(--cor-fundo),
+      on-background: var(--cor-tinta),
+      surface: var(--cor-superficie),
+      on-surface: var(--cor-tinta),
+      on-surface-variant: var(--cor-texto-secundario),
+      surface-variant: var(--cor-borda),
+      surface-container: var(--cor-superficie),
+      outline: var(--cor-borda-campo),
+      outline-variant: var(--cor-borda),
+      error: var(--cor-erro),
+      on-error: var(--cor-superficie),
+      inverse-surface: var(--cor-carvao),
+      inverse-on-surface: var(--cor-superficie)
+    )
+  );
+
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--raio-3),
+      container-max-width: calc(100vw - 64px),
+    )
+  );
+  @include mat.menu-overrides(
+    (
+      container-shape: var(--raio-3),
+      container-elevation-shadow: var(--sombra-sobreposta),
+      item-label-text-size: 0.875rem,
+      item-label-text-line-height: 1.55,
+      item-label-text-weight: 500,
+      item-label-text-tracking: normal,
+      item-hover-state-layer-color: var(--cor-rebaixada),
+      item-focus-state-layer-color: var(--cor-rebaixada),
+    )
+  );
+  @include mat.option-overrides(
+    (
+      label-text-size: 0.875rem,
+      label-text-line-height: 1.55,
+      label-text-tracking: normal,
+      hover-state-layer-color: var(--cor-rebaixada),
+      focus-state-layer-color: var(--cor-rebaixada),
+      selected-state-layer-color: transparent,
+      selected-state-label-text-color: var(--cor-tinta),
+    )
+  );
+  @include mat.select-overrides(
+    (
+      container-elevation-shadow: var(--sombra-flutuante),
+      trigger-text-size: 0.875rem,
+      trigger-text-line-height: 1.55,
+      trigger-text-tracking: normal,
+      placeholder-text-color: var(--cor-texto-terciario),
+      disabled-trigger-text-color: var(--cor-texto-desabilitado),
+    )
+  );
+  @include mat.tooltip-overrides(
+    (
+      container-shape: var(--raio-1),
+      supporting-text-size: 0.75rem,
+      supporting-text-line-height: 1.4,
+      supporting-text-weight: 400,
+      supporting-text-tracking: normal,
+    )
+  );
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: var(--raio-3),
+      container-color: var(--cor-superficie),
+      supporting-text-color: var(--cor-tinta),
+    )
+  );
+
+  // Diálogo: o véu e a caixa aparecem juntos, a partir do centro.
+  .cdk-overlay-dark-backdrop {
+    background: var(--cor-veu);
+    transition-duration: 200ms;
+  }
+
+  .mat-mdc-dialog-surface {
+    box-shadow: var(--sombra-sobreposta);
+    transform: scale(0.97);
+    transition-timing-function: var(--saida-suave);
+  }
+
+  .mdc-dialog--closing .mat-mdc-dialog-inner-container {
+    transition-duration: 140ms;
+  }
+
+  // Menus e listas de opção: itens de 40 px, com raio próprio dentro do painel.
+  .mat-mdc-menu-ripple,
+  .mat-mdc-option-ripple {
+    display: none;
+  }
+
+  .mat-mdc-menu-panel {
+    min-width: 232px;
+    animation-name: aparecer-lista;
+  }
+
+  .mat-mdc-menu-content {
+    padding: 8px;
+  }
+
+  .mat-mdc-menu-item,
+  .mat-mdc-option {
+    min-height: 40px;
+    border-radius: var(--raio-2);
+
+    & + & {
+      margin-top: 2px;
+    }
+
+    &.cdk-keyboard-focused,
+    &.mat-mdc-option-active {
+      outline: 2px solid var(--cor-foco);
+      outline-offset: -2px;
+      box-shadow: none;
+    }
+  }
+
+  .mat-mdc-menu-item > app-icone {
+    margin-right: 12px;
+    color: var(--cor-texto-secundario);
+  }
+
+  .item-perigo.mat-mdc-menu-item,
+  .item-perigo.mat-mdc-menu-item > app-icone {
+    color: var(--cor-erro);
+  }
+
+  div.mat-mdc-select-panel {
+    margin: 4px 0;
+    padding: 8px;
+    border-radius: var(--raio-3);
+  }
+
+  .mat-mdc-option {
+    padding: 0 12px;
+  }
+
+  // Dica: até 240 px, com 8 px de distância do gatilho.
+  .mat-mdc-tooltip-surface {
+    max-width: 240px;
+    padding: 6px 10px;
+    box-shadow: var(--sombra-flutuante);
+    text-align: left;
+  }
+
+  .mat-mdc-tooltip-show {
+    animation-duration: 125ms;
+  }
+
+  // Toast: 400 px, a 24 px do canto inferior direito.
+  .mat-mdc-snack-bar-container {
+    margin: 24px;
+  }
+
+  .mat-mdc-snack-bar-container .mat-mdc-snackbar-surface {
+    width: 400px;
+    max-width: none;
+    padding: 0;
+    box-shadow: var(--sombra-flutuante);
+  }
+
+  .mat-mdc-snack-bar-container .mdc-snackbar__label {
+    padding: 0;
+    letter-spacing: normal;
+  }
+
+  .mat-snack-bar-container-animations-enabled.mat-snack-bar-container-enter {
+    animation: subir-toast 240ms var(--saida-suave) forwards;
+  }
+
+  .mat-snack-bar-container-animations-enabled.mat-snack-bar-container-exit {
+    animation-duration: 160ms;
+  }
+}
+
+@keyframes aparecer-lista {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+@keyframes subir-toast {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Sem deslocamento para quem pede menos movimento: só a opacidade muda.
+@media (prefers-reduced-motion: reduce) {
+  html .mat-mdc-dialog-surface {
+    transform: none;
+  }
+}

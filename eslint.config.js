@@ -55,6 +55,12 @@ module.exports = defineConfig([
   {
     files: ['**/*.html'],
     extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
-    rules: {},
+    rules: {
+      // O template desses componentes já traz o nome acessível.
+      '@angular-eslint/template/elements-content': [
+        'error',
+        { allowList: ['appBotaoIcone', 'appMarcador'] },
+      ],
+    },
   },
 ]);

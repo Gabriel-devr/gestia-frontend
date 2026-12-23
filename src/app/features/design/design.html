@@ -1,0 +1,476 @@
+<header>
+  <h1>Design system</h1>
+  <p class="intro">
+    Tokens e componentes da Gestia, em uso. Esta página só existe em desenvolvimento.
+  </p>
+  <nav aria-label="Seções">
+    @for (secao of secoes; track secao[0]) {
+      <a class="ligacao" [href]="'_design#' + secao[0]">{{ secao[1] }}</a>
+    }
+  </nav>
+</header>
+
+<main>
+  <section id="cores">
+    <h2>Cores</h2>
+    @for (grupo of cores; track grupo.grupo) {
+      <h3>{{ grupo.grupo }}</h3>
+      <p class="nota">{{ grupo.uso }}</p>
+      <div class="amostras">
+        @for (cor of grupo.cores; track cor[1]) {
+          <div>
+            <div class="cor" [style.background]="'var(' + cor[1] + ')'"></div>
+            <p class="nome">{{ cor[0] }}</p>
+            <p class="legenda">{{ cor[1] }}</p>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section id="tipografia">
+    <h2>Tipografia</h2>
+    @for (tipo of tipos; track tipo[1]) {
+      <div class="tipo">
+        <div>
+          <p class="nome">{{ tipo[0] }}</p>
+          <p class="legenda">--tipo-{{ tipo[1] }}</p>
+        </div>
+        <p
+          [style.font]="'var(--tipo-' + tipo[1] + ')'"
+          [style.letter-spacing]="tipo[3] ? 'var(--tracking-' + tipo[3] + ')' : null"
+        >
+          {{ tipo[2] }}
+        </p>
+      </div>
+    }
+  </section>
+
+  <section id="forma">
+    <h2>Espaço, forma e elevação</h2>
+    <h3>Espaço</h3>
+    @for (espaco of espacos; track espaco) {
+      <div class="espaco">
+        <span>{{ espaco }} px</span>
+        <span [style.width.px]="espaco"></span>
+      </div>
+    }
+    <h3>Raio</h3>
+    <div class="linha">
+      <div class="forma" style="border-radius: var(--raio-1)">4, marcador e dica</div>
+      <div class="forma" style="border-radius: var(--raio-2)">8, botão e campo</div>
+      <div class="forma" style="border-radius: var(--raio-3)">12, card e diálogo</div>
+      <div class="forma" style="border-radius: var(--raio-bloco)">24, bloco de marca</div>
+      <div class="forma" style="border-radius: var(--raio-pilula)">Pílula, chip e avatar</div>
+    </div>
+    <h3>Elevação</h3>
+    <div class="linha">
+      <div class="forma">Plano: card, tabela, campo</div>
+      <div class="forma" style="border: 0; box-shadow: var(--sombra-flutuante)">
+        Flutuante: seletor, dica, toast
+      </div>
+      <div class="forma" style="border: 0; box-shadow: var(--sombra-sobreposta)">
+        Sobreposto: diálogo, painel, menu
+      </div>
+    </div>
+  </section>
+
+  <section id="botoes">
+    <h2>Botões</h2>
+    @for (botao of botoes; track botao[0]) {
+      <h3>{{ botao[1] }}</h3>
+      <div class="linha">
+        <button appBotao type="button" [variante]="botao[0]">{{ botao[2] }}</button>
+        <button appBotao type="button" [variante]="botao[0]" disabled>{{ botao[2] }}</button>
+        <button
+          appBotao
+          type="button"
+          [variante]="botao[0]"
+          carregando
+          [rotuloCarregando]="botao[3]"
+        >
+          {{ botao[2] }}
+        </button>
+      </div>
+    }
+    <h3>Só ícone</h3>
+    <div class="linha">
+      <button appBotaoIcone="fechar" rotulo="Fechar"></button>
+      <button appBotaoIcone="fechar" rotulo="Fechar" disabled></button>
+      <button appBotaoIcone="acoes" rotulo="Mais ações" tamanho="compacto"></button>
+    </div>
+    <h3>Grande, para telas de acesso</h3>
+    <div class="linha">
+      <div class="largura-300">
+        <button appBotao type="button" variante="primario" tamanho="grande">Entrar</button>
+      </div>
+      <div class="largura-300">
+        <button
+          appBotao
+          type="button"
+          variante="primario"
+          tamanho="grande"
+          carregando
+          rotuloCarregando="Entrando…"
+        >
+          Entrar
+        </button>
+      </div>
+    </div>
+    <h3>Com ícone e em contexto</h3>
+    <div class="linha">
+      <button appBotao type="button" icone="mais">Adicionar fonte</button>
+      <div class="rodape-exemplo">
+        <button appBotao type="button" variante="texto">Cancelar</button>
+        <button appBotao type="button">Salvar rascunho</button>
+        <button appBotao type="button" variante="primario">Enviar para aprovação</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="formulario">
+    <h2>Formulário</h2>
+    <form class="campos" [formGroup]="formulario">
+      <app-campo rotulo="E-mail">
+        <input appEntrada type="email" formControlName="email" placeholder="nome@empresa.com.br" />
+      </app-campo>
+      <app-campo rotulo="E-mail">
+        <input appEntrada type="email" formControlName="preenchido" />
+      </app-campo>
+      <app-campo
+        rotulo="E-mail"
+        [mensagens]="{ pattern: 'Digite um e-mail válido, como nome@empresa.com.br.' }"
+      >
+        <input appEntrada type="email" formControlName="invalido" />
+      </app-campo>
+      <app-campo rotulo="E-mail" ajuda="Definido pelo admin da empresa.">
+        <input
+          appEntrada
+          type="email"
+          formControlName="desabilitado"
+          placeholder="nome@empresa.com.br"
+        />
+      </app-campo>
+      <app-campo rotulo="Senha">
+        <input appEntrada type="password" formControlName="senha" placeholder="Sua senha" />
+      </app-campo>
+      <app-campo rotulo="Senha">
+        <input appEntrada type="password" formControlName="senhaCurta" />
+      </app-campo>
+      <app-campo rotulo="Tipo de documento">
+        <mat-select appSelecao formControlName="tipo">
+          @for (tipo of tiposDocumento; track tipo) {
+            <mat-option [value]="tipo">{{ tipo }}</mat-option>
+          }
+        </mat-select>
+      </app-campo>
+      <app-campo rotulo="Responsável" [mensagens]="{ required: 'Escolha quem cuida da ação.' }">
+        <mat-select appSelecao formControlName="responsavel" placeholder="Escolha a pessoa">
+          <mat-option value="1">Camila Duarte</mat-option>
+          <mat-option value="2">Paula Reis</mat-option>
+        </mat-select>
+      </app-campo>
+      <app-campo rotulo="Buscar documentos" icone="busca">
+        <input
+          appEntrada
+          type="search"
+          formControlName="busca"
+          placeholder="Título, tipo ou autor"
+        />
+      </app-campo>
+      <app-campo
+        class="largo"
+        rotulo="Justificativa"
+        ajuda="Explique por que esta alternativa foi escolhida."
+      >
+        <textarea appEntrada formControlName="justificativa"></textarea>
+      </app-campo>
+    </form>
+    <h3>Checkbox</h3>
+    <div class="linha">
+      <label appCaixaSelecao><input type="checkbox" />Lembrar este dispositivo</label>
+      <label appCaixaSelecao><input type="checkbox" checked />Lembrar este dispositivo</label>
+      <label appCaixaSelecao
+        ><input type="checkbox" [indeterminate]="true" />Lembrar este dispositivo</label
+      >
+      <label appCaixaSelecao
+        ><input type="checkbox" checked disabled />Lembrar este dispositivo</label
+      >
+    </div>
+    <h3>Alerta</h3>
+    <div class="linha">
+      <app-alerta class="largura-424" titulo="E-mail ou senha incorretos"
+        >Confira os dois e tente de novo.</app-alerta
+      >
+      <app-alerta class="largura-424" tipo="aviso" titulo="O acesso da sua empresa está suspenso"
+        >Os dados estão guardados. Peça ao admin da empresa para falar com o suporte.</app-alerta
+      >
+    </div>
+  </section>
+
+  <section id="chips">
+    <h2>Chips</h2>
+    @for (grupo of chips; track grupo[0]) {
+      <h3>{{ grupo[0] }}</h3>
+      <div class="linha">
+        @for (status of grupo[1]; track status) {
+          <app-chip-status [status]="status" />
+        }
+      </div>
+    }
+  </section>
+
+  <section id="tabela">
+    <h2>Abas e tabela</h2>
+    <app-abas rotulo="Decisões" [abas]="abas" [(selecionada)]="status">
+      <p class="painel-da-aba">Conteúdo da aba {{ status() }}.</p>
+    </app-abas>
+
+    <h3>Tabela</h3>
+    <app-tabela
+      class="largura-1070"
+      rotulo="Documentos"
+      clicavel
+      [colunas]="colunas"
+      [linhas]="documentos()"
+      [(ordem)]="ordem"
+      (abrir)="notificacao.info($event.titulo)"
+    >
+      <ng-template appCelula="titulo" [appCelulaDe]="documentos()" let-documento>
+        <app-celula-titulo [titulo]="documento.titulo" [apoio]="documento.tipo" />
+      </ng-template>
+      <ng-template appCelula="vigencia" [appCelulaDe]="documentos()" let-documento>
+        <app-chip-status [status]="documento.vigencia" />
+      </ng-template>
+      <ng-template appCelula="indexacao" [appCelulaDe]="documentos()" let-documento>
+        <app-chip-status
+          [status]="documento.indexacao"
+          [appDica]="
+            documento.indexacao === 'Erro'
+              ? 'Não foi possível ler o PDF: ele está protegido por senha. Envie uma versão sem senha.'
+              : ''
+          "
+        />
+      </ng-template>
+      <ng-template appCelula="enviadoPor" [appCelulaDe]="documentos()" let-documento>{{
+        documento.enviadoPor
+      }}</ng-template>
+      <ng-template appCelula="data" [appCelulaDe]="documentos()" let-documento>
+        <span class="secundario">{{ documento.data }}</span>
+      </ng-template>
+      <ng-template appCelula="acoes">
+        <button
+          appBotaoIcone="acoes"
+          rotulo="Mais ações"
+          tamanho="compacto"
+          [matMenuTriggerFor]="menu"
+        ></button>
+      </ng-template>
+      <app-paginacao rodape itens="documentos" [total]="14" [porPagina]="5" />
+    </app-tabela>
+    <mat-menu #menu="matMenu" xPosition="before">
+      <button mat-menu-item>
+        <app-icone matMenuItemIcon nome="abrir-fora" [tamanho]="18" />Abrir arquivo
+      </button>
+      <button mat-menu-item>
+        <app-icone matMenuItemIcon nome="enviar" [tamanho]="18" />Substituir por nova versão
+      </button>
+      <button mat-menu-item class="item-perigo">
+        <app-icone matMenuItemIcon nome="proibir" [tamanho]="18" />Revogar
+      </button>
+    </mat-menu>
+
+    <h3>Carregando</h3>
+    <app-tabela
+      class="largura-1070"
+      rotulo="Documentos"
+      carregando
+      [colunas]="colunas"
+      [linhas]="nenhum"
+      ><app-paginacao rodape itens="documentos" [total]="0"
+    /></app-tabela>
+
+    <h3>Sem resultado de busca ou filtro</h3>
+    <app-tabela class="largura-1070" rotulo="Documentos" [colunas]="colunas" [linhas]="nenhum">
+      <app-sem-resultado
+        vazio
+        titulo="Nenhum documento com esses filtros"
+        descricao="Você filtrou por Ata e Revogado. Remova um filtro ou busque por outro título."
+      >
+        <button appBotao type="button">Limpar filtros</button>
+      </app-sem-resultado>
+    </app-tabela>
+  </section>
+
+  <section id="cards">
+    <h2>Cards e cabeçalhos</h2>
+    <h3>Card de decisão</h3>
+    <div class="linha">
+      <app-card-decisao
+        class="largura-400"
+        rota="/_design"
+        quando="há 2 dias"
+        [decisao]="decisao"
+      />
+      <app-esqueleto-card-decisao class="largura-400" />
+    </div>
+    <h3>Cabeçalho de painel</h3>
+    <app-cabecalho-painel
+      class="largura-1112"
+      titulo="Bom dia, Marina"
+      descricao="Jurídico tem 3 decisões aguardando sua aprovação e 2 ações atrasadas."
+    />
+    <h3>Card de métrica</h3>
+    <div class="linha metricas">
+      <app-card-metrica
+        rotulo="Decisões aguardando"
+        acao="Aprovar decisões"
+        rota="/_design"
+        [valor]="3"
+      />
+      <app-card-metrica
+        rotulo="Ações atrasadas"
+        acao="Ver ações atrasadas"
+        rota="/_design"
+        [valor]="2"
+      />
+      <app-card-metrica rotulo="Ações em andamento" [valor]="9" />
+      <app-esqueleto-card-metrica />
+    </div>
+    <h3>Cabeçalho de página</h3>
+    <app-cabecalho-pagina
+      class="largura-1112"
+      titulo="Jurídico"
+      descricao="Contratos, pareceres e riscos"
+      voltarPara="/_design"
+      rotuloVoltar="Voltar para Equipes"
+    >
+      <button appBotao type="button">Editar equipe</button>
+      <button appBotao type="button" variante="primario">Adicionar membro</button>
+    </app-cabecalho-pagina>
+    <h3>Avatar</h3>
+    <p class="pessoa"><app-avatar nome="Marina Couto" />Marina Couto</p>
+  </section>
+
+  <section id="citacoes">
+    <h2>Citações e fontes</h2>
+    <h3>Resposta com fontes</h3>
+    <app-resposta-com-fontes
+      class="largura-760"
+      [resposta]="resposta"
+      [fontes]="fontes"
+      [(aberta)]="aberta"
+    >
+      <button appBotao type="button">Propor decisão a partir desta resposta</button>
+      <button appBotao type="button" variante="texto">Copiar resposta</button>
+    </app-resposta-com-fontes>
+
+    <h3>Marcador</h3>
+    <div class="linha">
+      <button type="button" [appMarcador]="1"></button>
+      <button type="button" [appMarcador]="1" realcado></button>
+      <button type="button" [appMarcador]="1" ativo></button>
+    </div>
+
+    <h3>Card de fonte</h3>
+    <div class="duas">
+      <app-card-fonte [fonte]="fontes[0]" />
+      <app-card-fonte [fonte]="fontes[0]" realcado />
+      <app-card-fonte [fonte]="fonteSubstituida" />
+      <app-card-fonte [fonte]="fontes[0]" ativo />
+    </div>
+
+    <h3>Não encontrei e carregando</h3>
+    <div class="duas">
+      <app-sem-evidencia
+        descricao="Procurei nos 14 documentos vigentes do Jurídico. Nenhum trecho responde “Qual é o limite de diária em viagem internacional?”."
+        sugestao="Tente outras palavras, como “diária no exterior”, ou peça ao diretor para enviar a política de viagens."
+      >
+        <button appBotao type="button">Refazer a pergunta</button>
+      </app-sem-evidencia>
+      <app-resposta-carregando texto="Procurando nos 14 documentos vigentes do Jurídico…" />
+    </div>
+
+    <h3>Fonte vinculada</h3>
+    <div class="duas">
+      <app-fonte-vinculada [fonte]="fontes[0]" (abrir)="aberta.set(1)" />
+      <app-fonte-vinculada editavel [fonte]="fontes[1]" (abrir)="aberta.set(2)" />
+    </div>
+  </section>
+
+  <section id="estados">
+    <h2>Carregando, vazio e erro</h2>
+    <div class="duas">
+      <app-estado-vazio
+        titulo="Nenhum documento ainda"
+        descricao="Envie o primeiro PDF ou DOCX, de até 20 MB. Depois de indexado, o assistente já responde com base nele."
+      >
+        <button appBotao type="button" variante="primario">Enviar documento</button>
+      </app-estado-vazio>
+      <app-estado-vazio
+        cor="menta"
+        ilustracao="sem-acoes"
+        titulo="Nenhuma ação para você"
+        descricao="Quando um diretor criar uma ação com você como responsável, ela aparece aqui, separada por prazo."
+      />
+      <app-estado-erro titulo="Os documentos não carregaram">
+        <button appBotao type="button">Tentar de novo</button>
+      </app-estado-erro>
+      <app-estado-erro
+        tipo="sem-permissao"
+        titulo="Esta página é só para diretores"
+        descricao="Você é colaborador em Compras. Troque de equipe no topo ou fale com o diretor."
+      >
+        <button appBotao type="button">Ir para o Assistente</button>
+      </app-estado-erro>
+    </div>
+  </section>
+
+  <section id="flutuantes">
+    <h2>Diálogo, toast, dica e menu</h2>
+    <h3>Diálogo</h3>
+    <div class="linha">
+      <button appBotao type="button" (click)="confirmar()">Suspender empresa</button>
+      <button appBotao type="button" (click)="rejeitar()">Rejeitar decisão</button>
+    </div>
+    <h3>Toast</h3>
+    <div class="linha">
+      <button appBotao type="button" (click)="toast('sucesso')">Sucesso</button>
+      <button appBotao type="button" (click)="toast('erro')">Erro</button>
+      <button appBotao type="button" (click)="toast('info')">Info</button>
+    </div>
+    <h3>Dica e botão bloqueado</h3>
+    <div class="linha">
+      <button appBotaoIcone="acoes" rotulo="Mais ações"></button>
+      <button appBotaoIcone="relatorio" rotulo="Relatórios"></button>
+      <button
+        appBotao
+        type="button"
+        variante="primario"
+        bloqueado
+        appDica="Você propôs esta decisão. Outro diretor da equipe precisa aprová-la."
+      >
+        Aprovar decisão
+      </button>
+    </div>
+    <h3>Menu</h3>
+    <div class="linha">
+      <button appBotao type="button" [matMenuTriggerFor]="menu">Abrir menu</button>
+    </div>
+  </section>
+
+  <section id="icones">
+    <h2>Ícones</h2>
+    <div class="linha">
+      @for (nome of icones; track nome) {
+        <div class="icone">
+          <app-icone [nome]="nome" /><span class="legenda">{{ nome }}</span>
+        </div>
+      }
+    </div>
+  </section>
+</main>
+
+@if (aberta() !== null) {
+  <app-painel-trecho [fontes]="fontes" [(aberta)]="aberta" />
+}

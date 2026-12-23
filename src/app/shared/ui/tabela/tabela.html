@@ -1,0 +1,100 @@
+<table [attr.aria-busy]="carregando() ? true : null">
+  <caption class="so-leitor">
+    {{
+      rotulo()
+    }}
+  </caption>
+  <colgroup>
+    @for (coluna of colunas(); track coluna.id) {
+      <col [style.width]="coluna.largura" />
+    }
+  </colgroup>
+  <thead>
+    <tr>
+      @for (coluna of colunas(); track coluna.id) {
+        <th scope="col" [attr.aria-sort]="ariaSort(coluna)">
+          @if (coluna.ordenavel) {
+            <button type="button" (click)="ordenar(coluna)">
+              {{ coluna.titulo }}
+              <app-icone
+                nome="seta-baixo"
+                [tamanho]="14"
+                [class.inativa]="ordem()?.coluna !== coluna.id"
+                [class.subindo]="ordem()?.coluna === coluna.id && ordem()?.direcao === 'asc'"
+              />
+            </button>
+          } @else {
+            <span [class.so-leitor]="coluna.tituloOculto">{{ coluna.titulo }}</span>
+          }
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @if (carregando()) {
+      @for (i of fantasmas(); track i) {
+        <tr class="fantasma" aria-hidden="true">
+          @for (coluna of colunas(); track coluna.id) {
+            <td>
+              @switch (coluna.esqueleto ?? 'texto') {
+                @case ('titulo') {
+                  <span class="pilha">
+                    <app-esqueleto [largura]="larguras[i % 5]" [altura]="13" />
+                    <app-esqueleto [largura]="40" [altura]="9" />
+                  </span>
+                }
+                @case ('chip') {
+                  <app-esqueleto [largura]="73" [altura]="24" [raio]="12" />
+                }
+                @case ('acao') {
+                  <app-esqueleto class="ponta" [largura]="16" [altura]="6" [raio]="3" />
+                }
+                @default {
+                  <app-esqueleto [largura]="82" [altura]="12" />
+                }
+              }
+            </td>
+          }
+        </tr>
+      }
+    } @else {
+      @for (linha of linhas(); track identificar()(linha)) {
+        <tr
+          class="linha"
+          [class.clicavel]="clicavel()"
+          [attr.tabindex]="clicavel() ? 0 : null"
+          (click)="clicar($event, linha)"
+          (keydown.enter)="teclar($event, linha)"
+        >
+          @for (coluna of colunas(); track coluna.id) {
+            <td>
+              @if (templates().get(coluna.id); as template) {
+                <ng-container
+                  [ngTemplateOutlet]="template"
+                  [ngTemplateOutletContext]="{ $implicit: linha }"
+                />
+              }
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td class="sem-linhas" [attr.colspan]="colunas().length">
+            <ng-content select="[vazio]" />
+          </td>
+        </tr>
+      }
+    }
+  </tbody>
+</table>
+
+@if (carregando()) {
+  <p class="so-leitor" role="status">Carregando…</p>
+}
+@if (carregando() && paginacao()) {
+  <div class="rodape">
+    <app-esqueleto [largura]="111" [altura]="10" />
+    <app-esqueleto class="ponta" [largura]="144" [altura]="10" />
+  </div>
+}
+<div class="rodape" [hidden]="carregando()"><ng-content select="[rodape]" /></div>

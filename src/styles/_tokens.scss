@@ -1,0 +1,111 @@
+// Valores do board "00B Design System". Componentes usam só estas variáveis, nunca o hex.
+:root {
+  // Destaque: ação principal, foco e item ativo.
+  --cor-azul: #004dff;
+  --cor-azul-hover: #003bd1;
+  --cor-azul-pressionado: #002c9e;
+  --cor-azul-suave: #e8eeff;
+  --cor-foco: #004dff;
+
+  // Neutros.
+  --cor-tinta: #1a1a1a;
+  --cor-texto-secundario: #4d4b47;
+  --cor-texto-terciario: #6b6862;
+  --cor-texto-desabilitado: #a19d95;
+  --cor-borda-campo: #77736b;
+  --cor-borda-forte: #cfcac0;
+  --cor-borda: #e4e0d7;
+  --cor-fundo: #f6f4ef;
+  --cor-superficie: #ffffff;
+  --cor-rebaixada: #eeebe4;
+  --cor-carvao: #262626;
+  --cor-veu: rgb(26 26 26 / 50%);
+
+  // Marca: só em superfícies e ilustrações, com texto em tinta.
+  --cor-laranja: #ff6744;
+  --cor-laranja-profundo: #f26625;
+  --cor-lilas: #b775ff;
+  --cor-amarelo: #ffc93c;
+  --cor-menta: #7fd8a6;
+  --cor-laranja-claro: #ffe4dc;
+  --cor-lilas-claro: #f1e6ff;
+  --cor-amarelo-claro: #fff2cc;
+  --cor-menta-claro: #def5e8;
+
+  // Semântica: sempre com texto ao lado.
+  --cor-sucesso: #1b7543;
+  --cor-sucesso-suave: #e2f3e8;
+  --cor-aviso: #8a5100;
+  --cor-aviso-suave: #fff0d4;
+  --cor-erro: #c0261b;
+  --cor-erro-suave: #fde8e6;
+  --cor-erro-hover: #9e1f15;
+  --cor-erro-pressionado: #7f1810;
+  --cor-info: #4b3ba6;
+  --cor-info-suave: #eeebfa;
+
+  // Citação: exclusivas das fontes do assistente.
+  --cor-marcador: #ffc93c;
+  --cor-marcador-ativo: #1a1a1a;
+  --cor-marca-texto: #ffe9a6;
+  --cor-papel: #fffcf3;
+  --cor-papel-borda: #eadfc2;
+
+  // Tipografia. Cada `--tipo-*` vai direto na propriedade `font`.
+  --fonte-marca: 'Vollkorn', 'Vollkorn Reserva', georgia, serif;
+  --fonte-interface: 'Instrument Sans', 'Instrument Sans Reserva', arial, sans-serif;
+  --fonte-trecho: 'Source Serif 4', 'Source Serif 4 Reserva', georgia, serif;
+
+  --tipo-display-xl: 700 4rem / 1.05 var(--fonte-marca);
+  --tipo-display: 700 3rem / 1.1 var(--fonte-marca);
+  --tipo-titulo-pagina: 700 2.25rem / 1.15 var(--fonte-marca);
+  --tipo-titulo-2: 700 1.75rem / 1.2 var(--fonte-marca);
+  --tipo-numero: 600 2.5rem / 1.1 var(--fonte-interface);
+  --tipo-titulo-3: 600 1.25rem / 1.4 var(--fonte-interface);
+  --tipo-titulo-card: 600 1.125rem / 1.4 var(--fonte-interface);
+  --tipo-titulo-4: 600 1rem / 1.5 var(--fonte-interface);
+  --tipo-corpo-grande: 400 1.0625rem / 1.6 var(--fonte-interface);
+  --tipo-corpo: 400 0.875rem / 1.55 var(--fonte-interface);
+  --tipo-corpo-destaque: 500 0.875rem / 1.55 var(--fonte-interface);
+  --tipo-rotulo: 500 0.8125rem / 1.4 var(--fonte-interface);
+  --tipo-cabecalho-tabela: 600 0.75rem / 1.35 var(--fonte-interface);
+  --tipo-legenda: 400 0.75rem / 1.4 var(--fonte-interface);
+  --tipo-trecho: 400 0.9375rem / 1.6 var(--fonte-trecho);
+  --tipo-marcador: 700 0.75rem / 1.2 var(--fonte-interface);
+
+  --tracking-display-xl: -1px;
+  --tracking-display: -0.5px;
+  --tracking-titulo-pagina: -0.3px;
+  --tracking-numero: -0.5px;
+
+  // Espaço, base 4.
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-6: 24px;
+  --espaco-8: 32px;
+  --espaco-12: 48px;
+  --espaco-16: 64px;
+  --espaco-24: 96px;
+
+  // Forma.
+  --raio-1: 4px;
+  --raio-2: 8px;
+  --raio-3: 12px;
+  --raio-bloco: 24px;
+  --raio-pilula: 999px;
+
+  // Sombra só no que flutua sobre a página.
+  --sombra-flutuante: 0 6px 20px rgb(26 26 26 / 10%);
+  --sombra-sobreposta: 0 16px 40px rgb(26 26 26 / 16%);
+
+  // Movimento.
+  --saida-suave: cubic-bezier(0.23, 1, 0.32, 1);
+  --tempo-cor: 120ms;
+
+  // Moldura do app.
+  --largura-menu: 248px;
+  --altura-barra: 64px;
+  --margem-conteudo: 40px;
+}

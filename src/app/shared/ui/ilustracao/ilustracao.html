@@ -1,0 +1,282 @@
+<svg
+  aria-hidden="true"
+  focusable="false"
+  stroke-linejoin="miter"
+  [attr.width]="medida().largura"
+  [attr.height]="medida().altura"
+  [attr.viewBox]="'0 0 ' + medida().largura + ' ' + medida().altura"
+>
+  @switch (nome()) {
+    @case ('painel') {
+      <svg:circle cx="250" cy="60" r="100" fill="var(--cor-laranja)" />
+      <svg:rect
+        x="70"
+        y="40"
+        width="120"
+        height="150"
+        rx="12"
+        fill="var(--cor-lilas)"
+        transform="rotate(-8 130 115)"
+      />
+      <svg:rect
+        x="111"
+        y="31"
+        width="118"
+        height="148"
+        rx="12"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:rect x="130" y="60" width="70" height="8" rx="4" fill="var(--cor-tinta)" />
+      <svg:rect x="130" y="78" width="80" height="6" rx="3" fill="var(--cor-borda-forte)" />
+      <svg:rect x="130" y="92" width="60" height="6" rx="3" fill="var(--cor-borda-forte)" />
+      <svg:rect x="126" y="108" width="88" height="16" rx="3" fill="var(--cor-amarelo)" />
+      <svg:rect x="130" y="132" width="72" height="6" rx="3" fill="var(--cor-borda-forte)" />
+    }
+    @case ('acervo-vazio') {
+      <svg:circle cx="180" cy="260" r="110" fill="var(--cor-laranja)" />
+      <svg:rect
+        x="32"
+        y="64"
+        width="104"
+        height="150"
+        rx="10"
+        fill="var(--cor-amarelo)"
+        transform="rotate(-9 84 139)"
+      />
+      <svg:rect
+        x="75"
+        y="45"
+        width="106"
+        height="158"
+        rx="10"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+        transform="rotate(5 128 124)"
+      />
+      <svg:rect
+        x="100.42"
+        y="69.76"
+        width="54"
+        height="7"
+        rx="3"
+        fill="var(--cor-tinta)"
+        transform="rotate(5 127.42 73.26)"
+      />
+      <svg:rect
+        x="98.92"
+        y="88.13"
+        width="64"
+        height="5"
+        rx="2"
+        fill="var(--cor-borda-forte)"
+        transform="rotate(5 130.92 90.63)"
+      />
+      <svg:rect
+        x="97.82"
+        y="100.21"
+        width="44"
+        height="5"
+        rx="2"
+        fill="var(--cor-borda-forte)"
+        transform="rotate(5 119.82 102.71)"
+      />
+      <svg:path
+        d="M12 172L12 296L216 296L216 156L118 156L102 138L24 138L12 150Z"
+        fill="var(--cor-lilas)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:rect
+        x="37"
+        y="191"
+        width="68"
+        height="24"
+        rx="4"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:rect x="46" y="200" width="40" height="6" rx="3" fill="var(--cor-tinta)" />
+    }
+    @case ('sem-acoes') {
+      <svg:circle cx="210" cy="50" r="110" fill="var(--cor-menta)" />
+      <svg:rect
+        x="26"
+        y="92"
+        width="130"
+        height="210"
+        rx="12"
+        fill="var(--cor-lilas)"
+        transform="rotate(-8 91 197)"
+      />
+      <svg:rect
+        x="61"
+        y="67"
+        width="138"
+        height="228"
+        rx="12"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:rect
+        x="81"
+        y="97"
+        width="20"
+        height="20"
+        rx="5"
+        fill="var(--cor-tinta)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:path
+        d="M85 107L89 111L97 103"
+        fill="none"
+        stroke="var(--cor-superficie)"
+        stroke-width="2.5"
+      />
+      <svg:rect x="114" y="100" width="62" height="6" rx="3" fill="var(--cor-borda-forte)" />
+      <svg:rect x="114" y="111" width="40" height="5" rx="2" fill="var(--cor-borda-forte)" />
+      <svg:rect
+        x="81"
+        y="143"
+        width="20"
+        height="20"
+        rx="5"
+        fill="var(--cor-tinta)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:path
+        d="M85 153L89 157L97 149"
+        fill="none"
+        stroke="var(--cor-superficie)"
+        stroke-width="2.5"
+      />
+      <svg:rect x="114" y="146" width="46" height="6" rx="3" fill="var(--cor-borda-forte)" />
+      <svg:rect x="114" y="157" width="60" height="5" rx="2" fill="var(--cor-borda-forte)" />
+      <svg:rect
+        x="81"
+        y="189"
+        width="20"
+        height="20"
+        rx="5"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:rect x="114" y="192" width="62" height="6" rx="3" fill="var(--cor-borda-forte)" />
+      <svg:rect x="114" y="203" width="40" height="5" rx="2" fill="var(--cor-borda-forte)" />
+      <svg:rect x="76" y="230" width="108" height="16" rx="3" fill="var(--cor-amarelo)" />
+    }
+    @case ('falha') {
+      <svg:circle cx="196" cy="140" r="100" fill="var(--cor-rebaixada)" />
+      <svg:path
+        d="M50 54L186 54L186 140L164 128L142 146L118 130L94 148L72 132L50 144Z"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:rect x="70" y="78" width="60" height="7" rx="3" fill="var(--cor-tinta)" />
+      <svg:rect x="70" y="96" width="92" height="5" rx="2" fill="var(--cor-borda-forte)" />
+      <svg:rect x="70" y="109" width="70" height="5" rx="2" fill="var(--cor-borda-forte)" />
+      <svg:path
+        d="M62 172L84 160L106 176L130 158L154 174L176 156L198 168L198 290L62 290Z"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:rect x="82" y="200" width="92" height="5" rx="2" fill="var(--cor-borda-forte)" />
+      <svg:rect x="78" y="216" width="100" height="16" rx="3" fill="var(--cor-amarelo)" />
+      <svg:rect x="82" y="244" width="70" height="5" rx="2" fill="var(--cor-borda-forte)" />
+    }
+    @case ('sem-permissao') {
+      <svg:circle cx="205" cy="115" r="95" fill="var(--cor-rebaixada)" />
+      <svg:rect
+        x="51"
+        y="71"
+        width="118"
+        height="138"
+        rx="10"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+        transform="rotate(-5 110 140)"
+      />
+      <svg:path
+        d="M18 150L18 300L210 300L210 136L120 136L104 116L30 116L18 128Z"
+        fill="var(--cor-borda-forte)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:path
+        d="M96 196L96 184C96 160 132 160 132 184L132 196"
+        fill="none"
+        stroke="var(--cor-tinta)"
+        stroke-width="6"
+      />
+      <svg:rect
+        x="83"
+        y="195"
+        width="62"
+        height="50"
+        rx="8"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:circle cx="114" cy="218" r="6" fill="var(--cor-tinta)" />
+      <svg:rect x="112" y="220" width="4" height="12" rx="2" fill="var(--cor-tinta)" />
+    }
+    @case ('nao-encontrei') {
+      <svg:circle cx="151" cy="21" r="55" fill="var(--cor-lilas)" />
+      <svg:rect
+        x="28"
+        y="46"
+        width="84"
+        height="140"
+        rx="10"
+        fill="var(--cor-amarelo)"
+        transform="rotate(-8 70 116)"
+      />
+      <svg:rect
+        x="51"
+        y="39"
+        width="86"
+        height="148"
+        rx="10"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="2"
+      />
+      <svg:rect x="64" y="56" width="44" height="6" rx="3" fill="var(--cor-tinta)" />
+      <svg:rect x="64" y="72" width="58" height="5" rx="3" fill="var(--cor-borda-forte)" />
+      <svg:rect x="64" y="84" width="40" height="5" rx="3" fill="var(--cor-borda-forte)" />
+      <svg:rect x="64" y="132" width="58" height="5" rx="3" fill="var(--cor-borda-forte)" />
+      <svg:rect x="64" y="144" width="46" height="5" rx="3" fill="var(--cor-borda-forte)" />
+      <svg:rect
+        x="60.75"
+        y="98.75"
+        width="66.5"
+        height="20.5"
+        rx="4"
+        fill="none"
+        stroke="var(--cor-tinta)"
+        stroke-width="1.5"
+        stroke-dasharray="6 4"
+      />
+      <svg:path d="M132 142L152 162" fill="none" stroke="var(--cor-tinta)" stroke-width="7" />
+      <svg:circle
+        cx="121"
+        cy="127"
+        r="21.5"
+        fill="var(--cor-superficie)"
+        stroke="var(--cor-tinta)"
+        stroke-width="3"
+      />
+    }
+  }
+</svg>

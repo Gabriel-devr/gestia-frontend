@@ -1,0 +1,17 @@
+// Anel de foco: 2px azuis, afastados 2px do controle por um filete branco.
+// O contorno fica por cima da sombra que o elemento já tiver.
+@mixin anel-de-foco {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--cor-superficie);
+}
+
+@mixin so-leitor-de-tela {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
