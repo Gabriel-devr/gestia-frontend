@@ -45,3 +45,6 @@ Thumbs.db
 
 # Exportações do Penpot: referência local, não versionar
 /docs/design/
+
+# Anotações locais, como as contas de teste
+/docs/local/
