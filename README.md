@@ -4,6 +4,25 @@ Front-end da Gestia, a plataforma que guarda o conhecimento de cada equipe, liga
 
 Angular 22, Angular Material, SCSS e TypeScript estrito. Por enquanto roda com dados simulados, sem depender do back-end.
 
+## Como o sistema funciona
+
+1. A empresa se cadastra, e o admin cria as equipes e cadastra as pessoas.
+2. O diretor envia os documentos da equipe e define qual versão está valendo.
+3. Qualquer pessoa da equipe pergunta ao assistente. Ele responde só com base nesses documentos e cita o trecho e a página. Sem evidência, diz que não encontrou.
+4. A partir da resposta, a pessoa propõe uma decisão, já ligada às fontes.
+5. O diretor aprova ou rejeita. Quem propôs não avalia a própria proposta.
+6. A decisão aprovada vira ações, com responsável e prazo.
+7. O relatório do período reúne as decisões, as ações e os documentos.
+
+| Papel       | Onde atua                | O que faz                                                         |
+| ----------- | ------------------------ | ----------------------------------------------------------------- |
+| SuperAdmin  | Plataforma               | Ativa e suspende empresas, sem ver o conteúdo delas               |
+| Admin       | Empresa                  | Cuida das equipes, das pessoas e dos documentos de toda a empresa |
+| Diretor     | Equipes que dirige       | Cuida dos documentos, avalia decisões, cria ações e relatórios    |
+| Colaborador | Equipes de que participa | Consulta o assistente, propõe decisões e executa ações            |
+
+Diretor e Colaborador são papéis por equipe: a mesma pessoa pode dirigir uma e colaborar em outra. O menu acompanha a equipe selecionada.
+
 ## Como rodar
 
 Precisa do Node 26, 24.15 ou 22.22.3 (ou mais novos dentro dessas versões).
@@ -23,24 +42,7 @@ Abra http://localhost:4200.
 | `npm run lint`   | Lint, incluindo as fronteiras entre camadas      |
 | `npm run format` | Formata com o Prettier                           |
 
-## Contas de teste
-
-Todas usam a senha `gestia123`. Para trocar de pessoa sem passar pelo login, abra **Dados de teste**, no canto inferior esquerdo.
-
-| E-mail                     | Pessoa          | Papel                                              |
-| -------------------------- | --------------- | -------------------------------------------------- |
-| `helena@gestia.example`    | Helena Prado    | SuperAdmin                                         |
-| `marcos@cedro.example`     | Marcos Teixeira | Admin da Cedro Logística                           |
-| `renata@cedro.example`     | Renata Lopes    | Diretora de Operações                              |
-| `diego@cedro.example`      | Diego Martins   | Colaborador de Operações                           |
-| `camila@cedro.example`     | Camila Duarte   | Diretora de Qualidade e colaboradora de Operações  |
-| `paulo@cedro.example`      | Paulo Nogueira  | Colaborador de Qualidade                           |
-| `lucas@cedro.example`      | Lucas Azevedo   | Sem equipe, bom para testar "adicionar membro"     |
-| `sonia@cedro.example`      | Sônia Barros    | Conta desativada: não entra                        |
-| `otavio@valeverde.example` | Otávio Reis     | Admin de empresa suspensa: não entra               |
-| `beatriz@aurora.example`   | Beatriz Amaral  | Admin de outra empresa, para conferir o isolamento |
-
-### Como o mock se comporta
+## Dados simulados
 
 - Tudo fica em memória: recarregar a página volta aos dados iniciais. A sessão continua, exceto a de quem foi cadastrado durante o teste.
 - Cada resposta leva 400 ms, e as permissões são conferidas como a API faria.
