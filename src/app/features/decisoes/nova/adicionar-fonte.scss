@@ -1,5 +1,4 @@
 app-campo {
-  display: block;
   margin-bottom: 20px;
 }
 
@@ -7,7 +6,7 @@ app-campo {
 .grupos {
   display: grid;
   gap: 20px;
-  max-height: calc(100dvh - 360px);
+  max-height: calc(88dvh - 330px);
   min-height: 160px;
   margin: -4px;
   padding: 4px;

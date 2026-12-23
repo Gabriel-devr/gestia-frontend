@@ -103,7 +103,8 @@
               <li>
                 <app-fonte-vinculada
                   [fonte]="fonte"
-                  [editavel]="!enviando()"
+                  editavel
+                  [travada]="enviando()"
                   (abrir)="trecho.set(fonte.ordem)"
                   (remover)="removerFonte(fonte)"
                 />

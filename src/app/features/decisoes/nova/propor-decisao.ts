@@ -163,7 +163,7 @@ export class ProporDecisao {
           usuarioId,
           vinculados: this.trechos().map(({ trechoId }) => trechoId),
         },
-        { width: '640px' },
+        { width: '640px', position: { top: 'min(120px, 12dvh)' }, autoFocus: 'dialog' },
       )
       .afterClosed()
       .subscribe((novos) => {

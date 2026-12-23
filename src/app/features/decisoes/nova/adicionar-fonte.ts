@@ -1,4 +1,13 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
@@ -56,6 +65,21 @@ export class AdicionarFonte {
         ? 'Adicionar 1 fonte'
         : 'Adicionar fonte';
   });
+
+  constructor() {
+    const elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const injector = inject(Injector);
+    // A busca só existe depois da carga. O foco vai para ela se a pessoa ainda não agiu.
+    effect(() => {
+      if (this.vazio()) return;
+      afterNextRender(
+        () => {
+          if (!elemento.contains(document.activeElement)) elemento.querySelector('input')?.focus();
+        },
+        { injector },
+      );
+    });
+  }
 
   protected escolhido({ trechoId }: TrechoFonte): boolean {
     return this.escolhidos().some((trecho) => trecho.trechoId === trechoId);

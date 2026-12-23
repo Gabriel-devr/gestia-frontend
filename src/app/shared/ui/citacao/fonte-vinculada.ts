@@ -22,6 +22,7 @@ import { Marcador } from './marcador';
     @if (editavel()) {
       <button
         appBotaoIcone="fechar"
+        [disabled]="travada()"
         [rotulo]="'Remover fonte ' + fonte().ordem"
         (click)="remover.emit()"
       ></button>
@@ -117,6 +118,8 @@ import { Marcador } from './marcador';
 export class FonteVinculada {
   readonly fonte = input.required<Fonte>();
   readonly editavel = input(false, { transform: booleanAttribute });
+  /** Durante um envio: o botão de remover continua no lugar, sem funcionar. */
+  readonly travada = input(false, { transform: booleanAttribute });
   readonly abrir = output<void>();
   readonly remover = output<void>();
 }
