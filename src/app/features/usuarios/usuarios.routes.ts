@@ -1,6 +1,4 @@
 import type { Routes } from '@angular/router';
-import { PaginaProvisoria } from '@shared/ui/pagina-provisoria';
+import { Usuarios } from './usuarios';
 
-export const usuariosRoutes: Routes = [
-  { path: '', title: 'Usuários', component: PaginaProvisoria },
-];
+export const usuariosRoutes: Routes = [{ path: '', title: 'Usuários', component: Usuarios }];
