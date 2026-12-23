@@ -24,7 +24,8 @@ import { booleanAttribute, Component, input } from '@angular/core';
       font: var(--tipo-marcador);
       transition:
         background-color var(--tempo-cor) ease-out,
-        color var(--tempo-cor) ease-out;
+        color var(--tempo-cor) ease-out,
+        box-shadow var(--tempo-cor) ease-out;
     }
 
     :host(button) {

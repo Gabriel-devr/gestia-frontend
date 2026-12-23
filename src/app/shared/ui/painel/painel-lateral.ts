@@ -31,15 +31,18 @@ import { BotaoIcone } from '../botao/botao-icone';
   host: {
     role: 'dialog',
     tabindex: '-1',
-    'animate.enter': 'entrando',
     'animate.leave': 'saindo',
     '[attr.aria-label]': 'rotulo()',
+    '[style.--partida]': 'partida',
     '(keydown.escape)': 'escapar($event)',
   },
 })
 export class PainelLateral {
   private readonly documento = inject(DOCUMENT);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  /** Onde está o painel que ainda sai da tela, para o novo continuar dali. */
+  protected readonly partida = this.lerPartida();
 
   readonly rotulo = input.required<string>();
   readonly fechar = output<void>();
@@ -54,6 +57,13 @@ export class PainelLateral {
       const noPainel = !ativo || ativo === this.documento.body || this.elemento.contains(ativo);
       if (noPainel && origem instanceof HTMLElement && origem.isConnected) origem.focus();
     });
+  }
+
+  private lerPartida(): string | null {
+    const saindo = this.documento.querySelector('app-painel-lateral.saindo');
+    if (!saindo) return null;
+    const { left, right } = saindo.getBoundingClientRect();
+    return `${left - (this.documento.documentElement.clientWidth - (right - left))}px`;
   }
 
   protected escapar(evento: Event): void {
