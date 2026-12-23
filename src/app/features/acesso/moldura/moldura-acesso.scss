@@ -1,0 +1,59 @@
+:host {
+  display: grid;
+  grid-template-columns: 584px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--cor-superficie);
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  padding: 40px 80px 32px;
+}
+
+header {
+  font: var(--tipo-titulo-2);
+}
+
+// O título fica sempre na mesma altura, para nada se mover entre um estado e outro.
+main {
+  flex: 1;
+  padding: 150px 0 28px;
+}
+
+:host(.cadastro) main {
+  padding-top: 30px;
+}
+
+footer {
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-legenda);
+
+  a {
+    border-radius: var(--raio-1);
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.ilustracao {
+  position: relative;
+  overflow: hidden;
+  margin: 24px 24px 24px 0;
+  border-radius: var(--raio-bloco);
+  background: var(--cor-lilas);
+
+  // Fora do fluxo, para o desenho nunca esticar a página.
+  > * {
+    position: absolute;
+    inset: 0;
+  }
+}
+
+:host(.cadastro) .ilustracao {
+  background: var(--cor-laranja);
+}

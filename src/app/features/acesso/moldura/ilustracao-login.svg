@@ -1,0 +1,35 @@
+<svg viewBox="0 0 832 1280" preserveAspectRatio="xMidYMin slice" xmlns="http://www.w3.org/2000/svg">
+<circle cx="750" cy="110" r="280" fill="var(--cor-laranja)"/>
+<rect x="196" y="456" width="440" height="800" rx="22" fill="var(--cor-menta)" transform="rotate(-7 416 856)"/>
+<rect x="258" y="426" width="466" height="856" rx="22" fill="var(--cor-superficie)" stroke="var(--cor-tinta)" stroke-width="4"/>
+<rect x="300" y="472" width="220" height="16" rx="8" fill="var(--cor-tinta)"/>
+<text x="640" y="494.37" font-family="var(--fonte-interface)" font-size="22" font-weight="500" fill="var(--cor-texto-secundario)">p. 4</text>
+<rect x="300" y="514" width="360" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="540" width="300" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="720" width="372" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="746" width="340" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="772" width="372" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="798" width="210" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="870" width="372" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="896" width="350" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="922" width="372" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="948" width="280" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="1010" width="372" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="1036" width="330" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="300" y="1062" width="360" height="11" rx="5" fill="var(--cor-borda-forte)"/>
+<rect x="290" y="576" width="344" height="38" rx="5" fill="var(--cor-amarelo)"/>
+<text x="300" y="611.14" font-family="var(--fonte-trecho)" font-size="25" font-weight="400" fill="var(--cor-tinta)">Aditivos de até R$ 50.000,00</text>
+<rect x="290" y="618" width="330" height="38" rx="5" fill="var(--cor-amarelo)"/>
+<text x="300" y="653.14" font-family="var(--fonte-trecho)" font-size="25" font-weight="400" fill="var(--cor-tinta)">podem ser aprovados pelo</text>
+<rect x="290" y="660" width="242" height="38" rx="5" fill="var(--cor-amarelo)"/>
+<text x="300" y="695.14" font-family="var(--fonte-trecho)" font-size="25" font-weight="400" fill="var(--cor-tinta)">gestor do contrato.</text>
+<rect x="72" y="80" width="470" height="240" rx="22" fill="var(--cor-carvao)"/>
+<text x="108" y="152.28" font-family="var(--fonte-marca)" font-size="34" font-weight="700" fill="var(--cor-superficie)">Quem aprova o aditivo?</text>
+<rect x="108" y="184" width="370" height="12" rx="6" fill="var(--cor-borda-campo)"/>
+<rect x="108" y="216" width="396" height="12" rx="6" fill="var(--cor-borda-campo)"/>
+<rect x="108" y="262" width="236" height="12" rx="6" fill="var(--cor-borda-campo)"/>
+<path d="M398 336C398 372 330 368 262 372C190 376 150 430 150 500C150 570 190 616 268 616" fill="none" stroke="var(--cor-tinta)" stroke-width="6"/>
+<circle cx="273" cy="616" r="11" fill="var(--cor-tinta)"/>
+<rect x="366" y="272" width="64" height="64" rx="14" fill="var(--cor-amarelo)" stroke="var(--cor-tinta)" stroke-width="4"/>
+<text x="389.91" y="329.42" font-family="var(--fonte-interface)" font-size="42" font-weight="700" fill="var(--cor-tinta)">1</text>
+</svg>

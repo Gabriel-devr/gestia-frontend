@@ -1,0 +1,43 @@
+// O ritmo dos formulários de acesso.
+@mixin pagina($espaco: 24px) {
+  :host,
+  form,
+  .bloco {
+    display: block;
+  }
+
+  .titulo {
+    margin-bottom: $espaco;
+
+    h1:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+
+    p {
+      margin-top: 8px;
+      color: var(--cor-texto-secundario);
+      font: var(--tipo-corpo-grande);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  app-alerta {
+    margin-bottom: $espaco;
+  }
+
+  .campos {
+    display: grid;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .rodape {
+    margin-top: $espaco;
+    color: var(--cor-texto-secundario);
+
+    .ligacao {
+      margin-left: 4px;
+    }
+  }
+}

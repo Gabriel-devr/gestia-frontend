@@ -1,0 +1,57 @@
+<app-moldura-acesso>
+  <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+    <div class="titulo">
+      <h1>Entrar</h1>
+      <p>Use o e-mail e a senha da sua conta.</p>
+    </div>
+
+    @if (recusa(); as recusa) {
+      <app-alerta [tipo]="recusa.tipo" [titulo]="recusa.titulo">{{ recusa.detalhe }}</app-alerta>
+    }
+
+    <div class="campos">
+      <app-campo rotulo="E-mail">
+        <input
+          appEntrada
+          type="email"
+          formControlName="email"
+          autocomplete="username"
+          placeholder="nome@empresa.com.br"
+          [readonly]="enviando()"
+        />
+      </app-campo>
+      <div class="senha">
+        <app-campo rotulo="Senha">
+          <input
+            appEntrada
+            type="password"
+            formControlName="senha"
+            autocomplete="current-password"
+            placeholder="Sua senha"
+            [readonly]="enviando()"
+          />
+        </app-campo>
+        @if (!plataforma()) {
+          <a class="ligacao" routerLink="/esqueci-senha">Esqueci a senha</a>
+        }
+      </div>
+    </div>
+
+    <button
+      appBotao
+      type="submit"
+      variante="primario"
+      tamanho="grande"
+      [carregando]="enviando()"
+      rotuloCarregando="Entrando…"
+    >
+      Entrar
+    </button>
+  </form>
+
+  @if (!plataforma()) {
+    <p class="rodape">
+      Sua empresa ainda não usa a Gestia? <a class="ligacao" routerLink="/cadastro">Criar conta</a>
+    </p>
+  }
+</app-moldura-acesso>
