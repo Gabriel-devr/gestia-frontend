@@ -40,6 +40,10 @@ import { EditarEquipe } from '../editar-equipe';
     app-estado-erro {
       max-width: 632px;
     }
+
+    a {
+      margin-left: 4px;
+    }
   `,
 })
 export class ListaEquipes {

@@ -20,7 +20,7 @@ Como a interface se parece e por quê. Os valores estão em `src/styles/_tokens.
 | Semântica | `--cor-sucesso`, `aviso`, `erro`, `info`     | Status, alerta e validação                     | Texto escuro sobre fundo suave passa em contraste AA |
 | Citação   | `--cor-papel`, `marca-texto`, `marcador`     | Só fontes do assistente e de decisões          | Exclusivas, para a fonte nunca parecer mais um card  |
 
-O cabeçalho de painel muda por papel: amarelo para Diretor, menta para Colaborador, lilás para Admin.
+O cabeçalho do painel da empresa é amarelo, e a tela sem empresas do SuperAdmin usa menta. O Diretor também tem amarelo, e o Colaborador, menta.
 
 ## Tipografia
 
@@ -39,8 +39,9 @@ As fontes são servidas pelo próprio site, com licença OFL em `public/fontes`.
 - **Espaço:** 4, 8, 12, 16, 24, 32, 48, 64 e 96 (`--espaco-*`). Poucos passos bastam para mostrar o que pertence a quê.
 - **Raio:** 4 em marcador e dica, 8 em botão e campo, 12 em card e diálogo, 24 em bloco de marca. Cresce com o tamanho do objeto.
 - **Elevação:** card e tabela são planos. Só tem sombra o que está por cima: `flutuante` em toast, dica e seletor; `sobreposta` em diálogo, painel e menu.
-- **Tabela:** cabeçalho de 44 px e linhas de 56 px, para caber título e apoio sem perder densidade.
+- **Tabela:** cabeçalho de 44 px e linhas de 56 px, para caber título e apoio sem perder densidade. Listas curtas, com texto que quebra em duas linhas, usam `espacosa`, de 73 px. Enquanto carrega, cada coluna informa a largura do esqueleto, para nada saltar.
 - **Lista:** linhas dentro de uma moldura só, separadas por 1 px (`shared/ui/lista`). Serve quando cada item tem texto de tamanho variado e colunas não ajudariam, como em Minhas ações e Minhas decisões.
+- **Diálogo:** abre a 120 px do topo e não muda de lugar quando o conteúdo cresce.
 - **Controles:** 40 px nos botões, 44 px nos campos, 52 px só nas telas de acesso.
 - **Movimento:** 120 ms em cor, até 240 ms em entrada, saída sempre mais curta. Com `prefers-reduced-motion`, só a opacidade muda.
 

@@ -96,6 +96,7 @@
             appBotao
             variante="texto"
             type="button"
+            class="situacao"
             [attr.aria-label]="(usuario.ativo ? 'Desativar ' : 'Ativar ') + usuario.nome"
             (click)="alterarSituacao(usuario)"
           >

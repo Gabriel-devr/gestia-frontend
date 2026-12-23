@@ -44,8 +44,9 @@ import { BotaoIcone } from '../botao/botao-icone';
       display: flex;
       align-items: center;
       gap: 4px;
-      /* A área da seta passa da margem, para o desenho dela alinhar com a tabela. */
-      margin-right: -8px;
+      // Alinha a seta, e não a área de clique dela, ao recuo da tabela.
+      margin-right: -9px;
+      color: var(--cor-texto-secundario);
     }
   `,
 })
