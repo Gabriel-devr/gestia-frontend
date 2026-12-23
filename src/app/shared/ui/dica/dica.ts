@@ -15,7 +15,14 @@ let ultimaSaida = -Infinity;
 @Directive({
   selector: '[appDica]',
   hostDirectives: [
-    { directive: MatTooltip, inputs: ['matTooltip: appDica', 'matTooltipPosition: dicaPosicao'] },
+    {
+      directive: MatTooltip,
+      inputs: [
+        'matTooltip: appDica',
+        'matTooltipPosition: dicaPosicao',
+        'matTooltipClass: dicaClasse',
+      ],
+    },
   ],
   providers: [
     {

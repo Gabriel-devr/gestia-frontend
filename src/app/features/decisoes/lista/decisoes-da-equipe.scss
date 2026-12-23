@@ -1,0 +1,26 @@
+@use 'app/shared/ui/lista/lista' as l;
+
+:host {
+  display: grid;
+  gap: 24px;
+}
+
+app-estado-vazio,
+app-estado-erro {
+  max-width: 632px;
+}
+
+ul {
+  @include l.lista;
+  margin-top: 24px;
+}
+
+app-paginacao {
+  height: 32px;
+  margin-top: 16px;
+  padding-right: 4px;
+}
+
+app-sem-resultado {
+  padding: 32px 0;
+}

@@ -1,0 +1,118 @@
+<app-cabecalho-pagina
+  titulo="Documentos"
+  descricao="O assistente responde só com os vigentes e indexados."
+>
+  @if (!vazio() && !falhou()) {
+    <button appBotao variante="primario" type="button" (click)="enviar()">Enviar documento</button>
+  }
+</app-cabecalho-pagina>
+
+@if (falhou()) {
+  <app-estado-erro titulo="Os documentos não carregaram">
+    <button appBotao type="button" (click)="documentos.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else if (vazio()) {
+  <app-estado-vazio
+    titulo="Nenhum documento ainda"
+    descricao="Envie o primeiro PDF ou DOCX, de até 20 MB. Depois de indexado, o assistente já responde com base nele."
+  >
+    <button appBotao variante="primario" type="button" (click)="enviar()">Enviar documento</button>
+  </app-estado-vazio>
+} @else {
+  <form class="filtros" role="search" [formGroup]="filtros">
+    <app-campo class="busca" rotulo="Buscar documentos" icone="busca">
+      <input appEntrada type="search" formControlName="busca" placeholder="Título ou quem enviou" />
+    </app-campo>
+    <app-campo rotulo="Vigência">
+      <mat-select appSelecao formControlName="vigencia">
+        <mat-option value="">Todas</mat-option>
+        @for (vigencia of vigencias; track vigencia.valor) {
+          <mat-option [value]="vigencia.valor">{{ vigencia.rotulo }}</mat-option>
+        }
+      </mat-select>
+    </app-campo>
+    <app-campo rotulo="Tipo de documento">
+      <mat-select appSelecao formControlName="tipo">
+        <mat-option value="">Todos</mat-option>
+        @for (tipo of tipos; track tipo) {
+          <mat-option [value]="tipo">{{ tipo }}</mat-option>
+        }
+      </mat-select>
+    </app-campo>
+  </form>
+
+  @if (carregando() || encontrados().length) {
+    <app-tabela
+      rotulo="Documentos da equipe"
+      [colunas]="colunas"
+      [linhas]="visiveis()"
+      [identificar]="identificar"
+      [(ordem)]="ordem"
+      [carregando]="carregando()"
+      [linhasDoEsqueleto]="porPagina"
+    >
+      <ng-template appCelula="titulo" [appCelulaDe]="visiveis()" let-documento>
+        <app-celula-titulo [titulo]="documento.titulo" [apoio]="documento.tipo" />
+      </ng-template>
+      <ng-template appCelula="vigencia" [appCelulaDe]="visiveis()" let-documento>
+        <app-chip-status [status]="documento.status" />
+      </ng-template>
+      <ng-template appCelula="indexacao" [appCelulaDe]="visiveis()" let-documento>
+        @if (documento.statusIndexacao === 'Erro' && documento.erroIndexacao; as motivo) {
+          <!-- O motivo também precisa chegar a quem usa só o teclado. -->
+          <app-chip-status
+            status="Erro"
+            tabindex="0"
+            role="note"
+            aria-label="Erro na indexação"
+            [appDica]="motivo"
+            dicaPosicao="below"
+            dicaClasse="dica-do-chip"
+          />
+        } @else {
+          <app-chip-status [status]="documento.statusIndexacao" />
+        }
+      </ng-template>
+      <ng-template appCelula="enviadoPor" [appCelulaDe]="visiveis()" let-documento>
+        {{ documento.enviadoPor.nome }}
+      </ng-template>
+      <ng-template appCelula="data" [appCelulaDe]="visiveis()" let-documento>
+        {{ dataCurta(documento.criadoEm) }}
+      </ng-template>
+      <ng-template appCelula="acoes" [appCelulaDe]="visiveis()" let-documento>
+        <button
+          appBotaoIcone="acoes"
+          tamanho="compacto"
+          [rotulo]="'Ações de ' + documento.titulo"
+          [matMenuTriggerFor]="menu"
+          [matMenuTriggerData]="{ documento }"
+        ></button>
+      </ng-template>
+      <app-paginacao rodape itens="documentos" [total]="encontrados().length" [(pagina)]="pagina" />
+    </app-tabela>
+  } @else {
+    <app-sem-resultado titulo="Nenhum documento com esses filtros" [descricao]="explicacao()">
+      <button appBotao type="button" (click)="filtros.reset()">Limpar filtros</button>
+    </app-sem-resultado>
+  }
+}
+
+<mat-menu #menu="matMenu" xPosition="before" class="menu-linha">
+  <ng-template matMenuContent let-documento="documento">
+    <button mat-menu-item type="button" (click)="abrir(documento)">
+      <app-icone matMenuItemIcon nome="abrir-fora" [tamanho]="18" /> Abrir arquivo
+    </button>
+    @if (documento.status === 'Vigente') {
+      <button mat-menu-item type="button" (click)="enviar(documento)">
+        <app-icone matMenuItemIcon nome="enviar" [tamanho]="18" /> Substituir por nova versão
+      </button>
+      <button mat-menu-item type="button" class="item-perigo" (click)="revogar(documento)">
+        <app-icone matMenuItemIcon nome="proibir" [tamanho]="18" /> Revogar
+      </button>
+    } @else if (documento.status === 'Revogado') {
+      <button mat-menu-item type="button" (click)="reativar(documento)">
+        <app-icone matMenuItemIcon nome="atualizar" [tamanho]="18" /> Reativar
+      </button>
+    }
+  </ng-template>
+</mat-menu>

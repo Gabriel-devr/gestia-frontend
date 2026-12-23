@@ -29,6 +29,13 @@ export function diaDaSemana(data: DataSemHora): number {
   return (new Date(`${data}T00:00:00Z`).getUTCDay() + 6) % 7;
 }
 
+/** Há quanto tempo, em dias: "hoje", "ontem" ou "há 5 dias". */
+export function haQuantosDias(instante: DataHora): string {
+  const dias = -diasAte(diaDoInstante(instante));
+  if (dias <= 0) return 'hoje';
+  return dias === 1 ? 'ontem' : `há ${dias} dias`;
+}
+
 /** Continua uma frase: "hoje, às 14:20", "ontem, às 09:10" ou "em 14/12/2026". */
 export function quando(instante: DataHora): string {
   const dias = diasAte(diaDoInstante(instante));

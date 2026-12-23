@@ -1,6 +1,5 @@
 import type { Routes } from '@angular/router';
 import { papelEquipeGuard } from '@core/guards/papel-equipe.guard';
-import { PaginaProvisoria } from '@shared/ui/pagina-provisoria';
 import { DetalheEquipe } from './detalhe/detalhe-equipe';
 import { ListaEquipes } from './lista/lista-equipes';
 
@@ -15,13 +14,14 @@ export const equipesRoutes: Routes = [
   },
 ];
 
-/** Diretor, em `/minhas-equipes`: só as que dirige. */
+/** Diretor, em `/minhas-equipes`: só as que dirige. As telas são as mesmas, com outras ações. */
 export const minhasEquipesRoutes: Routes = [
-  { path: '', title: 'Equipes', component: PaginaProvisoria },
+  { path: '', title: 'Equipes', component: ListaEquipes, data: { daDirecao: true } },
   {
     path: ':equipeId',
     title: 'Equipe',
     canActivate: [papelEquipeGuard(['Diretor'])],
-    component: PaginaProvisoria,
+    component: DetalheEquipe,
+    data: { daDirecao: true },
   },
 ];

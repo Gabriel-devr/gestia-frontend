@@ -1,0 +1,132 @@
+<app-link-voltar [rota]="['/equipes', equipeId(), 'decisoes']"
+  >Voltar para Decisões</app-link-voltar
+>
+
+@if (resposta.isLoading()) {
+  <span class="so-leitor" role="status">Carregando a decisão…</span>
+  <div class="cabecalho-fantasma">
+    <app-esqueleto [largura]="162" [altura]="24" [raio]="12" />
+    <app-esqueleto [largura]="560" [altura]="30" />
+    <app-esqueleto [largura]="330" />
+  </div>
+  <div class="colunas">
+    <div class="texto">
+      @for (secao of [1, 2, 3]; track secao) {
+        <div class="pilha">
+          <app-esqueleto [largura]="110" [altura]="14" />
+          <app-esqueleto [altura]="14" />
+          <app-esqueleto [largura]="420" [altura]="14" />
+        </div>
+      }
+    </div>
+    <div class="pilha">
+      <app-esqueleto [altura]="154" [raio]="12" />
+      <app-esqueleto class="titulo-fantasma" [largura]="119" [altura]="16" />
+      <app-esqueleto [altura]="102" [raio]="12" />
+      <app-esqueleto [altura]="102" [raio]="12" />
+    </div>
+  </div>
+} @else if (decisao(); as decisao) {
+  <header>
+    <app-chip-status [status]="decisao.status" />
+    <h1>{{ decisao.titulo }}</h1>
+    <p>{{ origem() }}</p>
+  </header>
+
+  <div class="colunas">
+    <div class="texto">
+      @for (secao of secoes(); track secao.titulo) {
+        <section>
+          <h2>{{ secao.titulo }}</h2>
+          <p>{{ secao.texto }}</p>
+        </section>
+      }
+    </div>
+
+    <div>
+      <section class="avaliacao" aria-labelledby="titulo-avaliacao">
+        @if (avaliacao(); as avaliacao) {
+          <h2 id="titulo-avaliacao">{{ avaliacao.titulo }}</h2>
+          @if (avaliacao.comentario) {
+            <p class="comentario">{{ avaliacao.comentario }}</p>
+          }
+          <p class="quando">{{ avaliacao.quando }}</p>
+          @if (decisao.status === 'Aprovada') {
+            <div class="acoes">
+              <a
+                appBotao
+                [routerLink]="['/equipes', equipeId(), 'acoes']"
+                [queryParams]="{ decisao: decisao.id }"
+              >
+                Criar ação
+              </a>
+            </div>
+          }
+        } @else if (ehMinha()) {
+          <h2 id="titulo-avaliacao">Você propôs esta decisão</h2>
+          <p id="motivo-bloqueio">
+            Outro diretor de {{ decisao.equipeNome }} precisa avaliar. Quem propõe não pode aprovar
+            nem rejeitar.
+          </p>
+          <div class="acoes">
+            <button
+              appBotao
+              variante="primario"
+              type="button"
+              bloqueado
+              aria-describedby="motivo-bloqueio"
+            >
+              Aprovar
+            </button>
+            <button appBotao type="button" bloqueado aria-describedby="motivo-bloqueio">
+              Rejeitar
+            </button>
+          </div>
+        } @else {
+          <h2 id="titulo-avaliacao">Sua avaliação</h2>
+          <p>{{ proponente() }} recebe sua resposta e o seu comentário.</p>
+          <div class="acoes">
+            <button
+              appBotao
+              variante="primario"
+              type="button"
+              (click)="avaliar(decisao, 'aprovar')"
+            >
+              Aprovar
+            </button>
+            <button appBotao type="button" (click)="avaliar(decisao, 'rejeitar')">Rejeitar</button>
+          </div>
+        }
+      </section>
+
+      <section class="fontes" aria-labelledby="titulo-fontes">
+        <h2 id="titulo-fontes">{{ tituloDasFontes() }}</h2>
+        @if (fontes().length) {
+          <ul>
+            @for (fonte of fontes(); track fonte.trechoId) {
+              <li><app-fonte-vinculada [fonte]="fonte" (abrir)="trecho.set(fonte.ordem)" /></li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  </div>
+
+  @if (trecho() !== null) {
+    <app-painel-trecho
+      [fontes]="fontes()"
+      [(aberta)]="trecho"
+      varianteBotao="primario"
+      (abrirDocumento)="abrirDocumento($event)"
+    />
+  }
+} @else if (naoExiste()) {
+  <app-estado-erro
+    titulo="Esta decisão não foi encontrada"
+    descricao="O link pode estar errado, ou ela pertence a outra equipe."
+  />
+} @else {
+  <app-estado-erro titulo="A decisão não carregou">
+    <button appBotao type="button" (click)="resposta.reload()">Tentar de novo</button>
+  </app-estado-erro>
+}

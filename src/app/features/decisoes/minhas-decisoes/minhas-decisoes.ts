@@ -6,11 +6,12 @@ import type { Decisao, Id, StatusDecisao } from '@core/models';
 import { type Aba, Abas } from '@shared/ui/abas/abas';
 import { Botao } from '@shared/ui/botao/botao';
 import { CabecalhoPagina } from '@shared/ui/cabecalho/cabecalho-pagina';
-import { ChipStatus } from '@shared/ui/chip/chip-status';
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
 import { EstadoVazio } from '@shared/ui/estados/estado-vazio';
 import { SemResultado } from '@shared/ui/estados/sem-resultado';
 import { dataCurta, quando } from '@shared/util/tempo';
+import { LinhaDecisao } from '../componentes/linha-decisao';
+import { contarFontes } from '../resumo';
 import { DecisoesService } from '../data-access/decisoes.service';
 import { DecisoesCarregando } from './decisoes-carregando';
 
@@ -34,10 +35,10 @@ const FILTROS: readonly { valor: Filtro; rotulo: string; vazio: string }[] = [
     Abas,
     Botao,
     CabecalhoPagina,
-    ChipStatus,
     DecisoesCarregando,
     EstadoErro,
     EstadoVazio,
+    LinhaDecisao,
     RouterLink,
     SemResultado,
   ],
@@ -78,6 +79,7 @@ export class MinhasDecisoes {
       ...decisao,
       resumo: resumir(decisao),
       comentario: decisao.comentarioAvaliacao,
+      autor: `${decisao.avaliadaPor?.nome}, direção`,
     })),
   );
   protected readonly semResultado = computed(
@@ -93,7 +95,6 @@ export class MinhasDecisoes {
 function resumir({ criadoEm, avaliadaEm, fontes }: Decisao): string {
   const partes = [`Proposta ${quando(criadoEm)}`];
   if (avaliadaEm) partes.push(`Avaliada em ${dataCurta(avaliadaEm)}`);
-  if (fontes.length === 0) partes.push('Sem fontes');
-  else partes.push(fontes.length === 1 ? '1 fonte' : `${fontes.length} fontes`);
+  partes.push(contarFontes(fontes.length));
   return partes.join(' · ');
 }

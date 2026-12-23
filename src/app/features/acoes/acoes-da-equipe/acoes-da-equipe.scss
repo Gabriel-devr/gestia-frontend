@@ -1,0 +1,32 @@
+@use 'app/shared/ui/filtros/filtros' as f;
+@use 'app/shared/ui/lista/lista' as l;
+
+:host {
+  display: grid;
+  gap: 24px;
+}
+
+app-estado-vazio,
+app-estado-erro {
+  max-width: 632px;
+}
+
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(3, 240px) auto;
+  gap: 16px;
+  align-items: end;
+  justify-content: start;
+}
+
+.resumo {
+  color: var(--cor-texto-secundario);
+}
+
+ul {
+  @include l.lista;
+}
+
+app-sem-resultado {
+  @include f.sem-resultado;
+}

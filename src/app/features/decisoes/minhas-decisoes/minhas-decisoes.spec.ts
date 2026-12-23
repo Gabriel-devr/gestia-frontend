@@ -9,6 +9,7 @@ import { MinhasDecisoes } from './minhas-decisoes';
 const decisao = (id: string, dados: Partial<Decisao> = {}) =>
   ({
     id,
+    equipeId: 'e1',
     titulo: `Decisão ${id}`,
     status: 'AguardandoAprovacao',
     fontes: [],

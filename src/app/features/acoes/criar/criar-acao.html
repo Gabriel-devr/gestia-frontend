@@ -1,0 +1,86 @@
+<app-dialogo
+  titulo="Criar ação"
+  detalhe="Parta de uma decisão aprovada ou crie uma ação avulsa."
+  [ocupado]="enviando()"
+>
+  <form id="form-acao" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    @if (erroGeral(); as erro) {
+      <app-alerta titulo="A ação não foi criada">{{ erro }}</app-alerta>
+    }
+    @if (opcoes.error() && !opcoes.isLoading()) {
+      <app-alerta titulo="As pessoas e as decisões não carregaram">
+        <button type="button" class="ligacao" (click)="opcoes.reload()">Tentar de novo</button>
+      </app-alerta>
+    }
+    <app-campo rotulo="Decisão de origem (opcional)">
+      <mat-select
+        appSelecao
+        formControlName="decisaoId"
+        [placeholder]="opcoes.isLoading() ? 'Carregando as decisões…' : 'Escolha a decisão'"
+      >
+        <mat-option value="">Nenhuma, ação avulsa</mat-option>
+        @for (decisao of decisoes(); track decisao.id) {
+          <mat-option [value]="decisao.id">{{ decisao.titulo }}</mat-option>
+        }
+      </mat-select>
+    </app-campo>
+    <app-campo rotulo="Título">
+      <input
+        appEntrada
+        formControlName="titulo"
+        placeholder="Ex.: Atualizar a lista de fornecedores"
+        autocomplete="off"
+        [readonly]="enviando()"
+      />
+    </app-campo>
+    <app-campo
+      rotulo="Descrição (opcional)"
+      ajuda="O que precisa estar pronto para a ação ser concluída."
+    >
+      <textarea
+        appEntrada
+        formControlName="descricao"
+        placeholder="Ex.: lista revisada e enviada aos gestores"
+        [readonly]="enviando()"
+      ></textarea>
+    </app-campo>
+    <div class="lado-a-lado">
+      <app-campo rotulo="Responsável" [mensagens]="{ required: 'Escolha quem cuida da ação.' }">
+        <mat-select
+          appSelecao
+          formControlName="responsavelId"
+          [placeholder]="opcoes.isLoading() ? 'Carregando as pessoas…' : 'Escolha a pessoa'"
+        >
+          @for (pessoa of pessoas(); track pessoa.usuarioId) {
+            <mat-option [value]="pessoa.usuarioId">{{ pessoa.nome }}</mat-option>
+          }
+        </mat-select>
+      </app-campo>
+      <app-campo rotulo="Prazo">
+        <input
+          appEntrada
+          type="date"
+          formControlName="prazo"
+          [min]="hoje"
+          [readonly]="enviando()"
+        />
+      </app-campo>
+    </div>
+  </form>
+
+  <ng-container acoes>
+    <button appBotao variante="texto" type="button" [bloqueado]="enviando()" (click)="ref.close()">
+      Cancelar
+    </button>
+    <button
+      appBotao
+      variante="primario"
+      type="submit"
+      form="form-acao"
+      [carregando]="enviando()"
+      rotuloCarregando="Criando…"
+    >
+      Criar ação
+    </button>
+  </ng-container>
+</app-dialogo>

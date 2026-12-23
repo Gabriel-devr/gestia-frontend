@@ -1,0 +1,73 @@
+@use 'app/shared/ui/lista/lista' as l;
+
+:host {
+  display: grid;
+  gap: 24px;
+}
+
+app-estado-vazio,
+app-estado-erro {
+  max-width: 632px;
+}
+
+ul,
+.lista-fantasma {
+  @include l.lista;
+}
+
+li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 72px;
+  padding: 14px 24px;
+  background: var(--cor-superficie);
+  transition: background-color var(--tempo-cor) ease-out;
+
+  &:hover {
+    background: var(--cor-fundo);
+  }
+
+  &:has(a:focus-visible) {
+    outline: 2px solid var(--cor-foco);
+    outline-offset: -3px;
+  }
+}
+
+h2 {
+  font: var(--tipo-corpo-destaque);
+
+  > a {
+    color: inherit;
+    text-decoration: none;
+
+    // A linha inteira abre o relatório.
+    &::after {
+      position: absolute;
+      inset: 0;
+      content: '';
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+  }
+}
+
+p {
+  margin-top: 2px;
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-legenda);
+}
+
+.lista-fantasma > div {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  height: 72px;
+  padding: 20px 24px;
+  background: var(--cor-superficie);
+}

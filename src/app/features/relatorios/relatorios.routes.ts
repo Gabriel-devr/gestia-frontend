@@ -1,6 +1,19 @@
 import type { Routes } from '@angular/router';
-import { PaginaProvisoria } from '@shared/ui/pagina-provisoria';
 
 export const relatoriosRoutes: Routes = [
-  { path: '', title: 'Relatórios', component: PaginaProvisoria },
+  {
+    path: '',
+    title: 'Relatórios',
+    loadComponent: () => import('./lista/lista-relatorios').then((m) => m.ListaRelatorios),
+  },
+  {
+    path: 'novo',
+    title: 'Gerando relatório',
+    loadComponent: () => import('./aberto/relatorio-aberto').then((m) => m.RelatorioAberto),
+  },
+  {
+    path: ':relatorioId',
+    title: 'Relatório',
+    loadComponent: () => import('./aberto/relatorio-aberto').then((m) => m.RelatorioAberto),
+  },
 ];

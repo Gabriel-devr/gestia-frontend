@@ -1,0 +1,89 @@
+<app-dialogo [titulo]="textos.titulo" [detalhe]="textos.detalhe" [ocupado]="enviando()">
+  <form id="form-documento" [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    @if (erroGeral(); as erro) {
+      <app-alerta titulo="O documento não foi enviado">{{ erro }}</app-alerta>
+    }
+    <input #seletor type="file" hidden accept=".pdf,.docx" (change)="escolher(seletor.files)" />
+
+    @if (arquivo(); as arquivo) {
+      <div class="arquivo" [class.recusado]="erroDoArquivo()">
+        <app-icone [nome]="erroDoArquivo() ? 'alerta' : 'documento'" />
+        <div class="nome">
+          <p>{{ arquivo.name }}</p>
+          @if (erroDoArquivo(); as erro) {
+            <p class="motivo" role="alert">{{ erro }}</p>
+          } @else {
+            <p class="tamanho">{{ tamanho() }}</p>
+          }
+        </div>
+        <button
+          appBotaoIcone="fechar"
+          tamanho="compacto"
+          [rotulo]="enviando() ? 'Cancelar envio' : 'Remover arquivo'"
+          (click)="remover()"
+        ></button>
+        @if (enviando()) {
+          <progress max="100" [value]="percentual()" aria-label="Envio do arquivo"></progress>
+        }
+      </div>
+    } @else {
+      <button
+        type="button"
+        class="area"
+        [class.arrastando]="arrastando()"
+        (click)="procurar()"
+        (dragover)="$event.preventDefault(); arrastando.set(true)"
+        (dragleave)="arrastando.set(false)"
+        (drop)="soltar($event)"
+      >
+        <svg class="tracejado" aria-hidden="true"><rect x="0.5" y="0.5" rx="11.5" /></svg>
+        <app-icone nome="enviar" [tamanho]="24" />
+        <span>Arraste o arquivo ou <u>escolha no computador</u></span>
+        <span class="limite">PDF ou DOCX, até {{ limite }} MB</span>
+      </button>
+    }
+
+    <app-campo rotulo="Título">
+      <input
+        appEntrada
+        formControlName="titulo"
+        placeholder="Ex.: Política de Compras 2026"
+        [readonly]="enviando()"
+      />
+    </app-campo>
+    <app-campo
+      rotulo="Tipo de documento"
+      [mensagens]="{ required: 'Escolha o tipo do documento.' }"
+    >
+      <mat-select appSelecao formControlName="tipo" placeholder="Escolha o tipo">
+        @for (tipo of tipos; track tipo) {
+          <mat-option [value]="tipo" [disabled]="enviando()">{{ tipo }}</mat-option>
+        }
+      </mat-select>
+    </app-campo>
+  </form>
+
+  <ng-container acoes>
+    <button appBotao variante="texto" type="button" (click)="cancelar()">
+      {{ enviando() ? 'Cancelar envio' : 'Cancelar' }}
+    </button>
+    @if (erroDoArquivo()) {
+      <button appBotao class="outro" type="button" (click)="procurar()">
+        Escolher outro arquivo
+      </button>
+    } @else {
+      <button
+        appBotao
+        class="enviar"
+        variante="primario"
+        type="submit"
+        form="form-documento"
+        [disabled]="!arquivo()"
+        [carregando]="enviando()"
+        rotuloCarregando="Enviando"
+      >
+        {{ textos.enviar }}
+      </button>
+    }
+  </ng-container>
+</app-dialogo>

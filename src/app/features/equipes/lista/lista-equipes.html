@@ -1,8 +1,15 @@
 <app-cabecalho-pagina
   titulo="Equipes"
-  descricao="Cada equipe tem seus documentos, suas decisões e seus diretores."
+  [descricao]="
+    daDirecao()
+      ? 'As que você dirige, com quem participa de cada uma.'
+      : 'Cada equipe tem seus documentos, suas decisões e seus diretores.'
+  "
 >
   @if (!falhou() && !vazia()) {
+    @if (daDirecao()) {
+      <button appBotao type="button" (click)="cadastrar()">Cadastrar membro</button>
+    }
     <button appBotao variante="primario" type="button" (click)="criar()">Criar equipe</button>
   }
 </app-cabecalho-pagina>
@@ -45,15 +52,17 @@
       {{ equipe.totalMembros }}
     </ng-template>
     <ng-template appCelula="acoes" [appCelulaDe]="lista()" let-equipe>
-      <button
-        appBotao
-        variante="texto"
-        type="button"
-        [attr.aria-label]="'Editar ' + equipe.nome"
-        (click)="editar(equipe)"
-      >
-        Editar
-      </button>
+      @if (!daDirecao()) {
+        <button
+          appBotao
+          variante="texto"
+          type="button"
+          [attr.aria-label]="'Editar ' + equipe.nome"
+          (click)="editar(equipe)"
+        >
+          Editar
+        </button>
+      }
       <a
         appBotao
         variante="texto"

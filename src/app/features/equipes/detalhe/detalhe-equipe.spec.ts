@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
 import type { MembroEquipe, PapelEquipe } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { EquipesService } from '@shared/data-access/equipes.service';
@@ -21,26 +22,34 @@ describe('DetalheEquipe', () => {
   const service = { obter: vi.fn(), encerrarVinculo: vi.fn() };
   const confirmar = vi.fn();
   const adicionarMembro = vi.fn();
+  const redefinirSenha = vi.fn();
+  const recarregar = vi.fn();
+  let euId: string;
 
-  async function criar(membros: MembroEquipe[]) {
+  async function criar(membros: MembroEquipe[], daDirecao = false) {
     service.obter.mockReturnValue(
       of({ id: 'e1', nome: 'Jurídico', descricao: '', ativa: true, membros }),
     );
-    return abrir();
+    return abrir(daDirecao);
   }
 
-  async function abrir() {
+  async function abrir(daDirecao = false) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: EquipesService, useValue: service },
         { provide: Dialogos, useValue: { confirmar } },
-        { provide: DialogosDeEquipe, useValue: { adicionarMembro } },
+        { provide: DialogosDeEquipe, useValue: { adicionarMembro, redefinirSenha } },
+        {
+          provide: AuthService,
+          useValue: { usuario: () => ({ id: euId }), recarregar },
+        },
         { provide: NotificacaoService, useValue: { sucesso: vi.fn() } },
       ],
     });
     const fixture = TestBed.createComponent(DetalheEquipe);
     fixture.componentRef.setInput('equipeId', 'e1');
+    fixture.componentRef.setInput('daDirecao', daDirecao);
     await fixture.whenStable();
     const tela = fixture.nativeElement as HTMLElement;
     return {
@@ -59,6 +68,7 @@ describe('DetalheEquipe', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
+    euId = 'eu';
     confirmar.mockReturnValue(of(false));
   });
 
@@ -93,6 +103,34 @@ describe('DetalheEquipe', () => {
     expect(nomes()).toEqual(['Caio']);
     await clicar('Adicionar membro');
     expect(nomes()).toEqual(['Bia', 'Caio']);
+  });
+
+  it('ao Diretor, oferece a senha só de colaboradores e não deixa editar a equipe', async () => {
+    redefinirSenha.mockReturnValue(of());
+    const { tela } = await criar([membro('Bia', 'Diretor'), membro('Caio', 'Colaborador')], true);
+    const senha = (nome: string) =>
+      tela.querySelector<HTMLElement>(`[aria-label="Redefinir senha de ${nome}"]`)!;
+    expect(senha('Bia').getAttribute('aria-disabled')).toBe('true');
+    senha('Bia').click();
+    expect(redefinirSenha).not.toHaveBeenCalled();
+    senha('Caio').click();
+    expect(redefinirSenha).toHaveBeenCalledWith({
+      id: 'caio',
+      nome: 'Caio',
+      email: 'caio@x.com.br',
+    });
+    expect(tela.textContent).toContain('Cadastrar membro');
+    expect(tela.textContent).not.toContain('Editar equipe');
+  });
+
+  it('quem encerra o próprio vínculo volta para o início', async () => {
+    confirmar.mockReturnValue(of(true));
+    recarregar.mockReturnValue(of(null));
+    euId = 'ana';
+    const { encerrar } = await criar([membro('Ana', 'Diretor'), membro('Bia', 'Diretor')], true);
+    const navegar = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+    await encerrar('Ana');
+    expect(navegar).toHaveBeenCalledWith('/');
   });
 
   it('mostra a equipe sem membros e a falha', async () => {

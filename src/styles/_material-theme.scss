@@ -151,6 +151,19 @@ html {
     color: var(--cor-erro);
   }
 
+  // Menu do botão "…" de uma linha: termina na mesma margem que ele.
+  .menu-linha.mat-mdc-menu-panel {
+    width: 260px;
+
+    &.mat-menu-below {
+      translate: 0 4px;
+    }
+
+    &.mat-menu-above {
+      translate: 0 -4px;
+    }
+  }
+
   div.mat-mdc-select-panel {
     margin: 4px 0;
     padding: 8px;
@@ -167,6 +180,11 @@ html {
     padding: 6px 10px;
     box-shadow: var(--sombra-flutuante);
     text-align: left;
+  }
+
+  // Começa na margem esquerda do chip que ela explica, e não no meio dele.
+  .dica-do-chip.mat-mdc-tooltip {
+    translate: calc(50% - 31px) 2px;
   }
 
   .mat-mdc-tooltip-show {

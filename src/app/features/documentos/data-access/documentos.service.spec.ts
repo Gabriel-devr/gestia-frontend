@@ -33,4 +33,29 @@ describe('DocumentosService', () => {
     vi.advanceTimersByTime(10_000);
     servidor.expectNone(api('/equipes/e1/documentos'));
   });
+
+  it('mantém a lista e espera a próxima consulta se uma delas falhar', () => {
+    const servidor = TestBed.inject(HttpTestingController);
+    const receber = vi.fn();
+    const falhar = vi.fn();
+    const chamada = () => servidor.expectOne(api('/equipes/e1/documentos'));
+
+    TestBed.inject(DocumentosService).acompanhar('e1').subscribe({ next: receber, error: falhar });
+    chamada().flush([{ statusIndexacao: 'Pendente' }]);
+    vi.advanceTimersByTime(5000);
+    chamada().flush(null, { status: 503, statusText: 'Fora do ar' });
+    vi.advanceTimersByTime(5000);
+    chamada().flush([{ statusIndexacao: 'Indexado' }]);
+    expect(receber).toHaveBeenCalledTimes(2);
+    expect(falhar).not.toHaveBeenCalled();
+  });
+
+  it('avisa na hora quando a primeira consulta falha', () => {
+    const falhar = vi.fn();
+    TestBed.inject(DocumentosService).acompanhar('e1').subscribe({ error: falhar });
+    TestBed.inject(HttpTestingController)
+      .expectOne(api('/equipes/e1/documentos'))
+      .flush(null, { status: 503, statusText: 'Fora do ar' });
+    expect(falhar).toHaveBeenCalledOnce();
+  });
 });

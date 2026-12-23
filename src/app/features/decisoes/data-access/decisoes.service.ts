@@ -37,12 +37,14 @@ export class DecisoesService {
   }
 
   aprovar(equipeId: Id, decisaoId: Id, dados: AprovarDecisao = {}): Observable<Decisao> {
-    return this.http.post<Decisao>(`${this.url(equipeId)}/${decisaoId}/aprovar`, dados);
+    return this.http.post<Decisao>(`${this.url(equipeId)}/${decisaoId}/aprovar`, dados, {
+      context: tratarNaTela(409),
+    });
   }
 
   rejeitar(equipeId: Id, decisaoId: Id, dados: RejeitarDecisao): Observable<Decisao> {
     return this.http.post<Decisao>(`${this.url(equipeId)}/${decisaoId}/rejeitar`, dados, {
-      context: tratarNaTela(400),
+      context: tratarNaTela(400, 409),
     });
   }
 

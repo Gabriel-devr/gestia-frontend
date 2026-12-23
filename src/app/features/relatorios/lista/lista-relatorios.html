@@ -1,0 +1,44 @@
+<app-cabecalho-pagina titulo="Relatórios" descricao="Resumo de um período, com as fontes citadas.">
+  @if (!vazio() && !falhou()) {
+    <button appBotao variante="primario" type="button" (click)="gerar()">Gerar relatório</button>
+  }
+</app-cabecalho-pagina>
+
+@if (falhou()) {
+  <app-estado-erro titulo="Os relatórios não carregaram">
+    <button appBotao type="button" (click)="relatorios.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else if (vazio()) {
+  <app-estado-vazio
+    titulo="Nenhum relatório ainda"
+    descricao="Escolha um período e o sistema resume as decisões, as ações e os documentos da equipe."
+  >
+    <button appBotao variante="primario" type="button" (click)="gerar()">Gerar relatório</button>
+  </app-estado-vazio>
+} @else if (relatorios.hasValue() && !relatorios.isLoading()) {
+  <ul>
+    @for (relatorio of relatorios.value(); track relatorio.id) {
+      <li>
+        <div>
+          <h2>
+            <a [routerLink]="['/equipes', relatorio.equipeId, 'relatorios', relatorio.id]">{{
+              titulo(relatorio)
+            }}</a>
+          </h2>
+          <p>{{ detalhe(relatorio) }}</p>
+        </div>
+        <app-icone nome="seta-direita" [tamanho]="16" />
+      </li>
+    }
+  </ul>
+} @else {
+  <span class="so-leitor" role="status">Carregando os relatórios…</span>
+  <div class="lista-fantasma">
+    @for (largura of [140, 130, 160, 120]; track largura) {
+      <div>
+        <app-esqueleto [largura]="largura" />
+        <app-esqueleto [largura]="370" [altura]="9" />
+      </div>
+    }
+  </div>
+}
