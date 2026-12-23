@@ -34,21 +34,28 @@ interface GrupoDeContas {
     </details>
   `,
   styles: `
+    /* Uma aba no alto da janela: na barra superior e nas telas de acesso, essa faixa é vazia. */
     :host {
       position: fixed;
-      bottom: 12px;
-      left: 12px;
+      top: 0;
+      left: 60%;
       z-index: 900;
-      font: 13px/1.4 system-ui;
+      font: 12px/20px system-ui;
     }
 
     details {
+      width: max-content;
       max-width: 320px;
-      padding: 8px 12px;
+      padding: 0 10px;
       border: 1px dashed #6b6b6b;
-      border-radius: 6px;
+      border-top: 0;
+      border-radius: 0 0 6px 6px;
       background: #fff;
       color: #222;
+    }
+
+    details[open] {
+      padding-bottom: 8px;
     }
 
     summary {
