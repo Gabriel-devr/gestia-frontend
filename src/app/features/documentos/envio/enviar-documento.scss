@@ -1,0 +1,129 @@
+form {
+  display: grid;
+  gap: 20px;
+}
+
+.area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  height: 168px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--raio-3);
+  background: var(--cor-fundo);
+  color: var(--cor-tinta);
+  font: var(--tipo-corpo-destaque);
+  cursor: pointer;
+  transition: background-color var(--tempo-cor) ease-out;
+
+  &:hover {
+    background: var(--cor-rebaixada);
+  }
+
+  &.arrastando {
+    background: var(--cor-azul-suave);
+  }
+
+  // Os filhos não podem receber o arrasto, ou a área piscaria ao passar por cima deles.
+  > * {
+    pointer-events: none;
+  }
+
+  u {
+    text-underline-offset: 2px;
+  }
+}
+
+.limite {
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-legenda);
+}
+
+// O tracejado do CSS não deixa escolher o tamanho do traço.
+.tracejado {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--cor-borda-campo);
+  stroke-dasharray: 10;
+
+  .arrastando & {
+    stroke: var(--cor-azul);
+  }
+
+  rect {
+    width: calc(100% - 1px);
+    height: calc(100% - 1px);
+  }
+}
+
+.arquivo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 69px;
+  padding: 14px 12px 14px 16px;
+  border-radius: var(--raio-3);
+  box-shadow: inset 0 0 0 1px var(--cor-borda);
+
+  &.recusado {
+    background: var(--cor-erro-suave);
+    box-shadow: inset 0 0 0 1px var(--cor-erro);
+
+    > app-icone,
+    .motivo {
+      color: var(--cor-erro);
+    }
+  }
+}
+
+.nome {
+  overflow-wrap: anywhere;
+
+  > p:first-child {
+    font: var(--tipo-corpo-destaque);
+  }
+
+  > p + p {
+    margin-top: 2px;
+    font: var(--tipo-legenda);
+  }
+}
+
+.tamanho {
+  color: var(--cor-texto-secundario);
+  font-variant-numeric: tabular-nums;
+}
+
+progress {
+  grid-column: 1 / -1;
+  width: calc(100% - 4px);
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--cor-rebaixada);
+  appearance: none;
+
+  &::-webkit-progress-bar {
+    background: var(--cor-rebaixada);
+  }
+
+  &::-webkit-progress-value {
+    border-radius: 3px;
+    background: var(--cor-azul);
+    transition: inline-size 200ms linear;
+  }
+
+  &::-moz-progress-bar {
+    border-radius: 3px;
+    background: var(--cor-azul);
+  }
+}
