@@ -1,0 +1,102 @@
+:host {
+  display: block;
+  // O voltar fica 8 px acima da margem comum das telas.
+  margin-top: -8px;
+}
+
+header {
+  margin: 12px 0 28px;
+
+  > p {
+    margin-top: 6px;
+    color: var(--cor-texto-secundario);
+    font: var(--tipo-corpo-grande);
+  }
+}
+
+app-estado-erro {
+  max-width: 632px;
+}
+
+app-alerta {
+  margin-bottom: 20px;
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 632fr) minmax(0, 424fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.campos {
+  display: grid;
+  gap: 20px;
+}
+
+.fontes,
+.fantasma {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+
+  > * {
+    width: 100%;
+  }
+
+  > .adicionar {
+    width: auto;
+  }
+}
+
+.fontes {
+  h2 {
+    font: var(--tipo-titulo-4);
+  }
+
+  h2 + p {
+    margin-top: 2px;
+    color: var(--cor-texto-secundario);
+  }
+
+  ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .erro {
+    color: var(--cor-erro);
+    font: var(--tipo-legenda);
+  }
+}
+
+.sem-fontes {
+  position: relative;
+  padding: 20px;
+  color: var(--cor-texto-secundario);
+
+  // O tracejado do CSS não deixa escolher o tamanho do traço.
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--cor-borda-forte);
+    stroke-dasharray: 10;
+  }
+
+  rect {
+    width: calc(100% - 1px);
+    height: calc(100% - 1px);
+  }
+}
+
+.acoes {
+  display: flex;
+  gap: 8px;
+  margin-top: 28px;
+}

@@ -96,8 +96,13 @@ import { Marcador } from './marcador';
       font: var(--tipo-legenda);
     }
 
+    /* Três linhas bastam para reconhecer o trecho; ele inteiro está a um clique. */
     .trecho {
+      display: -webkit-box;
+      overflow: hidden;
       margin-top: 4px;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
       color: var(--cor-texto-secundario);
       font: var(--tipo-trecho);
     }

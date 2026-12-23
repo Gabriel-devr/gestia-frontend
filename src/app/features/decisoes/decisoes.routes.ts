@@ -15,7 +15,7 @@ export const decisoesRoutes: Routes = [
     path: 'nova',
     title: 'Propor decisão',
     canActivate: [daEquipe],
-    component: PaginaProvisoria,
+    loadComponent: () => import('./nova/propor-decisao').then((m) => m.ProporDecisao),
   },
   {
     path: ':decisaoId',

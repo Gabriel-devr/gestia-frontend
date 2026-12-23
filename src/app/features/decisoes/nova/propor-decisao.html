@@ -1,0 +1,168 @@
+<app-link-voltar [rota]="voltar().rota" [parametros]="voltar().parametros">
+  {{ voltar().rotulo }}
+</app-link-voltar>
+<header>
+  <h1>Propor decisão</h1>
+  <p>{{ descricao() }}</p>
+</header>
+
+@if (origem.isLoading()) {
+  <span class="so-leitor" role="status">Carregando a resposta e as fontes…</span>
+  <div class="colunas">
+    <div class="campos">
+      <app-esqueleto [altura]="68" [raio]="8" />
+      @for (campo of [1, 2, 3]; track campo) {
+        <app-esqueleto [altura]="159" [raio]="8" />
+      }
+    </div>
+    <div class="fantasma">
+      <app-esqueleto [largura]="136" [altura]="16" />
+      <app-esqueleto [altura]="126" [raio]="12" />
+      <app-esqueleto [altura]="126" [raio]="12" />
+    </div>
+  </div>
+} @else if (origem.error()) {
+  <app-estado-erro
+    titulo="A proposta não pôde ser preenchida"
+    [descricao]="
+      naoExiste()
+        ? 'A origem dela não existe mais ou é de outra equipe. Você pode começar do zero.'
+        : 'O servidor não respondeu. Tente de novo em instantes ou comece do zero.'
+    "
+  >
+    @if (!naoExiste()) {
+      <button appBotao type="button" (click)="origem.reload()">Tentar de novo</button>
+    }
+    <a
+      appBotao
+      [variante]="naoExiste() ? 'secundario' : 'texto'"
+      [routerLink]="['/equipes', equipeId(), 'decisoes', 'nova']"
+    >
+      Começar do zero
+    </a>
+  </app-estado-erro>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="enviar()" novalidate>
+    @if (erroGeral(); as erro) {
+      <app-alerta titulo="A decisão não foi enviada">{{ erro }}</app-alerta>
+    }
+    <div class="colunas">
+      <div class="campos">
+        <app-campo
+          rotulo="Título"
+          [mensagens]="{ required: 'Escreva um título que diga o que será feito.' }"
+        >
+          <input
+            appEntrada
+            formControlName="titulo"
+            placeholder="Ex.: Encaminhar aditivos ao Jurídico"
+            [readonly]="enviando()"
+          />
+        </app-campo>
+        <app-campo
+          rotulo="Contexto"
+          ajuda="O que aconteceu e por que é preciso decidir."
+          [mensagens]="{ required: 'Conte o que aconteceu e por que é preciso decidir.' }"
+        >
+          <textarea appEntrada formControlName="contexto" [readonly]="enviando()"></textarea>
+        </app-campo>
+        <app-campo rotulo="Alternativas" ajuda="O que mais foi considerado.">
+          <textarea appEntrada formControlName="alternativas" [readonly]="enviando()"></textarea>
+        </app-campo>
+        <app-campo
+          rotulo="Justificativa"
+          ajuda="Por que esta alternativa, e não as outras."
+          [mensagens]="{
+            required:
+              'Explique por que esta é a melhor alternativa. O diretor avalia com base nisso.',
+          }"
+        >
+          <textarea
+            appEntrada
+            formControlName="justificativa"
+            placeholder="Ex.: a política exige revisão acima de R$ 50 mil"
+            [readonly]="enviando()"
+          ></textarea>
+        </app-campo>
+      </div>
+
+      <section class="fontes" aria-labelledby="titulo-fontes">
+        <div>
+          <h2 id="titulo-fontes">Fontes vinculadas</h2>
+          <p>
+            {{
+              fontes().length
+                ? 'O diretor vê estes trechos ao avaliar.'
+                : 'Nenhuma fonte vinculada.'
+            }}
+          </p>
+        </div>
+        @if (fontes().length) {
+          <ul>
+            @for (fonte of fontes(); track fonte.trechoId) {
+              <li>
+                <app-fonte-vinculada
+                  [fonte]="fonte"
+                  [editavel]="!enviando()"
+                  (abrir)="trecho.set(fonte.ordem)"
+                  (remover)="removerFonte(fonte)"
+                />
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="sem-fontes">
+            <svg aria-hidden="true"><rect x="0.5" y="0.5" rx="11.5" /></svg>
+            Vincule o trecho que sustenta esta decisão. Assim o diretor confere a regra sem precisar
+            procurar.
+          </p>
+        }
+        @if (erroDasFontes(); as erro) {
+          <p class="erro" role="alert">{{ erro }}</p>
+        }
+        <button
+          appBotao
+          class="adicionar"
+          type="button"
+          icone="mais"
+          [bloqueado]="enviando()"
+          (click)="adicionarFonte()"
+        >
+          Adicionar fonte
+        </button>
+      </section>
+    </div>
+
+    <div class="acoes">
+      <button
+        appBotao
+        variante="primario"
+        type="submit"
+        [carregando]="enviando()"
+        rotuloCarregando="Enviando…"
+      >
+        Enviar para aprovação
+      </button>
+      @if (enviando()) {
+        <button appBotao variante="texto" type="button" bloqueado>Cancelar</button>
+      } @else {
+        <a
+          appBotao
+          variante="texto"
+          [routerLink]="voltar().rota"
+          [queryParams]="voltar().parametros"
+        >
+          Cancelar
+        </a>
+      }
+    </div>
+  </form>
+
+  @if (trecho() !== null) {
+    <app-painel-trecho
+      [fontes]="fontes()"
+      [(aberta)]="trecho"
+      (abrirDocumento)="abrirDocumento($event)"
+    />
+  }
+}
