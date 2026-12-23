@@ -1,0 +1,30 @@
+<app-dialogo
+  titulo="Criar equipe"
+  detalhe="Escolha agora quem participa ou adicione os membros depois."
+  [ocupado]="enviando()"
+>
+  <form id="criar-equipe" [formGroup]="formulario" (ngSubmit)="enviar()">
+    <app-campo rotulo="Nome">
+      <input appEntrada formControlName="nome" placeholder="Ex.: Obras" autocomplete="off" />
+    </app-campo>
+    <app-campo rotulo="Descrição (opcional)" ajuda="Aparece na lista de equipes.">
+      <textarea appEntrada formControlName="descricao"></textarea>
+    </app-campo>
+    <app-escolha-membros [(escolhidos)]="membros" />
+  </form>
+  <ng-container acoes>
+    <button appBotao variante="texto" type="button" [bloqueado]="enviando()" (click)="ref.close()">
+      Cancelar
+    </button>
+    <button
+      appBotao
+      variante="primario"
+      type="submit"
+      form="criar-equipe"
+      rotuloCarregando="Criando…"
+      [carregando]="enviando()"
+    >
+      Criar equipe
+    </button>
+  </ng-container>
+</app-dialogo>

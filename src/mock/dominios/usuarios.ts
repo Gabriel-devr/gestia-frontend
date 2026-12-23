@@ -95,6 +95,9 @@ export const rotasUsuarios: Rota[] = [
 
   rota('PATCH', '/usuarios/:id/senha', 'empresa', (ctx) => {
     const alvo = pessoaDaRota(ctx);
+    if (alvo.id === ctx.usuario.id) {
+      throw falha(409, 'Você não pode redefinir a própria senha por aqui. Use "Esqueci a senha".');
+    }
     if (!podeRedefinirSenha(ctx, alvo)) {
       throw semPermissao(
         'Você só redefine a senha de colaboradores das suas equipes que não dirigem nenhuma. Nos outros casos, fale com o Admin.',

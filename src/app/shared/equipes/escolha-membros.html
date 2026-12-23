@@ -1,0 +1,71 @@
+@if (pessoas.error() && !pessoas.isLoading()) {
+  <app-alerta titulo="As pessoas não carregaram">
+    <p>Você pode criar a equipe assim mesmo e adicionar os membros depois.</p>
+    <button type="button" class="ligacao" (click)="pessoas.reload()">Tentar de novo</button>
+  </app-alerta>
+} @else {
+  <app-campo rotulo="Membros (opcional)" icone="busca">
+    <input
+      appEntrada
+      type="search"
+      placeholder="Buscar por nome ou e-mail"
+      autocomplete="off"
+      [formControl]="busca"
+      (keydown.enter)="$event.preventDefault()"
+    />
+  </app-campo>
+  <div
+    class="lista"
+    role="group"
+    aria-label="Pessoas da empresa"
+    [attr.aria-busy]="pessoas.isLoading()"
+  >
+    @if (pessoas.isLoading()) {
+      @for (largura of [150, 190, 120, 170]; track largura) {
+        <div class="pessoa">
+          <app-esqueleto [largura]="18" [altura]="18" />
+          <app-esqueleto [largura]="largura" />
+        </div>
+      }
+    } @else {
+      @for (pessoa of visiveis(); track pessoa.id) {
+        <div class="pessoa">
+          <label appCaixaSelecao>
+            <input
+              type="checkbox"
+              [checked]="!!papelDe(pessoa.id)"
+              (change)="alternar(pessoa.id)"
+            />
+            <span>
+              <span class="nome">{{ pessoa.nome }}</span>
+              <span class="email">{{ pessoa.email }}</span>
+            </span>
+          </label>
+          @if (papelDe(pessoa.id); as papel) {
+            <div class="campo-caixa">
+              <mat-select
+                class="campo-selecao"
+                [aria-label]="'Papel de ' + pessoa.nome"
+                [value]="papel"
+                (selectionChange)="mudarPapel(pessoa.id, $event.value)"
+              >
+                @for (opcao of papeis; track opcao) {
+                  <mat-option [value]="opcao">{{ opcao }}</mat-option>
+                }
+              </mat-select>
+            </div>
+          }
+        </div>
+      } @empty {
+        <p class="ninguem">
+          {{
+            termo().trim()
+              ? 'Ninguém com “' + termo().trim() + '” no nome ou no e-mail.'
+              : 'Ninguém para escolher ainda. Cadastre as pessoas depois de criar a equipe.'
+          }}
+        </p>
+      }
+    }
+  </div>
+  <p class="resumo" role="status">{{ resumo() }}</p>
+}

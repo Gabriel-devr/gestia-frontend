@@ -1,0 +1,64 @@
+<app-dialogo
+  titulo="Adicionar membro"
+  [detalhe]="'Só aparecem usuários ativos que ainda não estão em ' + dados.equipe.nome + '.'"
+  [ocupado]="enviando()"
+>
+  @if (pessoas.error() && !pessoas.isLoading()) {
+    <app-alerta titulo="As pessoas não carregaram">
+      <p>O servidor não respondeu.</p>
+      <button type="button" class="ligacao" (click)="pessoas.reload()">Tentar de novo</button>
+    </app-alerta>
+  } @else if (pessoas.hasValue() && !disponiveis().length) {
+    <app-alerta tipo="aviso" titulo="Ninguém para adicionar">
+      Todas as pessoas ativas da empresa já estão nesta equipe. Para incluir alguém novo, cadastre a
+      pessoa primeiro.
+    </app-alerta>
+  } @else {
+    <form id="adicionar-membro" [formGroup]="formulario" (ngSubmit)="enviar()">
+      <app-campo rotulo="Pessoa" [mensagens]="{ required: 'Escolha quem entra na equipe.' }">
+        <mat-select
+          appSelecao
+          formControlName="usuarioId"
+          [placeholder]="pessoas.isLoading() ? 'Carregando pessoas…' : 'Escolha a pessoa'"
+        >
+          <mat-select-trigger>{{ escolhida() }}</mat-select-trigger>
+          @for (pessoa of disponiveis(); track pessoa.id) {
+            <mat-option [value]="pessoa.id">
+              <span class="nome">{{ pessoa.nome }}</span>
+              <span class="email">{{ pessoa.email }}</span>
+            </mat-option>
+          }
+        </mat-select>
+      </app-campo>
+      <app-campo
+        rotulo="Papel"
+        ajuda="Diretor envia documentos e avalia decisões. Colaborador consulta e propõe."
+        [mensagens]="{ required: 'Escolha Diretor ou Colaborador.' }"
+      >
+        <mat-select appSelecao formControlName="papel" placeholder="Escolha o papel">
+          @for (papel of papeis; track papel) {
+            <mat-option [value]="papel">{{ papel }}</mat-option>
+          }
+        </mat-select>
+      </app-campo>
+    </form>
+  }
+
+  <ng-container acoes>
+    <button appBotao variante="texto" type="button" [bloqueado]="enviando()" (click)="ref.close()">
+      {{ podeEnviar() ? 'Cancelar' : 'Fechar' }}
+    </button>
+    @if (podeEnviar()) {
+      <button
+        appBotao
+        variante="primario"
+        type="submit"
+        form="adicionar-membro"
+        rotuloCarregando="Adicionando…"
+        [carregando]="enviando()"
+      >
+        Adicionar membro
+      </button>
+    }
+  </ng-container>
+</app-dialogo>
