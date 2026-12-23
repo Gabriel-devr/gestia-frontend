@@ -1,6 +1,9 @@
 import type { Routes } from '@angular/router';
-import { PaginaProvisoria } from '@shared/ui/pagina-provisoria';
 
 export const assistenteRoutes: Routes = [
-  { path: '', title: 'Assistente', component: PaginaProvisoria },
+  {
+    path: '',
+    title: 'Assistente',
+    loadComponent: () => import('./assistente').then((m) => m.Assistente),
+  },
 ];

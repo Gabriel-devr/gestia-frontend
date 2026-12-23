@@ -1,0 +1,135 @@
+@use 'app/shared/ui/lista/lista' as l;
+
+:host {
+  display: flex;
+  align-items: flex-start;
+}
+
+// O painel do trecho flutua; a conversa abre espaço para ele e continua em uso.
+:host(.com-trecho) .conversa {
+  padding-right: 456px;
+}
+
+.conversa {
+  flex: 1;
+  min-width: 0;
+}
+
+.topo {
+  height: 56px;
+  padding: 12px 24px 4px 28px;
+}
+
+.historico {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px 0 12px;
+  border: 0;
+  border-radius: var(--raio-2);
+  background: none;
+  color: var(--cor-tinta);
+  font: var(--tipo-corpo-destaque);
+  cursor: pointer;
+  transition: background-color var(--tempo-cor) ease-out;
+
+  &:hover {
+    background: var(--cor-rebaixada);
+  }
+
+  &:active {
+    background: var(--cor-borda);
+  }
+}
+
+.coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: calc(100% - 64px);
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+
+  > header > h1 {
+    font: var(--tipo-titulo-2);
+    letter-spacing: normal;
+    overflow-wrap: break-word;
+    // Para não parar debaixo da barra superior.
+    scroll-margin-top: 128px;
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+  }
+
+  > header > p {
+    margin-top: 4px;
+    color: var(--cor-texto-secundario);
+    font: var(--tipo-legenda);
+  }
+}
+
+.titulo-fantasma {
+  margin: 5px 0 12px;
+}
+
+.inicio {
+  gap: 32px;
+  padding-top: 72px;
+
+  > header > h1 {
+    font: var(--tipo-titulo-pagina);
+    letter-spacing: var(--tracking-titulo-pagina);
+  }
+
+  > header > p {
+    margin-top: 8px;
+    font: var(--tipo-corpo-grande);
+  }
+}
+
+.rotulo {
+  height: 22px;
+  margin-bottom: 8px;
+  font: var(--tipo-corpo-destaque);
+}
+
+.lista {
+  @include l.lista;
+}
+
+.lista button,
+.fantasma {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  padding: 15px 16px 15px 20px;
+  border: 0;
+  background: var(--cor-superficie);
+  color: var(--cor-tinta);
+  font: var(--tipo-corpo);
+  text-align: left;
+}
+
+.lista button {
+  cursor: pointer;
+  transition: background-color var(--tempo-cor) ease-out;
+
+  &:hover {
+    background: var(--cor-fundo);
+  }
+
+  &:focus-visible {
+    outline-offset: -3px;
+    box-shadow: none;
+  }
+
+  > app-icone {
+    color: var(--cor-texto-secundario);
+  }
+}
