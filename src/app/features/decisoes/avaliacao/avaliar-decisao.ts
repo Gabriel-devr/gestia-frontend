@@ -72,6 +72,11 @@ export class AvaliarDecisao {
     computation: () => null,
   });
 
+  protected readonly respondidaAgora = linkedSignal<Id, boolean>({
+    source: this.decisaoId,
+    computation: () => false,
+  });
+
   private readonly euId = computed(() => this.auth.usuario()?.id);
   protected readonly ehMinha = computed(() => this.decisao()?.propostaPor.id === this.euId());
   protected readonly proponente = computed(() =>
@@ -124,6 +129,7 @@ export class AvaliarDecisao {
           });
           return;
         }
+        this.respondidaAgora.set(true);
         this.resposta.set(resultado);
         this.avisar(resultado);
       });

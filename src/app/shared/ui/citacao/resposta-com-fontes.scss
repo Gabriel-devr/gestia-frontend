@@ -19,6 +19,13 @@
   }
 }
 
+// A moldura já estava na tela com o esqueleto; só o conteúdo surge.
+.resposta,
+header,
+.acoes {
+  animation: surgir 200ms ease-out;
+}
+
 section {
   display: grid;
   gap: 12px;

@@ -1,0 +1,60 @@
+// Menus e listas de opção do Material. Entram em transição, e não em keyframes, para que fechar no
+// meio da abertura continue de onde a folha está.
+html {
+  .mat-mdc-menu-panel,
+  .mat-select-panel-animations-enabled {
+    transition:
+      opacity 160ms var(--saida-suave),
+      transform 160ms var(--saida-suave);
+
+    @starting-style {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+
+    &:not(.mat-menu-panel-exit-animation, .mat-select-panel-exit) {
+      animation: none;
+    }
+  }
+
+  // O Material só remove a folha quando a animação dele termina. Aqui ela dura 1 ms, no fim da nossa.
+  .mat-mdc-menu-panel.mat-menu-panel-exit-animation {
+    animation:
+      _mat-menu-exit 1ms 99ms,
+      sumir 100ms ease-in forwards;
+    pointer-events: none;
+  }
+
+  .mat-select-panel-animations-enabled.mat-select-panel-exit {
+    animation:
+      _mat-select-exit 1ms 99ms,
+      sumir 100ms ease-in forwards;
+    pointer-events: none;
+  }
+
+  // Enquanto a folha some, o clique já é da página.
+  .cdk-overlay-backdrop:has(+ * :is(.mat-menu-panel-exit-animation, .mat-select-panel-exit)) {
+    pointer-events: none;
+  }
+}
+
+@keyframes sumir {
+  to {
+    opacity: 0;
+  }
+}
+
+// Conteúdo que chega no lugar de um esqueleto ou de outro conteúdo, sem sair do lugar.
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .mat-mdc-menu-panel {
+    @starting-style {
+      transform: none;
+    }
+  }
+}

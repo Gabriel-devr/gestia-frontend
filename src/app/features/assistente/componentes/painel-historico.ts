@@ -20,6 +20,7 @@ import { agruparPorPeriodo, resumoDaConsulta } from '../historico';
   styleUrl: './painel-historico.scss',
   host: {
     role: 'complementary',
+    'animate.leave': 'saindo',
     'aria-labelledby': 'titulo-historico',
     '(keydown.escape)': 'fechar.emit()',
   },

@@ -102,28 +102,25 @@ form {
   font-variant-numeric: tabular-nums;
 }
 
-progress {
+.progresso {
   grid-column: 1 / -1;
   width: calc(100% - 4px);
   height: 6px;
-  border: 0;
   border-radius: 3px;
   overflow: hidden;
   background: var(--cor-rebaixada);
-  appearance: none;
 
-  &::-webkit-progress-bar {
-    background: var(--cor-rebaixada);
-  }
-
-  &::-webkit-progress-value {
+  // A barra tem a largura toda e desliza para dentro, sem refazer o layout a cada avanço.
+  > div {
+    height: 100%;
     border-radius: 3px;
     background: var(--cor-azul);
-    transition: inline-size 200ms linear;
+    transition: transform 200ms linear;
   }
+}
 
-  &::-moz-progress-bar {
-    border-radius: 3px;
-    background: var(--cor-azul);
+@media (prefers-reduced-motion: reduce) {
+  .progresso > div {
+    transition: none;
   }
 }

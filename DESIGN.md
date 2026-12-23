@@ -46,6 +46,25 @@ As fontes são servidas pelo próprio site, com licença OFL em `public/fontes`.
 - **Controles:** 40 px nos botões, 44 px nos campos, 52 px só nas telas de acesso.
 - **Movimento:** 120 ms em cor, até 240 ms em entrada, saída sempre mais curta. Com `prefers-reduced-motion`, só a opacidade muda.
 
+## Movimento
+
+O movimento mostra de onde algo veio, para onde foi ou o que mudou. Fora disso, a tela troca na hora.
+
+| O quê                               | Entrada                 | Saída                                   |
+| ----------------------------------- | ----------------------- | --------------------------------------- |
+| Painel do trecho                    | 240 ms, `--saida-suave` | 180 ms, `ease-in`                       |
+| Histórico do Assistente             | 240 ms, `--saida-suave` | 160 ms, `ease-in`                       |
+| Diálogo e véu                       | 200 ms, `--saida-suave` | 140 ms                                  |
+| Menus e listas de opção             | 160 ms, `--saida-suave` | 100 ms, `ease-in`                       |
+| Aviso (toast)                       | 240 ms, `--saida-suave` | 160 ms                                  |
+| Resposta e avaliação que chegam     | 200 ms, só opacidade    | na hora                                 |
+| Linha que entra ou sai de uma lista | 200 ms, só opacidade    | na hora; as vizinhas deslizam em 200 ms |
+
+- **Interromper:** o que abre e fecha usa `transition` com `@starting-style`, e não `@keyframes`, para voltar de onde está. O que sai perde os cliques na hora.
+- **Mudança de lugar:** chame `acomodar()`, de `shared/util`, antes de mudar os dados. O layout já nasce final e só o desenho desliza.
+- **Conteúdo que chega:** use `animation: surgir 200ms ease-out` no conteúdo, nunca na moldura que já estava na tela com o esqueleto.
+- **Sem movimento, de propósito:** navegação do menu, troca de aba, filtro, busca, ordenação, paginação, validação de formulário e menu da barra superior aberto pelo teclado.
+
 ## Acessibilidade
 
 - Contraste AA em todo texto. `--cor-texto-desabilitado` é só para o que está desabilitado.

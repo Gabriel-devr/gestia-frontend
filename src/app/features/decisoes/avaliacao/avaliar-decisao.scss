@@ -82,6 +82,11 @@ h2 {
   }
 }
 
+// Só para quem acabou de avaliar: a resposta surge no lugar dos botões.
+.respondida > * {
+  animation: surgir 200ms ease-out;
+}
+
 .acoes {
   display: flex;
   gap: 8px;

@@ -23,7 +23,16 @@
           (click)="remover()"
         ></button>
         @if (enviando()) {
-          <progress max="100" [value]="percentual()" aria-label="Envio do arquivo"></progress>
+          <div
+            class="progresso"
+            role="progressbar"
+            aria-label="Envio do arquivo"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="percentual()"
+          >
+            <div [style.transform]="'translateX(' + (percentual()! - 100) + '%)'"></div>
+          </div>
         }
       </div>
     } @else {

@@ -11,6 +11,11 @@
   transition: box-shadow var(--tempo-cor) ease-out;
 }
 
+// O papel já estava na tela com o esqueleto; só o conteúdo surge.
+:host > * {
+  animation: surgir 200ms ease-out;
+}
+
 :host(:hover),
 :host(.realcado) {
   box-shadow:

@@ -29,6 +29,7 @@ import { Icone } from '@shared/ui/icone/icone';
 import { Celula } from '@shared/ui/tabela/celula';
 import { CelulaPessoa } from '@shared/ui/tabela/celula-pessoa';
 import { type Coluna, Tabela } from '@shared/ui/tabela/tabela';
+import { acomodar } from '@shared/util/acomodar';
 import { dataCurta } from '@shared/util/tempo';
 import { primeiroNome } from '@shared/util/texto';
 import { catchError, of } from 'rxjs';
@@ -187,6 +188,7 @@ export class DetalheEquipe {
   }
 
   private trocarMembros(trocar: (atuais: MembroEquipe[]) => MembroEquipe[]): void {
+    acomodar(() => this.elemento.querySelectorAll('tr.linha'), this.injector);
     this.equipe.update((equipe) => equipe && { ...equipe, membros: trocar(equipe.membros) });
   }
 }
