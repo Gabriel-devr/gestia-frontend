@@ -1,100 +1,149 @@
-import { dia, diasAtras } from '../datas';
+import type { StatusAcao } from '@core/models';
+import { diaDoDesign, noDesign } from '../datas';
 import type { LinhaAcao } from '../tabelas';
 import { ACAO, DECISAO, EQUIPE, PESSOA } from './ids';
 
+interface DadosAcao {
+  titulo: string;
+  descricao?: string;
+  decisaoId?: string;
+  responsavelId: string;
+  /** Datas do design. */
+  prazo: string;
+  criadaEm: string;
+  concluidaEm?: string;
+  status?: StatusAcao;
+}
+
 export function criarAcoes(): LinhaAcao[] {
-  const operacoes = { equipeId: EQUIPE.operacoes, criadaPorId: PESSOA.renata, concluidaEm: null };
-  const qualidade = { equipeId: EQUIPE.qualidade, criadaPorId: PESSOA.camila, concluidaEm: null };
+  const compras = daEquipe(EQUIPE.compras, PESSOA.beatriz);
+  const juridico = daEquipe(EQUIPE.juridico, PESSOA.marina);
+  const projetos = daEquipe(EQUIPE.projetos, PESSOA.andre);
 
   return [
-    {
-      ...operacoes,
-      id: ACAO.sinalizarDoca,
-      decisaoId: DECISAO.doca,
-      titulo: 'Sinalizar a doca 4 para devoluções',
-      descricao: 'Placa na entrada e faixa no piso.',
-      responsavelId: PESSOA.diego,
-      prazo: dia(-3),
-      status: 'Aberta',
-      criadoEm: diasAtras(13, 12, 0),
-    },
-    {
-      ...operacoes,
-      id: ACAO.treinarTriagem,
-      decisaoId: DECISAO.doca,
-      titulo: 'Treinar os conferentes na triagem em 24 horas',
-      descricao: 'Uma turma por turno, com o procedimento v3.',
-      responsavelId: PESSOA.diego,
-      prazo: dia(2),
+    compras(ACAO.enviarAditivo, {
+      titulo: 'Enviar o aditivo da Vale Norte ao Jurídico',
+      descricao: 'Com a minuta e o impacto no valor total.',
+      decisaoId: DECISAO.aditivosValeNorte,
+      responsavelId: PESSOA.rafael,
+      prazo: '2026-12-18',
+      criadaEm: '2026-12-11',
+    }),
+    compras(ACAO.listaDeFornecedores, {
+      titulo: 'Atualizar a lista de fornecedores homologados',
+      descricao: 'Retirar quem está com a documentação vencida.',
+      responsavelId: PESSOA.rafael,
+      prazo: '2026-12-21',
+      criadaEm: '2026-12-04',
       status: 'EmAndamento',
-      criadoEm: diasAtras(13, 12, 5),
-    },
-    {
-      ...operacoes,
-      id: ACAO.atualizarFormulario,
-      decisaoId: DECISAO.doca,
-      titulo: 'Incluir a doca no formulário de devolução',
-      descricao: '',
+    }),
+    compras(ACAO.cotacoesVergalhoes, {
+      titulo: 'Pedir três cotações para o transporte de vergalhões',
+      decisaoId: DECISAO.tresCotacoes,
+      responsavelId: PESSOA.rafael,
+      prazo: '2026-12-23',
+      criadaEm: '2026-12-14',
+    }),
+    projetos(ACAO.materiaisObraSul, {
+      titulo: 'Revisar a lista de materiais da Obra Sul',
+      descricao: 'Conferir com o memorial enviado neste mês.',
+      responsavelId: PESSOA.rafael,
+      prazo: '2026-12-24',
+      criadaEm: '2026-12-15',
+      status: 'EmAndamento',
+    }),
+    compras(ACAO.calendarioDeRenovacoes, {
+      titulo: 'Montar o calendário de renovações de contratos',
+      responsavelId: PESSOA.rafael,
+      prazo: '2027-01-08',
+      criadaEm: '2026-12-16',
+    }),
+    compras(ACAO.modeloDeJustificativa, {
+      titulo: 'Publicar o modelo de justificativa de aditivo',
+      decisaoId: DECISAO.pedidoDeAditivo,
+      responsavelId: PESSOA.rafael,
+      prazo: '2027-01-15',
+      criadaEm: '2026-12-04',
+    }),
+    compras(ACAO.compararFretes, {
+      titulo: 'Comparar os fretes da Obra Sul',
+      responsavelId: PESSOA.tiago,
+      prazo: '2027-01-12',
+      criadaEm: '2026-12-15',
+      status: 'EmAndamento',
+    }),
+
+    juridico(ACAO.contratoValeNorte, {
+      titulo: 'Revisar o contrato da Construtora Vale Norte',
+      descricao: 'Conferir quem é o gestor e a multa por rescisão.',
+      decisaoId: DECISAO.gestorPorContrato,
       responsavelId: PESSOA.camila,
-      prazo: dia(12),
-      status: 'Aberta',
-      criadoEm: diasAtras(12, 9, 0),
-    },
-    {
-      ...operacoes,
-      id: ACAO.avisarTransportadoras,
-      decisaoId: DECISAO.doca,
-      titulo: 'Avisar as transportadoras sobre a doca de devolução',
-      descricao: 'E-mail com o mapa do pátio.',
-      responsavelId: PESSOA.diego,
-      prazo: dia(-6),
+      prazo: '2026-12-17',
+      criadaEm: '2026-12-10',
+      status: 'EmAndamento',
+    }),
+    juridico(ACAO.gestoresNoSistema, {
+      titulo: 'Cadastrar os gestores de contrato no sistema',
+      decisaoId: DECISAO.gestorPorContrato,
+      responsavelId: PESSOA.lucas,
+      prazo: '2026-12-21',
+      criadaEm: '2026-12-10',
+    }),
+    juridico(ACAO.plataformaDeAssinatura, {
+      titulo: 'Contratar a plataforma de assinatura digital',
+      decisaoId: DECISAO.assinaturaDigital,
+      responsavelId: PESSOA.paula,
+      prazo: '2026-12-23',
+      criadaEm: '2026-12-16',
+      status: 'EmAndamento',
+    }),
+    juridico(ACAO.treinarEquipe, {
+      titulo: 'Treinar a equipe em assinatura digital',
+      decisaoId: DECISAO.assinaturaDigital,
+      responsavelId: PESSOA.camila,
+      prazo: '2027-01-08',
+      criadaEm: '2026-12-16',
+    }),
+    juridico(ACAO.migrarPareceres, {
+      titulo: 'Migrar os pareceres de 2026 para a base',
+      decisaoId: DECISAO.pareceresNaBase,
+      responsavelId: PESSOA.lucas,
+      prazo: '2027-01-15',
+      criadaEm: '2026-12-03',
+      status: 'EmAndamento',
+    }),
+    juridico(ACAO.contratosDeMarco, {
+      titulo: 'Levantar os contratos que vencem em março',
+      responsavelId: PESSOA.paula,
+      prazo: '2027-01-29',
+      criadaEm: '2026-12-14',
+      status: 'EmAndamento',
+    }),
+    juridico(ACAO.modeloDeParecer, {
+      titulo: 'Publicar o modelo de parecer',
+      decisaoId: DECISAO.pareceresNaBase,
+      responsavelId: PESSOA.marina,
+      prazo: '2026-12-15',
+      criadaEm: '2026-12-03',
+      concluidaEm: '2026-12-14',
       status: 'Concluida',
-      concluidaEm: diasAtras(7, 16, 30),
-      criadoEm: diasAtras(13, 12, 10),
-    },
-    {
-      ...operacoes,
-      id: ACAO.revisarEmpilhadeiras,
-      decisaoId: null,
-      titulo: 'Agendar a revisão das empilhadeiras',
-      descricao: 'Revisão semestral com o fornecedor.',
-      responsavelId: PESSOA.diego,
-      prazo: dia(20),
-      status: 'Aberta',
-      criadoEm: diasAtras(2, 10, 0),
-    },
-    {
-      ...operacoes,
-      id: ACAO.mapearAvarias,
-      decisaoId: null,
-      titulo: 'Mapear avarias por transportadora',
-      descricao: 'Cancelada: o levantamento passou para a equipe de Qualidade.',
-      responsavelId: PESSOA.camila,
-      prazo: dia(-10),
-      status: 'Cancelada',
-      criadoEm: diasAtras(30, 11, 0),
-    },
-    {
-      ...qualidade,
-      id: ACAO.calibrarTermometros,
-      decisaoId: DECISAO.temperatura,
-      titulo: 'Calibrar os termômetros da doca refrigerada',
-      descricao: '',
-      responsavelId: PESSOA.paulo,
-      prazo: dia(-1),
-      status: 'EmAndamento',
-      criadoEm: diasAtras(10, 15, 40),
-    },
-    {
-      ...qualidade,
-      id: ACAO.planilhaTemperatura,
-      decisaoId: DECISAO.temperatura,
-      titulo: 'Criar a planilha única de temperaturas',
-      descricao: 'Com uma aba por mês e alerta fora da faixa de 2 °C a 8 °C.',
-      responsavelId: PESSOA.camila,
-      prazo: dia(5),
-      status: 'Aberta',
-      criadoEm: diasAtras(10, 15, 45),
-    },
+    }),
   ];
+}
+
+/** Quem cria é a direção da equipe. */
+function daEquipe(equipeId: string, criadaPorId: string) {
+  return (id: string, dados: DadosAcao): LinhaAcao => ({
+    id,
+    equipeId,
+    criadaPorId,
+    titulo: dados.titulo,
+    descricao: dados.descricao ?? '',
+    decisaoId: dados.decisaoId ?? null,
+    responsavelId: dados.responsavelId,
+    prazo: diaDoDesign(dados.prazo),
+    status: dados.status ?? 'Aberta',
+    criadoEm: noDesign(dados.criadaEm, '16:00'),
+    concluidaEm: dados.concluidaEm ? noDesign(dados.concluidaEm, '11:30') : null,
+  });
 }

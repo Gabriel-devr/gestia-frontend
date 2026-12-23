@@ -8,6 +8,8 @@ import type {
   EquipeResumo,
   Id,
   MembroEquipe,
+  MinhaEquipe,
+  PapelEquipe,
   Relatorio,
   RelatorioResumo,
   StatusIndexacao,
@@ -15,6 +17,7 @@ import type {
   UsuarioDaEmpresa,
 } from '@core/models';
 import type { BancoMock } from './banco';
+import { noMesAtual } from './datas';
 import type {
   LinhaAcao,
   LinhaConsulta,
@@ -26,6 +29,14 @@ import type {
   LinhaVinculo,
 } from './tabelas';
 
+/** A direção vem antes; dentro de cada papel, por nome. */
+const direcaoPrimeiro = (
+  a: { papel: PapelEquipe; nome: string },
+  b: { papel: PapelEquipe; nome: string },
+) =>
+  Number(b.papel === 'Diretor') - Number(a.papel === 'Diretor') ||
+  a.nome.localeCompare(b.nome, 'pt-BR');
+
 /** Montam as respostas da API a partir das linhas, já com os nomes de equipe e pessoas. */
 
 const SEGUNDOS_PENDENTE = 4;
@@ -35,7 +46,7 @@ const SEGUNDOS_ATE_INDEXAR = 12;
 export function statusIndexacao(linha: LinhaDocumento): StatusIndexacao {
   const segundos = (Date.now() - linha.naFilaDesde) / 1000;
   if (segundos < SEGUNDOS_PENDENTE) return 'Pendente';
-  if (segundos < SEGUNDOS_ATE_INDEXAR) return 'Processando';
+  if (segundos < (linha.segundosIndexando ?? SEGUNDOS_ATE_INDEXAR)) return 'Processando';
   return linha.erroIndexacao ? 'Erro' : 'Indexado';
 }
 
@@ -64,12 +75,22 @@ export function verTrechos(banco: BancoMock, trechoIds: Id[]): TrechoFonte[] {
     const trecho = banco.trechos.find((t) => t.id === id);
     const documento = banco.documentos.find((d) => d.id === trecho?.documentoId);
     if (!trecho || !documento) return [];
+    const nova = banco.documentos.find((d) => d.substituiDocumentoId === documento.id);
     return {
       trechoId: trecho.id,
       documentoId: documento.id,
       documentoTitulo: documento.titulo,
+      tipo: documento.tipo,
+      vigencia: documento.status,
+      substituidoPor: nova ? { titulo: nova.titulo, em: nova.criadoEm } : null,
+      enviadoPor: banco.pessoa(documento.enviadoPorId),
+      enviadoEm: documento.criadoEm,
       pagina: trecho.pagina,
+      totalPaginas: documento.totalPaginas,
+      secao: trecho.secao,
       trecho: trecho.conteudo,
+      antes: trecho.antes,
+      depois: trecho.depois,
     };
   });
 }
@@ -127,6 +148,7 @@ export function verRelatorioResumo(banco: BancoMock, linha: LinhaRelatorio): Rel
 export function verRelatorio(banco: BancoMock, linha: LinhaRelatorio): Relatorio {
   return {
     ...verRelatorioResumo(banco, linha),
+    numeros: linha.numeros,
     conteudoMarkdown: linha.conteudoMarkdown,
     fontes: verTrechos(banco, linha.trechoIds),
   };
@@ -148,7 +170,7 @@ export function verMembros(banco: BancoMock, equipeId: Id): MembroEquipe[] {
   return banco.vinculos
     .filter((v) => v.equipeId === equipeId && !v.saiuEm)
     .map((v) => verMembro(banco, v))
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    .sort(direcaoPrimeiro);
 }
 
 export function verEquipe(banco: BancoMock, linha: LinhaEquipe): EquipeDetalhe {
@@ -179,7 +201,14 @@ export function verEquipesDoUsuario(banco: BancoMock, usuarioId: Id): EquipeDoUs
       nome: banco.nomeDaEquipe(v.equipeId),
       papel: v.papel,
     }))
-    .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    .sort(direcaoPrimeiro);
+}
+
+export function verMinhasEquipes(banco: BancoMock, usuarioId: Id): MinhaEquipe[] {
+  return verEquipesDoUsuario(banco, usuarioId).map((equipe) => ({
+    ...equipe,
+    totalMembros: verMembros(banco, equipe.equipeId).length,
+  }));
 }
 
 export function verUsuario(banco: BancoMock, linha: LinhaUsuario): UsuarioDaEmpresa {
@@ -197,3 +226,15 @@ export function verUsuario(banco: BancoMock, linha: LinhaUsuario): UsuarioDaEmpr
 /** Compara datas ISO, da mais recente para a mais antiga. */
 export const maisRecentes = (a: { criadoEm: string }, b: { criadoEm: string }) =>
   b.criadoEm.localeCompare(a.criadoEm);
+
+export const maisAntigas = (a: { criadoEm: string }, b: { criadoEm: string }) =>
+  a.criadoEm.localeCompare(b.criadoEm);
+
+export function consultasNoMes(banco: BancoMock, organizacaoId: Id): number {
+  const equipes = new Set(
+    banco.equipes.filter((e) => e.organizacaoId === organizacaoId).map((e) => e.id),
+  );
+  const inicial = banco.organizacoes.find((o) => o.id === organizacaoId)?.usoInicial;
+  const daEmpresa = banco.consultas.filter((c) => equipes.has(c.equipeId));
+  return (inicial?.consultasNoMes ?? 0) + daEmpresa.filter((c) => noMesAtual(c.criadoEm)).length;
+}

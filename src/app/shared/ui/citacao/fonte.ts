@@ -1,29 +1,29 @@
-import type { DataHora, StatusDocumento, TipoDocumento, TrechoFonte } from '@core/models';
+import { formatDate } from '@angular/common';
+import type { TrechoFonte } from '@core/models';
 
-/**
- * Fonte numerada como a interface a mostra. Uma `Citacao` da API já serve; o resto enriquece o
- * card e o painel quando a tela tiver os dados do documento.
- */
+/** Trecho com o número que aparece na interface. Uma `Citacao` da API já serve. */
 export interface Fonte extends TrechoFonte {
   ordem: number;
-  tipo?: TipoDocumento;
-  /** Onde o trecho está dentro da página: "seção 4.3". */
-  secao?: string;
-  totalPaginas?: number;
-  vigencia?: StatusDocumento;
-  /** Aviso quando a fonte não vale mais, com a saída: "Substituída por X. Confira a vigente." */
-  aviso?: string;
-  enviadoPor?: string;
-  enviadoEm?: DataHora;
-  /** Parágrafos vizinhos do trecho, para ler no contexto. */
-  antes?: readonly string[];
-  depois?: readonly string[];
+}
+
+/** Numera as fontes de uma decisão ou de um relatório, que vêm da API só na ordem certa. */
+export function numerarFontes(trechos: readonly TrechoFonte[]): Fonte[] {
+  return trechos.map((trecho, i) => ({ ...trecho, ordem: i + 1 }));
 }
 
 /** "Página 4 de 18 · Procedimento · passo 7" */
 export function localizacaoDaFonte(fonte: Fonte, comTotal = false): string {
-  const total = comTotal && fonte.totalPaginas ? ` de ${fonte.totalPaginas}` : '';
+  const total = comTotal ? ` de ${fonte.totalPaginas}` : '';
   return [`Página ${fonte.pagina}${total}`, fonte.tipo, fonte.secao].filter(Boolean).join(' · ');
+}
+
+/** Explica por que uma fonte que não vale mais ainda aparece e onde está a regra atual. */
+export function avisoDaFonte({ vigencia, substituidoPor }: Fonte): string | null {
+  if (vigencia === 'Revogado') return 'Documento revogado. Confira com a direção o que vale agora.';
+  if (vigencia !== 'Substituido') return null;
+  if (!substituidoPor) return 'Documento substituído. Confira a versão vigente.';
+  const data = formatDate(substituidoPor.em, 'dd/MM/yyyy', 'en-US');
+  return `Substituído por ${substituidoPor.titulo} em ${data}. Confira a versão vigente.`;
 }
 
 export type Segmento = { tipo: 'texto'; texto: string } | { tipo: 'citacao'; ordem: number };

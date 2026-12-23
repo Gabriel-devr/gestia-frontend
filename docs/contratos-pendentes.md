@@ -23,21 +23,38 @@ O que as telas precisam e o `escopo.md` não define. O front-end e o mock já us
 
 ## Complementos em endpoints que já existem
 
-| Endpoint                                            | Complemento                                                                                                                                          |
-| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST /api/empresas/cadastro`                       | Corpo `{ empresa: { nome, cnpj }, admin: { nome, email, senha } }`; responde como o login (`{ token, usuario }`), para a pessoa já entrar            |
-| `GET /api/me`                                       | Inclui `organizacaoNome`                                                                                                                             |
-| `POST /api/equipes`                                 | Aceita `membros: [{ usuarioId, papel }]`. Quem cria como Diretor entra como Diretor                                                                  |
-| `POST /api/usuarios`                                | Corpo `{ nome, email, equipeId, papel, senha }`                                                                                                      |
-| `PATCH /api/usuarios/{id}/senha`                    | Corpo `{ novaSenha }`; responde 204                                                                                                                  |
-| Decisões, ações, documentos, consultas e relatórios | Trazem `equipeNome` e as pessoas como `{ id, nome }`: `propostaPor`, `avaliadaPor`, `responsavel`, `criadaPor`, `enviadoPor`, `usuario`, `geradoPor` |
-| `GET .../decisoes`                                  | Filtros `status` e `propostaPorId`                                                                                                                   |
-| `POST .../decisoes`                                 | As fontes vão como `trechoIds: []`                                                                                                                   |
-| `GET .../acoes`                                     | Filtros `status` e `responsavelId`. `decisao` vem como `{ id, titulo }` ou nula                                                                      |
-| `GET .../painel` (equipe)                           | Além dos totais, as listas de decisões pendentes, ações atrasadas e em andamento, e documentos com erro                                              |
-| `GET /api/empresa/painel`                           | Além dos totais, os documentos com erro de indexação                                                                                                 |
-| `GET /api/plataforma/empresas`                      | Filtros `status` e `busca` (nome ou CNPJ)                                                                                                            |
-| Relatório                                           | Inclui `fontes`, para as citações do texto serem clicáveis                                                                                           |
+| Endpoint                                            | Complemento                                                                                                                                                                                                            |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/empresas/cadastro`                       | Corpo `{ empresa: { nome, cnpj }, admin: { nome, email, senha } }`; responde como o login (`{ token, usuario }`), para a pessoa já entrar                                                                              |
+| `GET /api/me`                                       | Inclui `organizacaoNome` e, em cada equipe, `totalMembros`. As que a pessoa dirige vêm primeiro                                                                                                                        |
+| `POST /api/equipes`                                 | Aceita `membros: [{ usuarioId, papel }]`. Quem cria como Diretor entra como Diretor                                                                                                                                    |
+| `POST /api/usuarios`                                | Corpo `{ nome, email, equipeId, papel, senha }`                                                                                                                                                                        |
+| `PATCH /api/usuarios/{id}/senha`                    | Corpo `{ novaSenha }`; responde 204                                                                                                                                                                                    |
+| Decisões, ações, documentos, consultas e relatórios | Trazem `equipeNome` e as pessoas como `{ id, nome }`: `propostaPor`, `avaliadaPor`, `responsavel`, `criadaPor`, `enviadoPor`, `usuario`, `geradoPor`                                                                   |
+| Citações e fontes (consultas, decisões, relatórios) | Além de `trechoId`, `documentoId`, `documentoTitulo`, `pagina` e `trecho`, trazem o que o card de fonte mostra. Veja a seção "Trecho citado"                                                                           |
+| `GET .../decisoes`                                  | Filtros `status` e `propostaPorId`                                                                                                                                                                                     |
+| `POST .../decisoes`                                 | As fontes vão como `trechoIds: []`                                                                                                                                                                                     |
+| `GET .../acoes`                                     | Filtros `status` e `responsavelId`. `decisao` vem como `{ id, titulo }` ou nula                                                                                                                                        |
+| `GET .../painel` (equipe)                           | Além dos totais, as listas de decisões pendentes, ações atrasadas e em andamento, e documentos com erro                                                                                                                |
+| `GET /api/empresa/painel`                           | Além dos totais, com `documentosNoMes` ao lado de `documentos` (o acervo todo), os documentos com erro de indexação                                                                                                    |
+| `GET /api/plataforma/empresas`                      | Filtros `status` e `busca` (nome ou CNPJ)                                                                                                                                                                              |
+| Relatório                                           | Inclui `fontes`, para as citações do texto serem clicáveis, e `numeros`: `{ decisoesPropostas, decisoesAprovadas, decisoesAguardando, acoes, acoesConcluidas, acoesAtrasadas, documentosEnviados }`, contados no banco |
+
+## Trecho citado
+
+O card e o painel de fonte mostram de onde o trecho saiu e se ele ainda vale. Sem estes campos, a tela teria de buscar o documento a cada citação.
+
+| Campo                     | Exemplo                                                  | Origem                                                                       |
+| ------------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `tipo`                    | `Norma`                                                  | `Documento.Tipo`                                                             |
+| `vigencia`                | `Vigente`                                                | `Documento.Status` de hoje, não o da data da resposta                        |
+| `substituidoPor`          | `{ titulo, em }` ou nulo                                 | Documento que aponta para este em `SubstituiDocumentoId`                     |
+| `enviadoPor`, `enviadoEm` | `{ id, nome }`, `2026-03-10T12:00:00Z`                   | `Documento.EnviadoPorId` e `CriadoEm`                                        |
+| `totalPaginas`            | `18`                                                     | Novo em `Documento`, gravado na indexação                                    |
+| `secao`                   | `seção 4.3` ou nula                                      | Novo em `TrechoDocumento`, tirado do título mais próximo acima do trecho     |
+| `antes`, `depois`         | `["4.3 Aditivos contratuais."]`, até uns três parágrafos | Parágrafos vizinhos na mesma página. O primeiro de `antes` é o título, se há |
+
+O `trecho` deve ser só a frase que sustenta a resposta, porque recebe o marca-texto. O pedaço de cerca de 800 tokens usado na busca é grande demais para isso.
 
 ## Erros
 
@@ -49,7 +66,7 @@ No login, empresa suspensa e conta desativada respondem 403. Numa sessão já ab
 
 Não estão nos documentos. Confirme antes de implementá-las na API.
 
-- Senha com pelo menos 8 caracteres.
+- Senha com pelo menos 8 caracteres, com letras e números.
 - Nome de equipe único dentro da empresa.
 - O Admin não pode ser membro de equipe, porque já acessa todas.
 - Quem sai e volta reabre o mesmo vínculo, com o papel novo.

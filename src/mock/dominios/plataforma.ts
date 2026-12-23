@@ -1,7 +1,7 @@
 import { type EmpresaDaPlataforma, STATUS_ORGANIZACAO, type StatusOrganizacao } from '@core/models';
 import type { BancoMock } from '../banco/banco';
-import { noMesAtual } from '../banco/datas';
 import type { LinhaOrganizacao } from '../banco/tabelas';
+import { consultasNoMes } from '../banco/visoes';
 import { naoEncontrado, validar } from '../servidor/erros';
 import { rota, type Rota } from '../servidor/roteador';
 
@@ -17,9 +17,7 @@ function verEmpresa(banco: BancoMock, linha: LinhaOrganizacao): EmpresaDaPlatafo
       usoInicial.usuarios + banco.usuarios.filter((u) => u.organizacaoId === linha.id).length,
     totalDocumentos:
       usoInicial.documentos + banco.documentos.filter((d) => equipes.has(d.equipeId)).length,
-    consultasNoMes:
-      usoInicial.consultasNoMes +
-      banco.consultas.filter((c) => equipes.has(c.equipeId) && noMesAtual(c.criadoEm)).length,
+    consultasNoMes: consultasNoMes(banco, linha.id),
   };
 }
 

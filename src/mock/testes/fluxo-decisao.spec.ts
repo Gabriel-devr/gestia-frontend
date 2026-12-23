@@ -9,20 +9,20 @@ import {
   statusDe,
 } from './api-de-teste';
 
-const OPERACOES = `/equipes/${EQUIPE.operacoes}` as const;
+const COMPRAS = `/equipes/${EQUIPE.compras}` as const;
 
 describe('mock: da pergunta à ação', () => {
-  let renata: ClienteDeTeste;
-  let diego: ClienteDeTeste;
+  let beatriz: ClienteDeTeste;
+  let rafael: ClienteDeTeste;
 
   beforeEach(async () => {
     configurarMock();
-    renata = await entrarComo('renata@cedro.example');
-    diego = await entrarComo('diego@cedro.example');
+    beatriz = await entrarComo('beatriz');
+    rafael = await entrarComo('rafael');
   });
 
   const propor = (quem: ClienteDeTeste, dados = {}) =>
-    quem.post<Decisao>(`${OPERACOES}/decisoes`, {
+    quem.post<Decisao>(`${COMPRAS}/decisoes`, {
       titulo: 'Título',
       contexto: 'Contexto',
       alternativas: '',
@@ -32,143 +32,154 @@ describe('mock: da pergunta à ação', () => {
     });
 
   it('percorre o fluxo inteiro, com os nomes de equipe e pessoas', async () => {
-    const consulta = await diego.post<Consulta>(`${OPERACOES}/consultas`, {
-      pergunta: 'Qual é o prazo para pedir a devolução de uma mercadoria?',
+    const consulta = await rafael.post<Consulta>(`${COMPRAS}/consultas`, {
+      pergunta: 'Quem aprova um aditivo de contrato?',
     });
     expect(consulta.encontrouEvidencia).toBe(true);
     expect(consulta.resposta).toContain('[1]');
-    expect(consulta.citacoes[0]?.documentoTitulo).toContain('(v3)');
+    expect(consulta.citacoes[0]).toMatchObject({
+      documentoTitulo: 'Procedimento de Gestão de Contratos',
+      vigencia: 'Vigente',
+      pagina: 4,
+      totalPaginas: 18,
+      secao: 'passo 7',
+      enviadoPor: { nome: 'Beatriz Lemos' },
+    });
 
-    const proposta = await propor(diego, {
+    const proposta = await propor(rafael, {
       trechoIds: consulta.citacoes.map((c) => c.trechoId),
       consultaOrigemId: consulta.id,
     });
     expect(proposta).toMatchObject({
       status: 'AguardandoAprovacao',
-      equipeNome: 'Operações',
-      propostaPor: { nome: 'Diego Martins' },
+      equipeNome: 'Compras',
+      propostaPor: { nome: 'Rafael Nunes' },
       avaliadaPor: null,
     });
     expect(proposta.fontes).toHaveLength(consulta.citacoes.length);
 
-    const aprovada = await renata.post<Decisao>(`${OPERACOES}/decisoes/${proposta.id}/aprovar`, {
+    const aprovada = await beatriz.post<Decisao>(`${COMPRAS}/decisoes/${proposta.id}/aprovar`, {
       comentario: 'Pode seguir.',
     });
     expect(aprovada).toMatchObject({
       status: 'Aprovada',
-      avaliadaPor: { nome: 'Renata Lopes' },
+      avaliadaPor: { nome: 'Beatriz Lemos' },
       comentarioAvaliacao: 'Pode seguir.',
     });
 
-    const acao = await renata.post<Acao>(`${OPERACOES}/acoes`, {
+    const acao = await beatriz.post<Acao>(`${COMPRAS}/acoes`, {
       titulo: 'Atualizar o cartaz do balcão',
       descricao: '',
-      responsavelId: PESSOA.diego,
+      responsavelId: PESSOA.rafael,
       prazo: dia(3),
       decisaoId: proposta.id,
     });
     expect(acao).toMatchObject({
-      equipeNome: 'Operações',
-      responsavel: { nome: 'Diego Martins' },
-      criadaPor: { nome: 'Renata Lopes' },
+      equipeNome: 'Compras',
+      responsavel: { nome: 'Rafael Nunes' },
+      criadaPor: { nome: 'Beatriz Lemos' },
       decisao: { id: proposta.id, titulo: 'Título' },
     });
 
-    const minhas = await diego.get<Acao[]>('/acoes/minhas');
+    const minhas = await rafael.get<Acao[]>('/acoes/minhas');
     expect(minhas.map((a) => a.id)).toContain(acao.id);
 
-    const concluida = await diego.patch<Acao>(`${OPERACOES}/acoes/${acao.id}/status`, {
+    const concluida = await rafael.patch<Acao>(`${COMPRAS}/acoes/${acao.id}/status`, {
       status: 'Concluida',
     });
     expect(concluida.concluidaEm).not.toBeNull();
 
-    const relatorio = await renata.post<Relatorio>(`${OPERACOES}/relatorios`, {
+    const relatorio = await beatriz.post<Relatorio>(`${COMPRAS}/relatorios`, {
       periodoInicio: dia(-1),
       periodoFim: dia(),
     });
-    expect(relatorio.conteudoMarkdown).toContain('Atualizar o cartaz do balcão');
+    expect(relatorio.conteudoMarkdown).toContain('atualizar o cartaz do balcão');
     expect(relatorio.fontes.length).toBeGreaterThan(0);
   });
 
   it('diz que não encontrou quando faltam evidências', async () => {
-    const consulta = await diego.post<Consulta>(`${OPERACOES}/consultas`, {
+    const consulta = await rafael.post<Consulta>(`${COMPRAS}/consultas`, {
       pergunta: 'Qual é a política de férias?',
     });
     expect(consulta).toMatchObject({ encontrouEvidencia: false, citacoes: [] });
   });
 
   it('o proponente não avalia a própria decisão, mesmo sendo Diretor', async () => {
-    const base = `${OPERACOES}/decisoes/${DECISAO.limitePeso}` as const;
-    expect((await problemaDe(renata.post(`${base}/aprovar`))).codigo).toBe('proponente_nao_avalia');
-    expect(await statusDe(renata.post(`${base}/rejeitar`, { comentario: 'x' }))).toBe(403);
+    const marina = await entrarComo('marina');
+    const base = `/equipes/${EQUIPE.juridico}/decisoes/${DECISAO.revisarMinuta}` as const;
+    expect((await problemaDe(marina.post(`${base}/aprovar`))).codigo).toBe('proponente_nao_avalia');
+    expect(await statusDe(marina.post(`${base}/rejeitar`, { comentario: 'x' }))).toBe(403);
   });
 
   it('Colaborador e Admin não aprovam; o Admin também não propõe', async () => {
-    const marcos = await entrarComo('marcos@cedro.example');
-    const camila = await entrarComo('camila@cedro.example');
-    const aprovar = `${OPERACOES}/decisoes/${DECISAO.corteAntecipado}/aprovar` as const;
-    expect(await statusDe(marcos.post(aprovar))).toBe(403);
-    // Dirige Qualidade, mas em Operações é colaboradora.
-    expect(await statusDe(camila.post(aprovar))).toBe(403);
-    expect(await statusDe(propor(marcos))).toBe(403);
+    const helena = await entrarComo('helena');
+    const marina = await entrarComo('marina');
+    const aprovar = `${COMPRAS}/decisoes/${DECISAO.aditivosAoJuridico}/aprovar` as const;
+    expect(await statusDe(helena.post(aprovar))).toBe(403);
+    // Dirige o Jurídico, mas em Compras é colaboradora.
+    expect(await statusDe(marina.post(aprovar))).toBe(403);
+    expect(await statusDe(propor(helena))).toBe(403);
   });
 
   it('exige comentário para rejeitar e avalia uma vez só', async () => {
-    const base = `${OPERACOES}/decisoes/${DECISAO.corteAntecipado}` as const;
-    expect(await statusDe(renata.post(`${base}/rejeitar`, { comentario: ' ' }))).toBe(400);
-    await renata.post(`${base}/rejeitar`, { comentario: 'Agora não.' });
-    expect(await statusDe(renata.post(`${base}/aprovar`))).toBe(409);
+    const base = `${COMPRAS}/decisoes/${DECISAO.aditivosAoJuridico}` as const;
+    expect(await statusDe(beatriz.post(`${base}/rejeitar`, { comentario: ' ' }))).toBe(400);
+    await beatriz.post(`${base}/rejeitar`, { comentario: 'Agora não.' });
+    expect(await statusDe(beatriz.post(`${base}/aprovar`))).toBe(409);
   });
 
   it('só gera ação de decisão aprovada, com prazo futuro e alguém da equipe', async () => {
     const criar = (dados: object) =>
       problemaDe(
-        renata.post(`${OPERACOES}/acoes`, {
+        beatriz.post(`${COMPRAS}/acoes`, {
           titulo: 'Ação',
           descricao: '',
-          responsavelId: PESSOA.diego,
+          responsavelId: PESSOA.rafael,
           prazo: dia(1),
           ...dados,
         }),
       ).then((p) => [p.status, Object.keys(p.errors ?? {})]);
 
-    expect(await criar({ decisaoId: DECISAO.corteAntecipado })).toEqual([400, ['decisaoId']]);
+    expect(await criar({ decisaoId: DECISAO.aditivosAoJuridico })).toEqual([400, ['decisaoId']]);
     expect(await criar({ prazo: dia(-1) })).toEqual([400, ['prazo']]);
-    expect(await criar({ responsavelId: PESSOA.paulo })).toEqual([400, ['responsavelId']]);
+    expect(await criar({ responsavelId: PESSOA.camila })).toEqual([400, ['responsavelId']]);
   });
 
   it('o Colaborador só mexe nas próprias ações e não cria', async () => {
     const mudar = (id: string) =>
-      diego.patch<Acao>(`${OPERACOES}/acoes/${id}/status`, { status: 'EmAndamento' });
-    expect((await mudar(ACAO.sinalizarDoca)).status).toBe('EmAndamento');
-    expect(await statusDe(mudar(ACAO.atualizarFormulario))).toBe(403);
-    expect(await statusDe(diego.post(`${OPERACOES}/acoes`, {}))).toBe(403);
+      rafael.patch<Acao>(`${COMPRAS}/acoes/${id}/status`, { status: 'EmAndamento' });
+    expect((await mudar(ACAO.enviarAditivo)).status).toBe('EmAndamento');
+    expect(await statusDe(mudar(ACAO.compararFretes))).toBe(403);
+    expect(await statusDe(rafael.post(`${COMPRAS}/acoes`, {}))).toBe(403);
   });
 
   it('o histórico do Colaborador traz só as perguntas dele', async () => {
     const nomes = async (quem: ClienteDeTeste) => [
-      ...new Set((await quem.get<Consulta[]>(`${OPERACOES}/consultas`)).map((c) => c.usuario.nome)),
+      ...new Set((await quem.get<Consulta[]>(`${COMPRAS}/consultas`)).map((c) => c.usuario.nome)),
     ];
-    expect(await nomes(diego)).toEqual(['Diego Martins']);
-    expect((await nomes(renata)).sort()).toEqual(['Camila Duarte', 'Diego Martins']);
+    const marina = await entrarComo('marina');
+    await marina.post(`${COMPRAS}/consultas`, { pergunta: 'Quem aprova um aditivo?' });
+    expect(await nomes(rafael)).toEqual(['Rafael Nunes']);
+    expect((await nomes(beatriz)).sort()).toEqual(['Marina Couto', 'Rafael Nunes']);
   });
 
   it('o painel conta o que está nas listas', async () => {
-    const painel = await renata.get<PainelEquipe>(`${OPERACOES}/painel`);
+    const marina = await entrarComo('marina');
+    const painel = await marina.get<PainelEquipe>(`/equipes/${EQUIPE.juridico}/painel`);
     expect(painel.totais).toEqual({
       decisoesPendentes: 3,
-      acoesAtrasadas: 1,
-      acoesEmAndamento: 1,
+      acoesAtrasadas: 2,
+      acoesEmAndamento: 4,
       documentosComErro: 1,
     });
-    expect(await statusDe(diego.get(`${OPERACOES}/painel`))).toBe(403);
+    expect(await statusDe(rafael.get(`${COMPRAS}/painel`))).toBe(403);
   });
 
   it('entrega cópias, para uma tela não alterar o banco sem querer', async () => {
-    const [primeira] = await diego.get<Decisao[]>(`${OPERACOES}/decisoes`);
+    const [primeira] = await rafael.get<Decisao[]>(`${COMPRAS}/decisoes`);
     const titulo = primeira?.titulo;
     if (primeira) primeira.titulo = 'Alterado na tela';
-    const [denovo] = await diego.get<Decisao[]>(`${OPERACOES}/decisoes`);
+    const [denovo] = await rafael.get<Decisao[]>(`${COMPRAS}/decisoes`);
     expect(denovo?.titulo).toBe(titulo);
   });
 });

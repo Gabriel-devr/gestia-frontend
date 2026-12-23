@@ -8,7 +8,7 @@ import type {
 } from '@core/models';
 import { agora } from '../banco/datas';
 import type { LinhaUsuario } from '../banco/tabelas';
-import { verEquipesDoUsuario } from '../banco/visoes';
+import { verMinhasEquipes } from '../banco/visoes';
 import { emailInvalido, falha, obrigatorio, senhaInvalida, validar } from '../servidor/erros';
 import { criado, rota, type Rota, rotaPublica, semConteudo } from '../servidor/roteador';
 import { emitirToken } from '../servidor/token';
@@ -121,7 +121,7 @@ export const rotasAcesso: Rota[] = [
     return {
       ...verUsuarioLogado(usuario),
       organizacaoNome: organizacao?.nome ?? null,
-      equipes: verEquipesDoUsuario(banco, usuario.id),
+      equipes: verMinhasEquipes(banco, usuario.id),
     };
   }),
 ];

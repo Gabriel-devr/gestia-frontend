@@ -60,6 +60,7 @@ function receber(ctx: Contexto, equipeId: Id, substituiDocumentoId: Id | null): 
     nomeArquivo: arquivo.name,
     mimeType: arquivo.type,
     tamanhoBytes: arquivo.size,
+    totalPaginas: 1,
     enviadoPorId: ctx.usuario.id,
     criadoEm: agora(),
     arquivo,
@@ -71,6 +72,9 @@ function receber(ctx: Contexto, equipeId: Id, substituiDocumentoId: Id | null): 
     documentoId: documento.id,
     equipeId,
     pagina: 1,
+    secao: null,
+    antes: [],
+    depois: [],
     conteudo: `Trecho simulado de "${documento.titulo}". O conteúdo real do arquivo não é lido nos dados de teste.`,
     afirmacao: `O documento "${documento.titulo}" trata deste assunto.`,
   });

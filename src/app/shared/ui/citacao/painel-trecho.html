@@ -7,21 +7,12 @@
     <div>
       <h3>{{ fonte().documentoTitulo }}</h3>
       <p class="legenda">{{ localizacao() }}</p>
-      @if (fonte().vigencia || fonte().enviadoPor) {
-        <p class="vigencia">
-          @if (fonte().vigencia; as vigencia) {
-            <app-chip-status [status]="vigencia" />
-          }
-          @if (fonte().enviadoPor; as pessoa) {
-            <span class="legenda">
-              Enviado por {{ pessoa }}
-              @if (fonte().enviadoEm; as data) {
-                em {{ data | date: 'dd/MM/yyyy' }}
-              }
-            </span>
-          }
-        </p>
-      }
+      <p class="vigencia">
+        <app-chip-status [status]="fonte().vigencia" />
+        <span class="legenda">
+          Enviado por {{ fonte().enviadoPor.nome }} em {{ fonte().enviadoEm | date: 'dd/MM/yyyy' }}
+        </span>
+      </p>
     </div>
   </div>
 

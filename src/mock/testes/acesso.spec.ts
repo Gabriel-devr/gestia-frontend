@@ -11,6 +11,7 @@ import {
   anonimo,
   ClienteDeTeste,
   configurarMock,
+  entrarComEmail,
   entrarComo,
   problemaDe,
   statusDe,
@@ -21,21 +22,23 @@ describe('mock: acesso e pessoas', () => {
 
   describe('login', () => {
     it('recusa senha errada, empresa suspensa e conta desativada', async () => {
-      const codigo = async (email: string, senha?: string) =>
-        (await problemaDe(entrarComo(email, senha))).codigo;
+      const codigo = async (quem: keyof typeof PESSOA, senha?: string) =>
+        (await problemaDe(entrarComo(quem, senha))).codigo;
 
-      expect(await codigo('renata@cedro.example', 'errada')).toBe('credenciais_invalidas');
-      expect(await codigo('otavio@valeverde.example')).toBe('empresa_suspensa');
-      expect(await codigo('sonia@cedro.example')).toBe('usuario_inativo');
+      expect(await codigo('beatriz', 'errada')).toBe('credenciais_invalidas');
+      expect(await codigo('patricia')).toBe('empresa_suspensa');
+      expect(await codigo('eduardo')).toBe('usuario_inativo');
     });
 
     it('devolve o papel de cada equipe em /me', async () => {
-      const camila = await entrarComo('camila@cedro.example');
-      const { equipes } = await camila.get<UsuarioAtual>('/me');
+      const marina = await entrarComo('marina');
+      const { equipes } = await marina.get<UsuarioAtual>('/me');
       expect(equipes.map((e) => [e.nome, e.papel])).toEqual([
-        ['Operações', 'Colaborador'],
-        ['Qualidade', 'Diretor'],
+        ['Jurídico', 'Diretor'],
+        ['Compras', 'Colaborador'],
+        ['Engenharia de Projetos', 'Colaborador'],
       ]);
+      expect(equipes.map((e) => e.totalMembros)).toEqual([8, 11, 23]);
     });
 
     it('cadastra a empresa e entrega uma sessão de Admin', async () => {
@@ -52,28 +55,30 @@ describe('mock: acesso e pessoas', () => {
 
   describe('SuperAdmin', () => {
     it('não alcança nenhuma rota de empresa', async () => {
-      const helena = await entrarComo('helena@gestia.example');
+      const carlos = await entrarComo('carlos');
       const deEmpresa = ROTAS.filter((r) => r.acesso === 'empresa');
       expect(deEmpresa.length).toBeGreaterThan(25);
       for (const { metodo, caminho } of deEmpresa) {
         const url = caminho
-          .replace(':equipeId', EQUIPE.operacoes)
-          .replace(':usuarioId', PESSOA.diego)
-          .replace(':id', DOC.rotas) as `/${string}`;
+          .replace(':equipeId', EQUIPE.compras)
+          .replace(':usuarioId', PESSOA.rafael)
+          .replace(':id', DOC.comprasPolitica) as `/${string}`;
         const chamada = {
-          GET: () => helena.get(url),
-          POST: () => helena.post(url),
-          PUT: () => helena.put(url, {}),
-          PATCH: () => helena.patch(url, {}),
-          DELETE: () => helena.delete(url),
+          GET: () => carlos.get(url),
+          POST: () => carlos.post(url),
+          PUT: () => carlos.put(url, {}),
+          PATCH: () => carlos.patch(url, {}),
+          DELETE: () => carlos.delete(url),
         }[metodo];
         expect(await statusDe(chamada()), `${metodo} ${caminho}`).toBe(403);
       }
     });
 
     it('recebe das empresas só cadastro e contadores', async () => {
-      const helena = await entrarComo('helena@gestia.example');
-      const [empresa] = await helena.get<EmpresaDaPlataforma[]>('/plataforma/empresas?busca=cedro');
+      const carlos = await entrarComo('carlos');
+      const [empresa] = await carlos.get<EmpresaDaPlataforma[]>(
+        '/plataforma/empresas?busca=aurora',
+      );
       expect(Object.keys(empresa ?? {}).sort()).toEqual([
         'cnpj',
         'consultasNoMes',
@@ -87,59 +92,59 @@ describe('mock: acesso e pessoas', () => {
     });
 
     it('ao suspender a empresa, derruba quem já estava dentro', async () => {
-      const helena = await entrarComo('helena@gestia.example');
-      const renata = await entrarComo('renata@cedro.example');
-      await helena.patch(`/plataforma/empresas/${ORG.cedro}/status`, { status: 'Suspensa' });
-      expect(await statusDe(renata.get('/me'))).toBe(401);
+      const carlos = await entrarComo('carlos');
+      const beatriz = await entrarComo('beatriz');
+      await carlos.patch(`/plataforma/empresas/${ORG.aurora}/status`, { status: 'Suspensa' });
+      expect(await statusDe(beatriz.get('/me'))).toBe(401);
     });
 
     it('é o único que entra na plataforma', async () => {
-      const marcos = await entrarComo('marcos@cedro.example');
-      expect(await statusDe(marcos.get('/plataforma/empresas'))).toBe(403);
+      const helena = await entrarComo('helena');
+      expect(await statusDe(helena.get('/plataforma/empresas'))).toBe(403);
       expect(await statusDe(anonimo().get('/plataforma/empresas'))).toBe(401);
     });
   });
 
   it('esconde de uma empresa a equipe da outra', async () => {
-    const marcos = await entrarComo('marcos@cedro.example');
-    expect(await statusDe(marcos.get(`/equipes/${EQUIPE.obras}/documentos`))).toBe(404);
+    const helena = await entrarComo('helena');
+    expect(await statusDe(helena.get(`/equipes/${EQUIPE.jardins}/documentos`))).toBe(404);
   });
 
   describe('cadastro de membro', () => {
     const novo = (dados = {}) => ({
       nome: 'Joana Freitas',
-      email: 'joana@cedro.example',
-      equipeId: EQUIPE.operacoes,
+      email: 'joana.freitas@aurora.com.br',
+      equipeId: EQUIPE.compras,
       papel: 'Colaborador',
       senha: 'inicial123',
       ...dados,
     });
 
     it('a pessoa entra na hora com a senha inicial', async () => {
-      const renata = await entrarComo('renata@cedro.example');
-      await renata.post('/usuarios', novo());
-      const joana = await entrarComo('joana@cedro.example', 'inicial123');
+      const beatriz = await entrarComo('beatriz');
+      await beatriz.post('/usuarios', novo());
+      const joana = await entrarComEmail('joana.freitas@aurora.com.br', 'inicial123');
       const { equipes } = await joana.get<UsuarioAtual>('/me');
       expect(equipes).toEqual([
-        { equipeId: EQUIPE.operacoes, nome: 'Operações', papel: 'Colaborador' },
+        { equipeId: EQUIPE.compras, nome: 'Compras', papel: 'Colaborador', totalMembros: 12 },
       ]);
     });
 
     it('limita o Diretor às equipes dele e barra o Colaborador', async () => {
-      const renata = await entrarComo('renata@cedro.example');
-      const diego = await entrarComo('diego@cedro.example');
-      const emQualidade = novo({ equipeId: EQUIPE.qualidade });
-      expect(await statusDe(renata.post('/usuarios', emQualidade))).toBe(403);
-      expect(await statusDe(diego.post('/usuarios', novo()))).toBe(403);
+      const beatriz = await entrarComo('beatriz');
+      const rafael = await entrarComo('rafael');
+      const emQualidade = novo({ equipeId: EQUIPE.juridico });
+      expect(await statusDe(beatriz.post('/usuarios', emQualidade))).toBe(403);
+      expect(await statusDe(rafael.post('/usuarios', novo()))).toBe(403);
     });
 
     it('aponta os campos errados e o e-mail repetido', async () => {
-      const marcos = await entrarComo('marcos@cedro.example');
-      const problema = await problemaDe(marcos.post('/usuarios', novo({ nome: '', senha: '1' })));
+      const helena = await entrarComo('helena');
+      const problema = await problemaDe(helena.post('/usuarios', novo({ nome: '', senha: '1' })));
       expect(problema.status).toBe(400);
       expect(Object.keys(problema.errors ?? {})).toEqual(['nome', 'senha']);
-      const repetido = novo({ email: 'DIEGO@cedro.example' });
-      expect(await statusDe(marcos.post('/usuarios', repetido))).toBe(409);
+      const repetido = novo({ email: 'RAFAEL.NUNES@aurora.com.br' });
+      expect(await statusDe(helena.post('/usuarios', repetido))).toBe(409);
     });
   });
 
@@ -147,81 +152,81 @@ describe('mock: acesso e pessoas', () => {
     const novaSenha = 'trocada123';
 
     it('vale na hora e invalida a antiga', async () => {
-      const renata = await entrarComo('renata@cedro.example');
-      await renata.patch(`/usuarios/${PESSOA.diego}/senha`, { novaSenha });
-      expect(await statusDe(entrarComo('diego@cedro.example'))).toBe(401);
-      await expect(entrarComo('diego@cedro.example', novaSenha)).resolves.toBeTruthy();
+      const beatriz = await entrarComo('beatriz');
+      await beatriz.patch(`/usuarios/${PESSOA.rafael}/senha`, { novaSenha });
+      expect(await statusDe(entrarComo('rafael'))).toBe(401);
+      await expect(entrarComo('rafael', novaSenha)).resolves.toBeTruthy();
     });
 
     it('o Diretor só alcança colaboradores das equipes que dirige', async () => {
-      const renata = await entrarComo('renata@cedro.example');
-      const camila = await entrarComo('camila@cedro.example');
+      const beatriz = await entrarComo('beatriz');
+      const marina = await entrarComo('marina');
       const trocar = (quem: ClienteDeTeste, alvo: string) =>
         statusDe(quem.patch(`/usuarios/${alvo}/senha`, { novaSenha }));
 
-      expect(await trocar(renata, PESSOA.paulo)).toBe(403);
-      expect(await trocar(renata, PESSOA.marcos)).toBe(403);
-      // Camila é só colaboradora em Operações, onde estão Renata e Diego.
-      expect(await trocar(camila, PESSOA.renata)).toBe(403);
-      expect(await trocar(camila, PESSOA.diego)).toBe(403);
+      expect(await trocar(beatriz, PESSOA.camila)).toBe(403);
+      expect(await trocar(beatriz, PESSOA.helena)).toBe(403);
+      // Marina é só colaboradora em Compras, onde estão Beatriz e Rafael.
+      expect(await trocar(marina, PESSOA.beatriz)).toBe(403);
+      expect(await trocar(marina, PESSOA.rafael)).toBe(403);
     });
 
     it('o Admin alcança a empresa toda, mas não outra empresa', async () => {
-      const marcos = await entrarComo('marcos@cedro.example');
-      await marcos.patch(`/usuarios/${PESSOA.renata}/senha`, { novaSenha });
-      await expect(entrarComo('renata@cedro.example', novaSenha)).resolves.toBeTruthy();
-      const deFora = marcos.patch(`/usuarios/${PESSOA.beatriz}/senha`, { novaSenha });
+      const helena = await entrarComo('helena');
+      await helena.patch(`/usuarios/${PESSOA.beatriz}/senha`, { novaSenha });
+      await expect(entrarComo('beatriz', novaSenha)).resolves.toBeTruthy();
+      const deFora = helena.patch(`/usuarios/${PESSOA.nelson}/senha`, { novaSenha });
       expect(await statusDe(deFora)).toBe(404);
     });
   });
 
   describe('equipes', () => {
     it('quem cria como Diretor vira Diretor dela', async () => {
-      const renata = await entrarComo('renata@cedro.example');
-      const equipe = await renata.post<EquipeDetalhe>('/equipes', {
+      const beatriz = await entrarComo('beatriz');
+      const equipe = await beatriz.post<EquipeDetalhe>('/equipes', {
         nome: 'Frota',
         descricao: '',
-        membros: [{ usuarioId: PESSOA.lucas, papel: 'Colaborador' }],
+        membros: [{ usuarioId: PESSOA.vitor, papel: 'Colaborador' }],
       });
       expect(equipe.membros.map((m) => [m.nome, m.papel])).toEqual([
-        ['Lucas Azevedo', 'Colaborador'],
-        ['Renata Lopes', 'Diretor'],
+        ['Beatriz Lemos', 'Diretor'],
+        ['Vitor Sampaio', 'Colaborador'],
       ]);
-      const { equipes } = await renata.get<UsuarioAtual>('/me');
+      const { equipes } = await beatriz.get<UsuarioAtual>('/me');
       expect(equipes.map((e) => e.nome)).toContain('Frota');
     });
 
     it('o Admin cria sem virar membro; o Colaborador não cria', async () => {
-      const marcos = await entrarComo('marcos@cedro.example');
-      const diego = await entrarComo('diego@cedro.example');
+      const helena = await entrarComo('helena');
+      const rafael = await entrarComo('rafael');
       const dados = { nome: 'Frota', descricao: '', membros: [] };
-      expect(await statusDe(diego.post('/equipes', dados))).toBe(403);
-      expect((await marcos.post<EquipeDetalhe>('/equipes', dados)).membros).toEqual([]);
-      expect(await statusDe(marcos.post('/equipes', dados))).toBe(409);
+      expect(await statusDe(rafael.post('/equipes', dados))).toBe(403);
+      expect((await helena.post<EquipeDetalhe>('/equipes', dados)).membros).toEqual([]);
+      expect(await statusDe(helena.post('/equipes', dados))).toBe(409);
     });
 
     it('encerra o vínculo, tira o acesso e permite voltar', async () => {
-      const renata = await entrarComo('renata@cedro.example');
-      const diego = await entrarComo('diego@cedro.example');
-      const membros = `/equipes/${EQUIPE.operacoes}/membros` as const;
-      const decisoes = `/equipes/${EQUIPE.operacoes}/decisoes` as const;
+      const beatriz = await entrarComo('beatriz');
+      const rafael = await entrarComo('rafael');
+      const membros = `/equipes/${EQUIPE.compras}/membros` as const;
+      const decisoes = `/equipes/${EQUIPE.compras}/decisoes` as const;
 
-      await renata.delete(`${membros}/${PESSOA.diego}`);
-      expect(await statusDe(diego.get(decisoes))).toBe(403);
-      const vinculo = { usuarioId: PESSOA.diego, papel: 'Colaborador' };
-      await renata.post(membros, vinculo);
-      await expect(diego.get(decisoes)).resolves.toBeTruthy();
-      expect(await statusDe(renata.post(membros, vinculo))).toBe(409);
+      await beatriz.delete(`${membros}/${PESSOA.rafael}`);
+      expect(await statusDe(rafael.get(decisoes))).toBe(403);
+      const vinculo = { usuarioId: PESSOA.rafael, papel: 'Colaborador' };
+      await beatriz.post(membros, vinculo);
+      await expect(rafael.get(decisoes)).resolves.toBeTruthy();
+      expect(await statusDe(beatriz.post(membros, vinculo))).toBe(409);
     });
   });
 
   it('desativar alguém corta o acesso; o Admin não desativa a si mesmo', async () => {
-    const marcos = await entrarComo('marcos@cedro.example');
-    const diego = await entrarComo('diego@cedro.example');
+    const helena = await entrarComo('helena');
+    const rafael = await entrarComo('rafael');
     const desligar = (id: string) =>
-      marcos.patch<UsuarioDaEmpresa>(`/usuarios/${id}/status`, { ativo: false });
-    expect((await desligar(PESSOA.diego)).ativo).toBe(false);
-    expect(await statusDe(diego.get('/me'))).toBe(401);
-    expect(await statusDe(desligar(PESSOA.marcos))).toBe(409);
+      helena.patch<UsuarioDaEmpresa>(`/usuarios/${id}/status`, { ativo: false });
+    expect((await desligar(PESSOA.rafael)).ativo).toBe(false);
+    expect(await statusDe(rafael.get('/me'))).toBe(401);
+    expect(await statusDe(desligar(PESSOA.helena))).toBe(409);
   });
 });

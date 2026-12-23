@@ -10,6 +10,11 @@ export interface EquipeDoUsuario {
   papel: PapelEquipe;
 }
 
+/** Equipe de quem está logado, como o seletor a mostra. */
+export interface MinhaEquipe extends EquipeDoUsuario {
+  totalMembros: number;
+}
+
 /** Vínculo visto a partir da equipe. */
 export interface MembroEquipe {
   usuarioId: Id;

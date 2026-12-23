@@ -1,80 +1,105 @@
-import type { GerarRelatorio, Id } from '@core/models';
+import type { GerarRelatorio, Id, NumerosDoPeriodo } from '@core/models';
 import { dia, diaDe } from './datas';
 import type { Tabelas } from './tabelas';
+import { maisAntigas, maisRecentes } from './visoes';
 
-type DadosRelatorio = Pick<
-  Tabelas,
-  'equipes' | 'usuarios' | 'decisoes' | 'acoes' | 'documentos' | 'trechos'
->;
+type DadosRelatorio = Pick<Tabelas, 'decisoes' | 'acoes' | 'documentos' | 'trechos'>;
+
+interface RelatorioRedigido {
+  numeros: NumerosDoPeriodo;
+  conteudoMarkdown: string;
+  trechoIds: Id[];
+}
+
+const POR_EXTENSO = ['', 'uma', 'duas', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove'];
+const minuscula = (texto: string) => texto.charAt(0).toLowerCase() + texto.slice(1);
+const maiuscula = (texto: string) => texto.charAt(0).toUpperCase() + texto.slice(1);
+
+/** "duas ações", "uma ação", "nenhuma ação". */
+function contar(total: number, singular: string, plural: string): string {
+  if (total === 0) return `nenhuma ${singular}`;
+  return `${POR_EXTENSO[total] ?? total} ${total === 1 ? singular : plural}`;
+}
+
+const enumerar = (itens: string[]) =>
+  new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(itens);
 
 /** Escreve o relatório só com o que está no banco, como a API faria com os números. */
 export function redigirRelatorio(
   dados: DadosRelatorio,
   equipeId: Id,
   { periodoInicio, periodoFim }: GerarRelatorio,
-): { conteudoMarkdown: string; trechoIds: Id[] } {
+): RelatorioRedigido {
   const noPeriodo = (instante: string | null) =>
     instante !== null && diaDe(instante) >= periodoInicio && diaDe(instante) <= periodoFim;
-  const nome = (id: Id | null) => dados.usuarios.find((u) => u.id === id)?.nome ?? 'Alguém';
-  const formatar = (data: string) => data.split('-').reverse().join('/');
+  const daEquipe = <T extends { equipeId: Id; criadoEm: string }>(linhas: T[]) =>
+    linhas.filter((l) => l.equipeId === equipeId && noPeriodo(l.criadoEm));
 
-  const equipe = dados.equipes.find((e) => e.id === equipeId)?.nome ?? '';
-  const aprovadas = dados.decisoes.filter(
-    (d) => d.equipeId === equipeId && d.status === 'Aprovada' && noPeriodo(d.avaliadaEm),
-  );
-  const acoes = dados.acoes.filter((a) => a.equipeId === equipeId);
-  const abertas = acoes.filter((a) => noPeriodo(a.criadoEm));
-  const concluidas = acoes.filter((a) => noPeriodo(a.concluidaEm));
+  const decisoes = daEquipe(dados.decisoes).sort(maisRecentes);
+  const aprovadas = decisoes.filter((d) => d.status === 'Aprovada');
+  const aguardando = decisoes.filter((d) => d.status === 'AguardandoAprovacao');
+  const acoes = daEquipe(dados.acoes);
+  const concluidas = acoes.filter((a) => a.status === 'Concluida');
+  const emAndamento = acoes.filter((a) => a.status === 'EmAndamento');
   const atrasadas = acoes.filter(
-    (a) =>
-      (a.status === 'Aberta' || a.status === 'EmAndamento') &&
-      a.prazo < dia() &&
-      a.prazo >= periodoInicio &&
-      a.prazo <= periodoFim,
+    (a) => (a.status === 'Aberta' || a.status === 'EmAndamento') && a.prazo < dia(),
   );
-  const documentos = dados.documentos.filter(
-    (d) => d.equipeId === equipeId && noPeriodo(d.criadoEm),
-  );
+  const documentos = daEquipe(dados.documentos).sort(maisAntigas);
 
   const trechoIds: Id[] = [];
-  const citar = (ids: Id[]) =>
-    ids
-      .map((id) => {
-        if (!trechoIds.includes(id)) trechoIds.push(id);
-        return `[${trechoIds.indexOf(id) + 1}]`;
-      })
-      .join(' ');
-  const lista = (itens: string[], vazio: string) =>
-    itens.length ? itens.map((item) => `- ${item}`).join('\n') : vazio;
+  /** O que a primeira fonte da decisão diz, com o número dela. */
+  const citar = (ids: Id[]): string => {
+    const trecho = dados.trechos.find((t) => t.id === ids[0]);
+    if (!trecho) return '';
+    if (!trechoIds.includes(trecho.id)) trechoIds.push(trecho.id);
+    return ` ${trecho.afirmacao} [${trechoIds.indexOf(trecho.id) + 1}]`;
+  };
 
-  const conteudoMarkdown = [
-    `# Relatório da equipe ${equipe}`,
-    `Período de ${formatar(periodoInicio)} a ${formatar(periodoFim)}.`,
-    '## Resumo',
-    `No período, a equipe teve **${aprovadas.length}** decisões aprovadas, **${abertas.length}** ações criadas, **${concluidas.length}** concluídas e **${atrasadas.length}** em atraso. Entraram **${documentos.length}** documentos no acervo.`,
-    '## Decisões aprovadas',
-    lista(
-      aprovadas.map((d) =>
-        `**${d.titulo}**. Proposta por ${nome(d.propostaPorId)} e aprovada por ${nome(d.avaliadaPorId)}. ${d.justificativa} ${citar(d.trechoIds)}`.trim(),
-      ),
-      'Nenhuma decisão aprovada no período.',
-    ),
-    '## Ações concluídas',
-    lista(
-      concluidas.map((a) => `${a.titulo} (${nome(a.responsavelId)})`),
-      'Nenhuma ação concluída no período.',
-    ),
-    '## Ações em atraso',
-    lista(
-      atrasadas.map((a) => `${a.titulo} (${nome(a.responsavelId)}, prazo ${formatar(a.prazo)})`),
-      'Nenhuma ação em atraso.',
-    ),
-    '## Documentos novos ou substituídos',
-    lista(
-      documentos.map((d) => d.titulo),
-      'Nenhum documento novo no período.',
-    ),
-  ].join('\n\n');
+  const paragrafos = [
+    '## Decisões',
+    `A equipe propôs ${contar(decisoes.length, 'decisão', 'decisões')}.` +
+      (aprovadas.length
+        ? ` ${maiuscula(contar(aprovadas.length, 'foi aprovada', 'foram aprovadas'))}: ${enumerar(aprovadas.map((d) => minuscula(d.titulo)))}.${citar(aprovadas[0]?.trechoIds ?? [])}`
+        : ''),
+  ];
+  const [recente] = aguardando;
+  if (recente) {
+    paragrafos.push(
+      `${maiuscula(contar(aguardando.length, 'aguarda', 'aguardam'))} avaliação. A mais recente: ${minuscula(recente.titulo)}.${citar(recente.trechoIds)}`,
+    );
+  }
+  paragrafos.push(
+    '## Ações',
+    acoes.length
+      ? `A equipe criou ${contar(acoes.length, 'ação', 'ações')}: ${contar(concluidas.length, 'foi concluída', 'foram concluídas')} e ${contar(emAndamento.length, 'está em andamento', 'estão em andamento')}.` +
+          (concluidas.length
+            ? ` Concluído: ${enumerar(concluidas.map((a) => minuscula(a.titulo)))}.`
+            : '') +
+          (atrasadas.length
+            ? ` ${maiuscula(contar(atrasadas.length, 'passou', 'passaram'))} do prazo: ${enumerar(atrasadas.map((a) => minuscula(a.titulo)))}.`
+            : ' Nenhuma passou do prazo.')
+      : 'Nenhuma ação foi criada no período.',
+    '## Documentos',
+    documentos.length
+      ? `Documentos enviados: ${enumerar(documentos.map((d) => d.titulo))}.` +
+          documentos
+            .filter((d) => d.erroIndexacao)
+            .map((d) => ` A indexação de ${d.titulo} falhou. ${d.erroIndexacao}`)
+            .join('')
+      : 'Nenhum documento foi enviado no período.',
+  );
 
-  return { conteudoMarkdown, trechoIds };
+  return {
+    numeros: {
+      decisoesPropostas: decisoes.length,
+      decisoesAprovadas: aprovadas.length,
+      decisoesAguardando: aguardando.length,
+      acoes: acoes.length,
+      acoesConcluidas: concluidas.length,
+      acoesAtrasadas: atrasadas.length,
+      documentosEnviados: documentos.length,
+    },
+    conteudoMarkdown: paragrafos.join('\n\n'),
+    trechoIds,
+  };
 }

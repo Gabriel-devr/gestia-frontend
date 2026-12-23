@@ -8,7 +8,9 @@ import { TestBed } from '@angular/core/testing';
 import { api } from '@core/http/api';
 import type { ProblemDetails, RespostaLogin } from '@core/models';
 import { firstValueFrom } from 'rxjs';
-import { SENHA_PADRAO } from '../banco/sementes/empresas';
+import { BancoMock } from '../banco/banco';
+import { PESSOA } from '../banco/sementes/ids';
+import { SENHA_PADRAO } from '../banco/sementes/pessoas';
 import { ATRASO_MOCK } from '../mock.interceptor';
 import { provideMock } from '../provide-mock';
 
@@ -65,7 +67,13 @@ export function configurarMock(): void {
 
 export const anonimo = () => new ClienteDeTeste(null);
 
-export async function entrarComo(email: string, senha = SENHA_PADRAO): Promise<ClienteDeTeste> {
+/** Entra como alguém das sementes. */
+export function entrarComo(quem: keyof typeof PESSOA, senha?: string): Promise<ClienteDeTeste> {
+  const usuario = TestBed.inject(BancoMock).usuarios.find((u) => u.id === PESSOA[quem]);
+  return entrarComEmail(usuario?.email ?? '', senha);
+}
+
+export async function entrarComEmail(email: string, senha = SENHA_PADRAO): Promise<ClienteDeTeste> {
   const { token } = await anonimo().post<RespostaLogin>('/auth/login', { email, senha });
   return new ClienteDeTeste(token);
 }

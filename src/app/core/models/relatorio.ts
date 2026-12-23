@@ -16,7 +16,19 @@ export interface RelatorioResumo {
   criadoEm: DataHora;
 }
 
+/** Contados no banco, nunca pela IA que escreve o texto. */
+export interface NumerosDoPeriodo {
+  decisoesPropostas: number;
+  decisoesAprovadas: number;
+  decisoesAguardando: number;
+  acoes: number;
+  acoesConcluidas: number;
+  acoesAtrasadas: number;
+  documentosEnviados: number;
+}
+
 export interface Relatorio extends RelatorioResumo {
+  numeros: NumerosDoPeriodo;
   conteudoMarkdown: string;
   fontes: TrechoFonte[];
 }

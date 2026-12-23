@@ -1,7 +1,7 @@
 import { booleanAttribute, Component, computed, input, output } from '@angular/core';
 import { ChipStatus } from '../chip/chip-status';
 import { Icone } from '../icone/icone';
-import { localizacaoDaFonte, type Fonte } from './fonte';
+import { avisoDaFonte, localizacaoDaFonte, type Fonte } from './fonte';
 import { Marcador } from './marcador';
 
 /** Fonte de uma resposta: documento, página, vigência e o trecho exato em marca-texto. */
@@ -22,9 +22,7 @@ import { Marcador } from './marcador';
         </h4>
         <p>{{ localizacao() }}</p>
       </div>
-      @if (fonte().vigencia; as vigencia) {
-        <app-chip-status [status]="vigencia" />
-      }
+      <app-chip-status [status]="fonte().vigencia" />
     </div>
 
     <div class="papel">
@@ -36,7 +34,7 @@ import { Marcador } from './marcador';
       </p>
     </div>
 
-    @if (fonte().aviso; as aviso) {
+    @if (aviso(); as aviso) {
       <p class="aviso"><app-icone nome="alerta" [tamanho]="16" />{{ aviso }}</p>
     }
 
@@ -75,5 +73,6 @@ export class CardFonte {
   readonly apontado = output<boolean>();
 
   protected readonly localizacao = computed(() => localizacaoDaFonte(this.fonte()));
-  protected readonly contexto = computed(() => this.fonte().antes?.[0]);
+  protected readonly contexto = computed(() => this.fonte().antes[0]);
+  protected readonly aviso = computed(() => avisoDaFonte(this.fonte()));
 }
