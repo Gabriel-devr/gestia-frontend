@@ -1,0 +1,100 @@
+import { dia, diasAtras } from '../datas';
+import type { LinhaAcao } from '../tabelas';
+import { ACAO, DECISAO, EQUIPE, PESSOA } from './ids';
+
+export function criarAcoes(): LinhaAcao[] {
+  const operacoes = { equipeId: EQUIPE.operacoes, criadaPorId: PESSOA.renata, concluidaEm: null };
+  const qualidade = { equipeId: EQUIPE.qualidade, criadaPorId: PESSOA.camila, concluidaEm: null };
+
+  return [
+    {
+      ...operacoes,
+      id: ACAO.sinalizarDoca,
+      decisaoId: DECISAO.doca,
+      titulo: 'Sinalizar a doca 4 para devoluções',
+      descricao: 'Placa na entrada e faixa no piso.',
+      responsavelId: PESSOA.diego,
+      prazo: dia(-3),
+      status: 'Aberta',
+      criadoEm: diasAtras(13, 12, 0),
+    },
+    {
+      ...operacoes,
+      id: ACAO.treinarTriagem,
+      decisaoId: DECISAO.doca,
+      titulo: 'Treinar os conferentes na triagem em 24 horas',
+      descricao: 'Uma turma por turno, com o procedimento v3.',
+      responsavelId: PESSOA.diego,
+      prazo: dia(2),
+      status: 'EmAndamento',
+      criadoEm: diasAtras(13, 12, 5),
+    },
+    {
+      ...operacoes,
+      id: ACAO.atualizarFormulario,
+      decisaoId: DECISAO.doca,
+      titulo: 'Incluir a doca no formulário de devolução',
+      descricao: '',
+      responsavelId: PESSOA.camila,
+      prazo: dia(12),
+      status: 'Aberta',
+      criadoEm: diasAtras(12, 9, 0),
+    },
+    {
+      ...operacoes,
+      id: ACAO.avisarTransportadoras,
+      decisaoId: DECISAO.doca,
+      titulo: 'Avisar as transportadoras sobre a doca de devolução',
+      descricao: 'E-mail com o mapa do pátio.',
+      responsavelId: PESSOA.diego,
+      prazo: dia(-6),
+      status: 'Concluida',
+      concluidaEm: diasAtras(7, 16, 30),
+      criadoEm: diasAtras(13, 12, 10),
+    },
+    {
+      ...operacoes,
+      id: ACAO.revisarEmpilhadeiras,
+      decisaoId: null,
+      titulo: 'Agendar a revisão das empilhadeiras',
+      descricao: 'Revisão semestral com o fornecedor.',
+      responsavelId: PESSOA.diego,
+      prazo: dia(20),
+      status: 'Aberta',
+      criadoEm: diasAtras(2, 10, 0),
+    },
+    {
+      ...operacoes,
+      id: ACAO.mapearAvarias,
+      decisaoId: null,
+      titulo: 'Mapear avarias por transportadora',
+      descricao: 'Cancelada: o levantamento passou para a equipe de Qualidade.',
+      responsavelId: PESSOA.camila,
+      prazo: dia(-10),
+      status: 'Cancelada',
+      criadoEm: diasAtras(30, 11, 0),
+    },
+    {
+      ...qualidade,
+      id: ACAO.calibrarTermometros,
+      decisaoId: DECISAO.temperatura,
+      titulo: 'Calibrar os termômetros da doca refrigerada',
+      descricao: '',
+      responsavelId: PESSOA.paulo,
+      prazo: dia(-1),
+      status: 'EmAndamento',
+      criadoEm: diasAtras(10, 15, 40),
+    },
+    {
+      ...qualidade,
+      id: ACAO.planilhaTemperatura,
+      decisaoId: DECISAO.temperatura,
+      titulo: 'Criar a planilha única de temperaturas',
+      descricao: 'Com uma aba por mês e alerta fora da faixa de 2 °C a 8 °C.',
+      responsavelId: PESSOA.camila,
+      prazo: dia(5),
+      status: 'Aberta',
+      criadoEm: diasAtras(10, 15, 45),
+    },
+  ];
+}
