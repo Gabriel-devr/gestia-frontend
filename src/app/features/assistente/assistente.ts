@@ -26,6 +26,7 @@ import { SemEvidencia } from '@shared/ui/citacao/sem-evidencia';
 import { Esqueleto } from '@shared/ui/estados/esqueleto';
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
 import { Icone } from '@shared/ui/icone/icone';
+import { enquantoNaTela } from '@shared/util/enquanto-na-tela';
 import { quando } from '@shared/util/tempo';
 import { CampoPergunta } from './componentes/campo-pergunta';
 import { PainelHistorico } from './componentes/painel-historico';
@@ -70,6 +71,7 @@ export class Assistente {
   private readonly clipboard = inject(Clipboard);
   private readonly documentos = inject(AbrirDocumentoService);
   private readonly injector = inject(Injector);
+  private readonly seAindaAqui = enquantoNaTela();
 
   readonly equipeId = input.required<Id>();
   /** Resposta aberta, vinda da URL. */
@@ -202,15 +204,17 @@ export class Assistente {
     this.irParaOTopo();
 
     this.service.perguntar(equipeId, { pergunta }).subscribe({
-      next: (consulta) => {
-        if (this.equipeId() !== equipeId) return;
-        this.guardar(consulta);
-        // A pessoa pode ter aberto outra resposta enquanto esta não chegava.
-        if (this.envio() !== envio) return;
-        this.recente.set(consulta);
-        void this.abrirConsulta(consulta.id);
-        this.avisar(consulta);
-      },
+      // Fora daqui não há o que mostrar: a resposta fica no histórico, para quando a pessoa voltar.
+      next: (consulta) =>
+        this.seAindaAqui(() => {
+          if (this.equipeId() !== equipeId) return;
+          this.guardar(consulta);
+          // A pessoa pode ter aberto outra resposta enquanto esta não chegava.
+          if (this.envio() !== envio) return;
+          this.recente.set(consulta);
+          void this.abrirConsulta(consulta.id);
+          this.avisar(consulta);
+        }),
       error: () => {
         if (this.envio() === envio) this.envio.set({ ...envio, falhou: true });
       },
