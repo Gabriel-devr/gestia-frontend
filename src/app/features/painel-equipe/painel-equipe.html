@@ -1,0 +1,88 @@
+@if (dados() || falhou()) {
+  <app-cabecalho-painel [titulo]="titulo()" [descricao]="descricao()" />
+} @else {
+  <h1 class="so-leitor">Painel da equipe</h1>
+  <div class="abertura-carregando">
+    <app-esqueleto [largura]="283" [altura]="32" [raio]="6" />
+    <app-esqueleto [largura]="520" [altura]="16" [raio]="6" />
+  </div>
+}
+
+@if (falhou()) {
+  <app-estado-erro titulo="O painel não carregou">
+    <button appBotao type="button" (click)="painel.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else {
+  <div class="metricas">
+    @for (metrica of metricas(); track metrica.rotulo) {
+      <app-card-metrica
+        [rotulo]="metrica.rotulo"
+        [valor]="metrica.valor"
+        [acao]="metrica.acao"
+        [rota]="metrica.rota"
+        [parametros]="metrica.parametros"
+      />
+    } @empty {
+      <app-esqueleto-card-metrica />
+      <app-esqueleto-card-metrica />
+      <app-esqueleto-card-metrica />
+      <app-esqueleto-card-metrica />
+    }
+  </div>
+
+  @if (emDia()) {
+    <app-estado-vazio
+      cor="menta"
+      ilustracao="sem-acoes"
+      titulo="Tudo em dia"
+      descricao="Novas propostas e ações que passarem do prazo aparecem aqui."
+    />
+  } @else if (dados()) {
+    @if (decisoes().length) {
+      <section>
+        <app-titulo-secao titulo="Decisões aguardando aprovação" />
+        <div class="decisoes">
+          @for (decisao of decisoes(); track decisao.id) {
+            <app-card-decisao
+              [decisao]="decisao"
+              [rota]="rotaDaDecisao(decisao)"
+              [quando]="quando(decisao.criadoEm)"
+              [legenda]="autoria(decisao)"
+            />
+          }
+        </div>
+      </section>
+    }
+    @if (acoes().length) {
+      <section>
+        <app-titulo-secao titulo="Ações atrasadas" />
+        <ul>
+          @for (acao of acoes(); track acao.id) {
+            <li>
+              <app-linha-acao [acao]="acao" comPessoas>
+                <app-seletor-status
+                  [acao]="acao"
+                  podeCancelar
+                  (mudar)="mudarStatus(acao, $event)"
+                />
+              </app-linha-acao>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  } @else {
+    <section>
+      <div class="titulo-carregando"><app-esqueleto [largura]="220" [altura]="16" /></div>
+      <div class="decisoes">
+        <app-esqueleto-card-decisao />
+        <app-esqueleto-card-decisao />
+        <app-esqueleto-card-decisao />
+      </div>
+    </section>
+    <section>
+      <div class="titulo-carregando"><app-esqueleto [largura]="220" [altura]="16" /></div>
+      <app-lista-acoes-carregando [linhas]="2" />
+    </section>
+  }
+}

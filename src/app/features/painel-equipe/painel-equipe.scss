@@ -1,0 +1,51 @@
+@use 'app/shared/ui/lista/lista' as l;
+
+:host {
+  display: grid;
+  gap: 28px;
+}
+
+app-estado-vazio,
+app-estado-erro {
+  max-width: 632px;
+}
+
+.abertura-carregando {
+  display: grid;
+  align-content: center;
+  gap: 22px;
+  height: 176px;
+  padding-left: 40px;
+  border-radius: var(--raio-bloco);
+  background: var(--cor-amarelo-claro);
+
+  app-esqueleto {
+    background: var(--cor-superficie);
+  }
+}
+
+.metricas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+section {
+  display: grid;
+  gap: 12px;
+}
+
+.titulo-carregando {
+  height: 28px;
+  padding-top: 6px;
+}
+
+.decisoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+ul {
+  @include l.lista;
+}
