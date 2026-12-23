@@ -14,6 +14,7 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { nomeDaEquipe } from '@core/auth/nome-da-equipe';
 import type { Consulta, Id } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { AbrirDocumentoService } from '@shared/data-access/abrir-documento.service';
@@ -84,9 +85,7 @@ export class Assistente {
   private readonly abrirHistorico = viewChild<ElementRef<HTMLElement>>('abrirHistorico');
 
   protected readonly ehDiretor = computed(() => this.auth.papelEm(this.equipeId()) === 'Diretor');
-  protected readonly equipe = computed(
-    () => this.auth.equipes().find((e) => e.equipeId === this.equipeId())?.nome ?? '',
-  );
+  protected readonly equipe = computed(() => nomeDaEquipe(this.auth, this.equipeId()));
 
   protected readonly historico = rxResource({
     params: () => this.equipeId(),

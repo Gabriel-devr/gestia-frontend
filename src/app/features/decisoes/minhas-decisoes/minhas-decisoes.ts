@@ -2,6 +2,7 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { nomeDaEquipe } from '@core/auth/nome-da-equipe';
 import type { Decisao, Id, StatusDecisao } from '@core/models';
 import { type Aba, Abas } from '@shared/ui/abas/abas';
 import { Botao } from '@shared/ui/botao/botao';
@@ -51,9 +52,7 @@ export class MinhasDecisoes {
 
   readonly equipeId = input.required<Id>();
 
-  protected readonly equipe = computed(
-    () => this.auth.equipes().find((e) => e.equipeId === this.equipeId())?.nome ?? '',
-  );
+  protected readonly equipe = computed(() => nomeDaEquipe(this.auth, this.equipeId()));
   protected readonly decisoes = rxResource({
     params: () => {
       const propostaPorId = this.auth.usuario()?.id;

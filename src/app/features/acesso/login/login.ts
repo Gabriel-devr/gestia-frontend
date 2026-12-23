@@ -9,8 +9,8 @@ import { Botao } from '@shared/ui/botao/botao';
 import { Campo } from '@shared/ui/campo/campo';
 import { Entrada } from '@shared/ui/campo/entrada';
 import { focarPrimeiroErro } from '@shared/util/foco';
+import { emailCompleto, preenchido } from '@shared/util/validadores';
 import { MolduraAcesso } from '../moldura/moldura-acesso';
-import { emailCompleto, preenchido } from '../validadores';
 
 interface Recusa {
   tipo: 'erro' | 'aviso';

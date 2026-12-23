@@ -14,14 +14,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import {
-  type AbstractControl,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  type ValidationErrors,
-} from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { nomeDaEquipe } from '@core/auth/nome-da-equipe';
 import { lerProblema } from '@core/http/problema';
 import type { Id, TrechoFonte } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
@@ -40,15 +36,11 @@ import { EstadoErro } from '@shared/ui/estados/estado-erro';
 import { acomodar } from '@shared/util/acomodar';
 import { enquantoNaTela } from '@shared/util/enquanto-na-tela';
 import { focarPrimeiroErro } from '@shared/util/foco';
+import { preenchido } from '@shared/util/validadores';
 import { finalize, map, type Observable, of } from 'rxjs';
 import { DecisoesService } from '../data-access/decisoes.service';
 import { AdicionarFonte, type DadosAdicionarFonte } from './adicionar-fonte';
 import { daConsulta, daDecisao, type Origem, SEM_ORIGEM } from './origem';
-
-/** Só espaços não contam como preenchido. */
-function preenchido({ value }: AbstractControl<string>): ValidationErrors | null {
-  return value.trim() ? null : { required: true };
-}
 
 /**
  * Formulário da proposta. Com `?consulta=id`, abre com a resposta do assistente e as fontes dela;
@@ -90,9 +82,7 @@ export class ProporDecisao {
 
   private readonly alerta = viewChild(Alerta);
 
-  protected readonly equipe = computed(
-    () => this.auth.equipes().find((e) => e.equipeId === this.equipeId())?.nome ?? '',
-  );
+  protected readonly equipe = computed(() => nomeDaEquipe(this.auth, this.equipeId()));
   protected readonly voltar = computed(() => {
     const consulta = this.consulta();
     return consulta
@@ -134,10 +124,13 @@ export class ProporDecisao {
   );
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    titulo: ['', preenchido],
-    contexto: ['', preenchido],
+    titulo: ['', preenchido('Escreva um título que diga o que será feito.')],
+    contexto: ['', preenchido('Conte o que aconteceu e por que é preciso decidir.')],
     alternativas: [''],
-    justificativa: ['', preenchido],
+    justificativa: [
+      '',
+      preenchido('Explique por que esta é a melhor alternativa. O diretor avalia com base nisso.'),
+    ],
   });
   private readonly trechos = linkedSignal<Origem | null, TrechoFonte[]>({
     source: () => (this.origem.hasValue() ? this.origem.value() : null),

@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { AuthService } from '@core/auth/auth.service';
+import { nomeDaEquipe } from '@core/auth/nome-da-equipe';
 import type { Acao, Decisao, Id, PainelEquipe, StatusAcao } from '@core/models';
 import { LinhaAcao } from '@shared/acoes/linha-acao';
 import { ListaAcoesCarregando } from '@shared/acoes/lista-carregando';
@@ -65,8 +66,7 @@ export class PainelDaEquipe {
   protected readonly descricao = computed(() => {
     const dados = this.dados();
     if (dados) return resumir(dados);
-    const equipe = this.auth.equipes().find(({ equipeId }) => equipeId === this.equipeId());
-    return `O resumo da equipe ${equipe?.nome ?? ''} não carregou.`;
+    return `O resumo da equipe ${nomeDaEquipe(this.auth, this.equipeId())} não carregou.`;
   });
 
   protected readonly metricas = computed(() => {

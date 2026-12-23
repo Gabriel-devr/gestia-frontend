@@ -2,6 +2,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { nomeDaEquipe } from '@core/auth/nome-da-equipe';
 import type { Decisao, Id, StatusDecisao } from '@core/models';
 import { type Aba, Abas } from '@shared/ui/abas/abas';
 import { Botao } from '@shared/ui/botao/botao';
@@ -78,9 +79,7 @@ export class DecisoesDaEquipe {
   /** A aba fica no endereço, para voltar do detalhe na mesma. */
   readonly situacao = input<string>();
 
-  protected readonly equipe = computed(
-    () => this.auth.equipes().find((e) => e.equipeId === this.equipeId())?.nome ?? '',
-  );
+  protected readonly equipe = computed(() => nomeDaEquipe(this.auth, this.equipeId()));
   protected readonly decisoes = rxResource({
     params: () => this.equipeId(),
     stream: ({ params: equipeId }) => this.service.listar(equipeId),

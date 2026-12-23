@@ -1,20 +1,8 @@
-import type { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import type { AbstractControl, ValidationErrors } from '@angular/forms';
 import { limparCnpj } from './cnpj';
 
 const falta = (n: number, singular: string, plural: string) =>
   n === 1 ? `Falta 1 ${singular}.` : `Faltam ${n} ${plural}.`;
-
-/** O `Validators.required` aceita só espaços; nome feito de espaços não vale. */
-export function preenchido(mensagem: string): ValidatorFn {
-  return ({ value }: AbstractControl<string>) => (value.trim() ? null : { vazio: mensagem });
-}
-
-/** Mais exigente que o `Validators.email`, que deixa passar um domínio sem ponto. */
-export function emailCompleto({ value }: AbstractControl<string>): ValidationErrors | null {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim())
-    ? null
-    : { email: 'Complete o e-mail, como nome@empresa.com.br.' };
-}
 
 export function senhaNova({ value }: AbstractControl<string>): ValidationErrors | null {
   if (!value) return { senha: 'Crie uma senha com 8 caracteres ou mais, com letras e números.' };
