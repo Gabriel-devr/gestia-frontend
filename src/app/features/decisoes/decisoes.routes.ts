@@ -21,7 +21,7 @@ export const decisoesRoutes: Routes = [
     path: ':decisaoId',
     title: 'Decisão',
     canActivate: [daEquipe],
-    component: PaginaProvisoria,
+    loadComponent: () => import('./detalhe/detalhe-decisao').then((m) => m.DetalheDecisao),
   },
 ];
 
@@ -30,6 +30,6 @@ export const minhasDecisoesRoutes: Routes = [
     path: '',
     title: 'Minhas decisões',
     canActivate: [daEquipe],
-    component: PaginaProvisoria,
+    loadComponent: () => import('./minhas-decisoes/minhas-decisoes').then((m) => m.MinhasDecisoes),
   },
 ];

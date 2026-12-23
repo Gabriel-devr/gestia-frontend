@@ -1,0 +1,98 @@
+<app-link-voltar [rota]="['/equipes', equipeId(), 'minhas-decisoes']">
+  Voltar para Minhas decisões
+</app-link-voltar>
+
+@if (resposta.isLoading()) {
+  <span class="so-leitor" role="status">Carregando a decisão…</span>
+  <div class="cabecalho-fantasma">
+    <app-esqueleto [largura]="96" [altura]="24" [raio]="12" />
+    <app-esqueleto [largura]="560" [altura]="30" />
+    <app-esqueleto [largura]="260" />
+  </div>
+  <div class="colunas">
+    <div class="texto">
+      <app-esqueleto [altura]="148" [raio]="12" />
+      @for (secao of [1, 2, 3]; track secao) {
+        <div class="pilha">
+          <app-esqueleto [largura]="110" [altura]="14" />
+          <app-esqueleto [altura]="14" />
+          <app-esqueleto [largura]="420" [altura]="14" />
+        </div>
+      }
+    </div>
+    <div class="pilha">
+      <app-esqueleto [largura]="136" [altura]="16" />
+      <app-esqueleto [altura]="126" [raio]="12" />
+      <app-esqueleto [altura]="126" [raio]="12" />
+    </div>
+  </div>
+} @else if (decisao(); as decisao) {
+  <header>
+    <app-chip-status [status]="decisao.status" />
+    <h1>{{ decisao.titulo }}</h1>
+    <p>{{ origem() }}</p>
+  </header>
+
+  <div class="colunas">
+    <div class="texto">
+      <section class="avaliacao" aria-label="Avaliação">
+        @if (avaliacao(); as avaliacao) {
+          <h2>{{ avaliacao.titulo }}</h2>
+          @if (avaliacao.comentario) {
+            <p class="comentario">{{ avaliacao.comentario }}</p>
+          }
+          <p class="quando">{{ avaliacao.quando }}</p>
+        } @else {
+          <h2>Falta a avaliação do diretor</h2>
+          <p>Quando ele aprovar ou rejeitar, o comentário aparece aqui.</p>
+        }
+      </section>
+      @for (secao of secoes(); track secao.titulo) {
+        <section class="secao">
+          <h2>{{ secao.titulo }}</h2>
+          <p>{{ secao.texto }}</p>
+        </section>
+      }
+      @if (ehMinha() && decisao.status === 'Rejeitada') {
+        <a
+          appBotao
+          [routerLink]="['/equipes', equipeId(), 'decisoes', 'nova']"
+          [queryParams]="{ decisao: decisao.id }"
+        >
+          Propor nova decisão
+        </a>
+      }
+    </div>
+
+    <section aria-labelledby="titulo-fontes">
+      <h2 id="titulo-fontes">Fontes vinculadas</h2>
+      @if (fontes().length) {
+        <ul>
+          @for (fonte of fontes(); track fonte.trechoId) {
+            <li><app-fonte-vinculada [fonte]="fonte" (abrir)="trecho.set(fonte.ordem)" /></li>
+          }
+        </ul>
+      } @else {
+        <p class="sem-fontes">Nenhuma fonte vinculada.</p>
+      }
+    </section>
+  </div>
+
+  @if (trecho() !== null) {
+    <app-painel-trecho
+      [fontes]="fontes()"
+      [(aberta)]="trecho"
+      varianteBotao="primario"
+      (abrirDocumento)="abrirDocumento($event)"
+    />
+  }
+} @else if (naoExiste()) {
+  <app-estado-erro
+    titulo="Esta decisão não foi encontrada"
+    descricao="O link pode estar errado, ou ela pertence a outra equipe."
+  />
+} @else {
+  <app-estado-erro titulo="A decisão não carregou">
+    <button appBotao type="button" (click)="resposta.reload()">Tentar de novo</button>
+  </app-estado-erro>
+}

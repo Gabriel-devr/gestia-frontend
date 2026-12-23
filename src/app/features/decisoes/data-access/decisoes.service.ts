@@ -10,9 +10,9 @@ import type {
   Id,
   ProporDecisao,
   RejeitarDecisao,
-  TrechoFonte,
 } from '@core/models';
-import type { Observable } from 'rxjs';
+import { FALHAS_DO_SERVIDOR } from '@shared/util/falhas';
+import { map, type Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class DecisoesService {
@@ -20,11 +20,16 @@ export class DecisoesService {
 
   /** Para Minhas decisões, filtre por `propostaPorId`. */
   listar(equipeId: Id, filtro?: FiltroDecisoes): Observable<Decisao[]> {
-    return this.http.get<Decisao[]>(this.url(equipeId), { params: parametros(filtro) });
+    return this.http.get<Decisao[]>(this.url(equipeId), {
+      params: parametros(filtro),
+      context: tratarNaTela(...FALHAS_DO_SERVIDOR),
+    });
   }
 
   obter(equipeId: Id, decisaoId: Id): Observable<Decisao> {
-    return this.http.get<Decisao>(`${this.url(equipeId)}/${decisaoId}`);
+    return this.http.get<Decisao>(`${this.url(equipeId)}/${decisaoId}`, {
+      context: tratarNaTela(404, ...FALHAS_DO_SERVIDOR),
+    });
   }
 
   propor(equipeId: Id, dados: ProporDecisao): Observable<Decisao> {
@@ -43,14 +48,18 @@ export class DecisoesService {
 
   /** Resposta do assistente que deu origem à proposta, para já trazer as fontes. */
   consultaDeOrigem(equipeId: Id, consultaId: Id): Observable<Consulta> {
-    return this.http.get<Consulta>(api(`/equipes/${equipeId}/consultas/${consultaId}`));
+    return this.http.get<Consulta>(api(`/equipes/${equipeId}/consultas/${consultaId}`), {
+      context: tratarNaTela(404, ...FALHAS_DO_SERVIDOR),
+    });
   }
 
-  /** Trechos que o assistente já citou para a pessoa, usados em "Adicionar fonte". */
-  fontesDisponiveis(equipeId: Id, busca?: string): Observable<TrechoFonte[]> {
-    return this.http.get<TrechoFonte[]>(api(`/equipes/${equipeId}/consultas/trechos-citados`), {
-      params: parametros({ busca }),
-    });
+  /** Respostas que já citaram trechos para a pessoa, de onde sai o "Adicionar fonte". */
+  consultasComFontes(equipeId: Id): Observable<Consulta[]> {
+    return this.http
+      .get<Consulta[]>(api(`/equipes/${equipeId}/consultas`), {
+        context: tratarNaTela(...FALHAS_DO_SERVIDOR),
+      })
+      .pipe(map((consultas) => consultas.filter(({ citacoes }) => citacoes.length > 0)));
   }
 
   private url(equipeId: Id): string {
