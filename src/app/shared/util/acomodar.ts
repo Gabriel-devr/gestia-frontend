@@ -1,4 +1,4 @@
-import { afterNextRender, type Injector } from '@angular/core';
+import { afterNextRender, DestroyRef, type Injector } from '@angular/core';
 
 const ID = 'acomodar';
 const CURVA = 'cubic-bezier(0.23, 1, 0.32, 1)';
@@ -19,6 +19,8 @@ export function acomodar(
   duracao = 200,
 ): void {
   if (!('animate' in Element.prototype)) return;
+  // Uma resposta pode chegar depois de a pessoa sair da tela.
+  if (injector.get(DestroyRef).destroyed) return;
   const antes = new Map([...buscar()].map((item) => [item, item.getBoundingClientRect()]));
   if (!antes.size) return;
 
