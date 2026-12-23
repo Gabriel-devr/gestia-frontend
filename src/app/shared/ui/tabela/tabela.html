@@ -12,7 +12,7 @@
   <thead>
     <tr>
       @for (coluna of colunas(); track coluna.id) {
-        <th scope="col" [attr.aria-sort]="ariaSort(coluna)">
+        <th scope="col" [class]="coluna.tipo" [attr.aria-sort]="ariaSort(coluna)">
           @if (coluna.ordenavel) {
             <button type="button" (click)="ordenar(coluna)">
               {{ coluna.titulo }}
@@ -35,22 +35,36 @@
       @for (i of fantasmas(); track i) {
         <tr class="fantasma" aria-hidden="true">
           @for (coluna of colunas(); track coluna.id) {
-            <td>
+            <td [class]="coluna.tipo">
               @switch (coluna.esqueleto ?? 'texto') {
                 @case ('titulo') {
                   <span class="pilha">
-                    <app-esqueleto [largura]="larguras[i % 5]" [altura]="13" />
-                    <app-esqueleto [largura]="40" [altura]="9" />
+                    <app-esqueleto [largura]="largura(coluna, i)" />
+                    <app-esqueleto [largura]="larguraApoio(coluna, i)" [altura]="9" />
+                  </span>
+                }
+                @case ('pessoa') {
+                  <span class="pessoa">
+                    <app-esqueleto [largura]="32" [altura]="32" [raio]="16" />
+                    <span class="pilha">
+                      <app-esqueleto [largura]="largura(coluna, i)" />
+                      <app-esqueleto [largura]="larguraApoio(coluna, i)" [altura]="9" />
+                    </span>
                   </span>
                 }
                 @case ('chip') {
-                  <app-esqueleto [largura]="73" [altura]="24" [raio]="12" />
+                  <app-esqueleto [largura]="largura(coluna, i)" [altura]="24" [raio]="12" />
                 }
                 @case ('acao') {
-                  <app-esqueleto class="ponta" [largura]="16" [altura]="6" [raio]="3" />
+                  <app-esqueleto
+                    class="ponta"
+                    [largura]="largura(coluna, i)"
+                    [altura]="6"
+                    [raio]="3"
+                  />
                 }
                 @default {
-                  <app-esqueleto [largura]="82" [altura]="12" />
+                  <app-esqueleto [largura]="largura(coluna, i)" />
                 }
               }
             </td>
@@ -67,7 +81,7 @@
           (keydown.enter)="teclar($event, linha)"
         >
           @for (coluna of colunas(); track coluna.id) {
-            <td>
+            <td [class]="coluna.tipo">
               @if (templates().get(coluna.id); as template) {
                 <ng-container
                   [ngTemplateOutlet]="template"
@@ -93,8 +107,8 @@
 }
 @if (carregando() && paginacao()) {
   <div class="rodape">
-    <app-esqueleto [largura]="111" [altura]="10" />
-    <app-esqueleto class="ponta" [largura]="144" [altura]="10" />
+    <app-esqueleto [largura]="126" [altura]="9" />
+    <app-esqueleto class="ponta" [largura]="110" [altura]="9" />
   </div>
 }
 <div class="rodape" [hidden]="carregando()"><ng-content select="[rodape]" /></div>

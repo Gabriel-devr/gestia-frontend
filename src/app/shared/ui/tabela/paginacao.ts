@@ -53,11 +53,15 @@ export class Paginacao {
   readonly total = input.required<number>();
   readonly porPagina = input(8);
   readonly pagina = model(1);
+  /** Troca o texto quando tudo cabe numa página: "2 usuários inativos". */
+  readonly resumoCurto = input<string>();
 
   protected readonly paginas = computed(() =>
     Math.max(1, Math.ceil(this.total() / this.porPagina())),
   );
   protected readonly resumo = computed(() => {
+    const curto = this.resumoCurto();
+    if (curto && this.paginas() === 1) return curto;
     if (this.total() === 0) return `Nenhum resultado em ${this.itens()}`;
     const inicio = (this.pagina() - 1) * this.porPagina() + 1;
     const fim = Math.min(this.total(), this.pagina() * this.porPagina());
