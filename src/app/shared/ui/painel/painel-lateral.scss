@@ -51,38 +51,35 @@
   }
 }
 
-:host(.entrando) {
-  animation: entrar 240ms var(--saida-suave);
+// Em transição, e não em keyframes: fechar no meio da abertura volta de onde o painel está, e
+// reabrir no meio do fechamento parte de `--partida`.
+:host {
+  transition: transform 240ms var(--saida-suave);
+
+  @starting-style {
+    transform: translateX(var(--partida, 100%));
+  }
 }
 
 :host(.saindo) {
-  animation: sair 180ms ease-in forwards;
-}
-
-@keyframes entrar {
-  from {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes sair {
-  to {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes esmaecer {
-  from {
-    opacity: 0;
-  }
+  transform: translateX(100%);
+  transition: transform 180ms ease-in;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :host(.entrando) {
-    animation: esmaecer 240ms ease-out;
+  :host {
+    transition: opacity 200ms ease-out;
+
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
   }
 
   :host(.saindo) {
-    animation: esmaecer 180ms ease-in reverse forwards;
+    opacity: 0;
+    transform: none;
+    transition: opacity 140ms ease-in;
   }
 }

@@ -26,6 +26,7 @@ import { SemEvidencia } from '@shared/ui/citacao/sem-evidencia';
 import { Esqueleto } from '@shared/ui/estados/esqueleto';
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
 import { Icone } from '@shared/ui/icone/icone';
+import { acomodar } from '@shared/util/acomodar';
 import { enquantoNaTela } from '@shared/util/enquanto-na-tela';
 import { quando } from '@shared/util/tempo';
 import { CampoPergunta } from './componentes/campo-pergunta';
@@ -78,6 +79,7 @@ export class Assistente {
   readonly consulta = input<Id>();
 
   private readonly titulo = viewChild<ElementRef<HTMLElement>>('titulo');
+  private readonly coluna = viewChild<ElementRef<HTMLElement>>('coluna');
   private readonly campo = viewChild(CampoPergunta);
   private readonly abrirHistorico = viewChild<ElementRef<HTMLElement>>('abrirHistorico');
 
@@ -197,6 +199,7 @@ export class Assistente {
 
   protected perguntar(pergunta: string): void {
     const equipeId = this.equipeId();
+    if (this.trecho() !== null) this.deslizarColuna();
     const envio: Envio = { pergunta, em: new Date().toISOString(), falhou: false };
     this.envio.set(envio);
     this.rascunho.set('');
@@ -228,12 +231,14 @@ export class Assistente {
 
   /** Os dois painéis juntos apertariam a resposta, então abrir um fecha o outro. */
   protected alternarHistorico(aberto: boolean): void {
+    this.deslizarColuna();
     this.historicoAberto.set(aberto);
     if (aberto) this.trecho.set(null);
     else this.depoisDeDesenhar(() => this.abrirHistorico()?.nativeElement.focus());
   }
 
   protected abrirTrecho(ordem: number | null): void {
+    this.deslizarColuna();
     this.trecho.set(ordem);
     if (ordem !== null) this.historicoAberto.set(false);
   }
@@ -255,6 +260,12 @@ export class Assistente {
 
   protected abrirDocumento(fonte: Fonte): void {
     this.documentos.abrir(this.equipeId(), fonte);
+  }
+
+  /** A coluna muda de lugar quando um painel abre ou fecha; ela acompanha o movimento dele. */
+  private deslizarColuna(): void {
+    const coluna = this.coluna()?.nativeElement;
+    if (coluna) acomodar(() => [coluna], this.injector, 240);
   }
 
   private async abrirConsulta(id: Id): Promise<void> {

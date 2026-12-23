@@ -47,6 +47,7 @@ h3 + .legenda,
   > p {
     color: var(--cor-texto-secundario);
     font: var(--tipo-trecho);
+    animation: surgir 160ms ease-out;
   }
 
   > .titulo-do-trecho {

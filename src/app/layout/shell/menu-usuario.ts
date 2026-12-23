@@ -23,7 +23,13 @@ import { Icone } from '@shared/ui/icone/icone';
     </button>
 
     <ng-template #lista>
-      <div class="folha" [class.animada]="animar()" cdkMenu aria-label="Sua conta">
+      <div
+        class="folha"
+        [class.animada]="animar()"
+        animate.leave="saindo"
+        cdkMenu
+        aria-label="Sua conta"
+      >
         <div class="conta" role="presentation">
           <p class="nome">{{ usuario().nome }}</p>
           <p class="legenda">{{ usuario().email }}</p>

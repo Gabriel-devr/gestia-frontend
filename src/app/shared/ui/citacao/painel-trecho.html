@@ -16,17 +16,20 @@
     </div>
   </div>
 
-  <div class="pagina">
-    @for (paragrafo of fonte().antes; track $index) {
-      <p [class.titulo-do-trecho]="$first">{{ paragrafo }}</p>
-    }
-    <p class="citado">
-      <mark>{{ fonte().trecho }}</mark>
-    </p>
-    @for (paragrafo of fonte().depois; track $index) {
-      <p>{{ paragrafo }}</p>
-    }
-  </div>
+  <!-- Refeito a cada fonte, para o trecho novo surgir. -->
+  @for (atual of [fonte()]; track atual.ordem) {
+    <div class="pagina">
+      @for (paragrafo of atual.antes; track $index) {
+        <p [class.titulo-do-trecho]="$first">{{ paragrafo }}</p>
+      }
+      <p class="citado">
+        <mark>{{ atual.trecho }}</mark>
+      </p>
+      @for (paragrafo of atual.depois; track $index) {
+        <p>{{ paragrafo }}</p>
+      }
+    </div>
+  }
 
   <div rodape class="fontes">
     <button

@@ -30,6 +30,11 @@ import { Ilustracao } from '../ilustracao/ilustracao';
       background: var(--cor-superficie);
     }
 
+    /* A moldura já estava na tela com o esqueleto; só o conteúdo surge. */
+    :host > * {
+      animation: surgir 200ms ease-out;
+    }
+
     .ilustracao {
       flex: none;
       overflow: hidden;

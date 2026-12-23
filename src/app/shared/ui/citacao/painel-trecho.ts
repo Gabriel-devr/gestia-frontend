@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, input, model, output } from '@angular/core';
+import {
+  type AnimationCallbackEvent,
+  Component,
+  computed,
+  input,
+  model,
+  output,
+} from '@angular/core';
 import { Botao, type VarianteBotao } from '../botao/botao';
 import { BotaoIcone } from '../botao/botao-icone';
 import { ChipStatus } from '../chip/chip-status';
@@ -21,6 +28,7 @@ import { Marcador } from './marcador';
   imports: [Botao, BotaoIcone, ChipStatus, DatePipe, Marcador, PainelLateral],
   templateUrl: './painel-trecho.html',
   styleUrl: './painel-trecho.scss',
+  host: { '(animate.leave)': 'sair($event)' },
 })
 export class PainelTrecho {
   readonly fontes = input.required<readonly Fonte[]>();
@@ -38,6 +46,15 @@ export class PainelTrecho {
   );
   protected readonly fonte = computed(() => this.fontes()[this.indice()]);
   protected readonly localizacao = computed(() => localizacaoDaFonte(this.fonte(), true));
+
+  /** O Angular só espera a saída do elemento do `@if`, que é este; quem se move é o painel dentro. */
+  protected sair({ target, animationComplete }: AnimationCallbackEvent): void {
+    const painel = target.querySelector('app-painel-lateral')!;
+    painel.classList.add('saindo');
+    void Promise.allSettled(painel.getAnimations().map(({ finished }) => finished)).then(
+      animationComplete,
+    );
+  }
 
   protected andar(passo: 1 | -1): void {
     const destino = this.fontes()[this.indice() + passo];
