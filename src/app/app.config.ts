@@ -12,6 +12,8 @@ import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angula
 import { erroInterceptor } from '@core/http/erro.interceptor';
 import { jwtInterceptor } from '@core/http/jwt.interceptor';
 import { TituloStrategy } from '@core/navegacao/titulo.strategy';
+import { COMPONENTE_TOAST } from '@core/notificacoes/toast';
+import { Toast } from '@shared/ui/toast/toast';
 import { routes } from './app.routes';
 
 registerLocaleData(ptBr, 'pt-BR');
@@ -26,6 +28,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideRouter(routes, withComponentInputBinding()),
     { provide: TitleStrategy, useExisting: TituloStrategy },
+    { provide: COMPONENTE_TOAST, useValue: Toast },
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
     { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' },
