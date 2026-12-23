@@ -7,13 +7,11 @@ import {
   LOCALE_ID,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { MAT_DATE_LOCALE } from '@angular/material/core';
 import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { erroInterceptor } from '@core/http/erro.interceptor';
 import { jwtInterceptor } from '@core/http/jwt.interceptor';
 import { TituloStrategy } from '@core/navegacao/titulo.strategy';
-import { COMPONENTE_TOAST } from '@core/notificacoes/toast';
-import { Toast } from '@shared/ui/toast/toast';
+import { CARREGAR_TOAST } from '@core/notificacoes/toast';
 import { routes } from './app.routes';
 
 registerLocaleData(ptBr, 'pt-BR');
@@ -28,9 +26,11 @@ export const appConfig: ApplicationConfig = {
     ),
     provideRouter(routes, withComponentInputBinding()),
     { provide: TitleStrategy, useExisting: TituloStrategy },
-    { provide: COMPONENTE_TOAST, useValue: Toast },
+    {
+      provide: CARREGAR_TOAST,
+      useValue: () => import('@shared/ui/toast/exibidor-toast').then((m) => m.ExibidorToast),
+    },
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
-    { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' },
   ],
 };
