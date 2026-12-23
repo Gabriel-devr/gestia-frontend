@@ -21,7 +21,7 @@ import { hoje } from '@shared/util/datas';
 import { focarPrimeiroErro } from '@shared/util/foco';
 import { porNome } from '@shared/util/texto';
 import { mostrarErrosDaApi, preenchido } from '@shared/util/validadores';
-import { forkJoin, map } from 'rxjs';
+import { forkJoin, map, tap } from 'rxjs';
 import { AcoesService } from '../data-access/acoes.service';
 
 export interface DadosCriarAcao {
@@ -67,7 +67,13 @@ export class CriarAcao {
           .responsaveis(this.dados.equipeId)
           .pipe(map((membros) => membros.filter(({ ativo }) => ativo).sort(porNome))),
         decisoes: this.service.decisoesAprovadas(this.dados.equipeId),
-      }),
+      }).pipe(
+        // O endereço pode trazer uma decisão que não é desta equipe ou ainda não foi aprovada.
+        tap(({ decisoes }) => {
+          const { decisaoId } = this.form.controls;
+          if (!decisoes.some(({ id }) => id === decisaoId.value)) decisaoId.setValue('');
+        }),
+      ),
   });
   protected readonly pessoas = computed(() =>
     this.opcoes.hasValue() ? this.opcoes.value().pessoas : [],
