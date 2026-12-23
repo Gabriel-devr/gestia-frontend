@@ -1,4 +1,3 @@
-import { formatDate } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
@@ -118,6 +117,6 @@ function resumirErros({ documentosComErro }: PainelEmpresa): string {
 
 /** "Dezembro de 2026" */
 function mesPorExtenso(data: Date): string {
-  const mes = formatDate(data, "MMMM 'de' y", 'pt-BR');
+  const mes = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(data);
   return mes.charAt(0).toUpperCase() + mes.slice(1);
 }

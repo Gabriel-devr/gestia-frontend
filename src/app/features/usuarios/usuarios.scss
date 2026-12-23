@@ -23,3 +23,10 @@ app-sem-resultado {
   color: var(--cor-texto-secundario);
   font: var(--tipo-legenda);
 }
+
+// Com "Ativar", mais curto que "Desativar", a coluna de "Redefinir senha" sairia do prumo.
+.situacao {
+  justify-content: flex-end;
+  min-width: 88px;
+  margin-left: 4px;
+}
