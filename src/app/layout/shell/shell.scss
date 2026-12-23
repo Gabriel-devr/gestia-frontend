@@ -1,0 +1,59 @@
+@use 'app/layout/shell/moldura' as m;
+
+:host {
+  @include m.moldura;
+}
+
+app-menu-lateral {
+  @include m.lateral;
+}
+
+header {
+  @include m.barra;
+}
+
+main {
+  grid-area: conteudo;
+  min-width: 0;
+  padding: var(--margem-conteudo);
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: none;
+  }
+
+  &.sem-margem {
+    padding: 0;
+  }
+}
+
+.contexto {
+  min-width: 0;
+
+  p {
+    color: var(--cor-texto-secundario);
+    font: var(--tipo-legenda);
+  }
+
+  strong {
+    display: block;
+    font: var(--tipo-corpo-destaque);
+  }
+}
+
+.pular {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  padding: 10px 16px;
+  border-radius: var(--raio-2);
+  background: var(--cor-tinta);
+  color: var(--cor-superficie);
+  font: var(--tipo-corpo-destaque);
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+}

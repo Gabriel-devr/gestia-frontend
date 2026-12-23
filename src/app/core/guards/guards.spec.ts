@@ -103,9 +103,9 @@ describe('guards', () => {
   it('papelEquipeGuard considera o papel na equipe da rota, não em outra', async () => {
     const { abrir, selecionarEquipe } = montar('Usuario', [DIRIGE, COLABORA]);
     expect(await abrir('/equipes/colabora/decisoes')).toBe('/sem-permissao');
-    expect(selecionarEquipe).not.toHaveBeenCalled();
+    expect(selecionarEquipe).toHaveBeenLastCalledWith('colabora');
     expect(await abrir('/equipes/dirige/decisoes')).toBe('/equipes/dirige/decisoes');
-    expect(selecionarEquipe).toHaveBeenCalledWith('dirige');
+    expect(selecionarEquipe).toHaveBeenLastCalledWith('dirige');
   });
 
   it('o Admin entra em Documentos da empresa, mas não em Decisões nem em outra empresa', async () => {
