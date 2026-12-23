@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, ViewEncapsulation } from '@angular/core';
 import { MatMenuModule } from '@angular/material/menu';
 import type { Acao, StatusAcao } from '@core/models';
 import { ChipStatus, rotuloDoStatus } from '@shared/ui/chip/chip-status';
@@ -17,23 +17,48 @@ import { Icone } from '@shared/ui/icone/icone';
       @for (opcao of opcoes; track opcao) {
         <button
           mat-menu-item
-          class="opcao"
           role="menuitemradio"
           [attr.aria-checked]="opcao === acao().status"
           (click)="escolher(opcao)"
         >
-          <span class="linha">
-            <app-chip-status [status]="opcao" />
-            @if (opcao === acao().status) {
-              <app-icone nome="visto" [tamanho]="16" />
-            }
-          </span>
+          <app-chip-status [status]="opcao" />
+          @if (opcao === acao().status) {
+            <app-icone nome="visto" [tamanho]="16" />
+          }
         </button>
       }
     </mat-menu>
   `,
+  // O menu abre fora deste componente, e o estilo precisa alcançá-lo.
+  encapsulation: ViewEncapsulation.None,
   styles: `
-    .gatilho {
+    /* Termina junto da margem direita da lista, e não além dela. */
+    .menu-status-acao {
+      &.mat-menu-below {
+        translate: -40px 4px;
+      }
+
+      &.mat-menu-above {
+        translate: -40px -4px;
+      }
+
+      .mat-mdc-menu-item {
+        padding: 0 12px 0 8px;
+
+        & + .mat-mdc-menu-item {
+          margin-top: 2px;
+        }
+      }
+
+      .mat-mdc-menu-item-text {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    app-seletor-status > .gatilho {
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -55,17 +80,6 @@ import { Icone } from '@shared/ui/icone/icone';
       &[aria-expanded='true'] {
         background: var(--cor-rebaixada);
       }
-    }
-
-    .opcao.mat-mdc-menu-item {
-      padding: 0 12px 0 8px;
-    }
-
-    .linha {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 196px;
     }
   `,
 })
