@@ -66,6 +66,24 @@ describe('interceptors', () => {
     expect(auth.token()).toBe('t2');
   });
 
+  it('descarta a resposta e o erro que chegam depois de sair, mesmo se a pessoa voltar', async () => {
+    const auth = TestBed.inject(AuthService);
+    const reagir = vi.fn();
+    const observador = { next: reagir, error: reagir, complete: reagir };
+    http.get(api('/a')).subscribe(observador);
+    http.get(api('/b')).subscribe(observador);
+    http.get(api('/c')).subscribe(observador);
+    auth.sair();
+    auth.iniciarSessao({ token: 't1' } as never).subscribe();
+    servidor.expectOne(api('/a')).flush({ id: 1 });
+    servidor.expectOne(api('/b')).flush(null, { status: 500, statusText: 'erro' });
+    servidor.expectOne(api('/c')).flush(null, { status: 403, statusText: 'erro' });
+    await new Promise((pronto) => setTimeout(pronto));
+    expect(reagir).not.toHaveBeenCalled();
+    expect(erroNoToast).not.toHaveBeenCalled();
+    expect(router.url).toBe('/minhas-acoes');
+  });
+
   it('no 403, abre a tela sem permissão', async () => {
     falhar(403);
     await vi.waitFor(() => expect(router.url).toBe('/sem-permissao'));
