@@ -29,7 +29,7 @@ O que as telas precisam e o `escopo.md` não define. O front-end e o mock já us
 | `GET /api/me`                                       | Inclui `organizacaoNome` e, em cada equipe, `totalMembros`. As que a pessoa dirige vêm primeiro                                                                                                                        |
 | `POST /api/equipes`                                 | Aceita `membros: [{ usuarioId, papel }]`. Quem cria como Diretor entra como Diretor                                                                                                                                    |
 | `POST /api/usuarios`                                | Corpo `{ nome, email, equipeId, papel, senha }`                                                                                                                                                                        |
-| `PATCH /api/usuarios/{id}/senha`                    | Corpo `{ novaSenha }`; responde 204                                                                                                                                                                                    |
+| `PATCH /api/usuarios/{id}/senha`                    | Corpo `{ novaSenha }`; responde 204. O Diretor só alcança colaboradores das equipes que dirige que não sejam diretores de nenhuma; os demais, só o Admin (403)                                                         |
 | Decisões, ações, documentos, consultas e relatórios | Trazem `equipeNome` e as pessoas como `{ id, nome }`: `propostaPor`, `avaliadaPor`, `responsavel`, `criadaPor`, `enviadoPor`, `usuario`, `geradoPor`                                                                   |
 | Citações e fontes (consultas, decisões, relatórios) | Além de `trechoId`, `documentoId`, `documentoTitulo`, `pagina` e `trecho`, trazem o que o card de fonte mostra. Veja a seção "Trecho citado"                                                                           |
 | `GET .../decisoes`                                  | Filtros `status` e `propostaPorId`                                                                                                                                                                                     |
@@ -76,5 +76,4 @@ Não estão nos documentos. Confirme antes de implementá-las na API.
 
 ## Pontos em aberto
 
-- **Senha redefinida pelo Diretor:** a regra permite alcançar um colaborador da equipe dele que dirige outra equipe. Com a senha nova, daria para entrar como essa pessoa e agir na outra equipe. Vale decidir se esse caso fica só com o Admin.
 - **Último Diretor:** nada impede encerrar o vínculo do único Diretor, nem o Admin criar uma equipe sem nenhum. As decisões dela ficariam sem quem avalie.

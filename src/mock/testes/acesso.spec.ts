@@ -171,6 +171,17 @@ describe('mock: acesso e pessoas', () => {
       expect(await trocar(marina, PESSOA.rafael)).toBe(403);
     });
 
+    it('quem dirige alguma equipe só tem a senha trocada pelo Admin', async () => {
+      const beatriz = await entrarComo('beatriz');
+      const helena = await entrarComo('helena');
+      // Marina colabora em Compras, que a Beatriz dirige, mas é Diretora do Jurídico.
+      const senhaDaMarina = `/usuarios/${PESSOA.marina}/senha` as const;
+      expect(await statusDe(beatriz.patch(senhaDaMarina, { novaSenha }))).toBe(403);
+      await expect(entrarComo('marina')).resolves.toBeTruthy();
+      await helena.patch(senhaDaMarina, { novaSenha });
+      await expect(entrarComo('marina', novaSenha)).resolves.toBeTruthy();
+    });
+
     it('o Admin alcança a empresa toda, mas não outra empresa', async () => {
       const helena = await entrarComo('helena');
       await helena.patch(`/usuarios/${PESSOA.beatriz}/senha`, { novaSenha });
