@@ -1,0 +1,93 @@
+@use 'ferramentas' as f;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cor-fundo);
+  color: var(--cor-tinta);
+  font: var(--tipo-corpo);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1 {
+  font: var(--tipo-titulo-pagina);
+  letter-spacing: var(--tracking-titulo-pagina);
+  text-wrap: balance;
+}
+
+h2 {
+  font: var(--tipo-titulo-2);
+}
+
+h3 {
+  font: var(--tipo-titulo-3);
+}
+
+h4 {
+  font: var(--tipo-titulo-4);
+}
+
+::selection {
+  background: var(--cor-marca-texto);
+  color: var(--cor-tinta);
+}
+
+// Baixa especificidade, para o componente poder trocar o lugar do anel.
+:where(:focus-visible) {
+  @include f.anel-de-foco;
+}
+
+.so-leitor {
+  @include f.so-leitor-de-tela;
+}
+
+// Link de texto do app: em tinta e sublinhado. O azul fica para a ação principal.
+.ligacao {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-1);
+  background: none;
+  color: var(--cor-tinta);
+  font: var(--tipo-corpo-destaque);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  > app-icone {
+    text-decoration: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
