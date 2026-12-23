@@ -22,8 +22,14 @@ export interface Coluna {
   ordenavel?: boolean;
   /** Esconde o título na tela, mas não do leitor de tela. Útil na coluna de ações. */
   tituloOculto?: boolean;
+  /** `numero` alinha à direita; `botoes` também, com a margem do botão de texto. */
+  tipo?: 'numero' | 'botoes';
   /** Forma do bloco enquanto carrega. */
-  esqueleto?: 'titulo' | 'texto' | 'chip' | 'acao';
+  esqueleto?: 'titulo' | 'pessoa' | 'texto' | 'chip' | 'acao';
+  /** Larguras do bloco, em sequência pelas linhas, para ele ter a medida do conteúdo. */
+  larguras?: readonly number[];
+  /** O mesmo para a segunda linha de `titulo` e `pessoa`. */
+  largurasApoio?: readonly number[];
 }
 
 export interface Ordem {
@@ -31,8 +37,19 @@ export interface Ordem {
   direcao: 'asc' | 'desc';
 }
 
+/** Medidas de quem não informa `larguras`. Nos títulos elas variam, para o bloco parecer texto. */
+const LARGURAS: Record<NonNullable<Coluna['esqueleto']>, readonly number[]> = {
+  titulo: [168, 249, 146, 166, 155],
+  pessoa: [150, 190, 120, 170, 140, 180, 130, 160],
+  texto: [82],
+  chip: [73],
+  acao: [16],
+};
+
+const naVez = (medidas: readonly number[], linha: number) => medidas[linha % medidas.length] ?? 0;
+
 /**
- * Tabela com cabeçalho, linhas de 56 px, carregamento e rodapé.
+ * Tabela com cabeçalho, linhas de 56 px (72 com `espacosa`), carregamento e rodapé.
  *
  * - Cada coluna tem um `<ng-template appCelula="id">`.
  * - `[vazio]` aparece no lugar das linhas quando não há nenhuma; `[rodape]` recebe a paginação.
@@ -43,6 +60,7 @@ export interface Ordem {
   imports: [NgTemplateOutlet, Icone, Esqueleto],
   templateUrl: './tabela.html',
   styleUrl: './tabela.scss',
+  host: { '[class.espacosa]': 'espacosa()' },
 })
 export class Tabela<T> {
   /** Nome da tabela para o leitor de tela. */
@@ -54,6 +72,8 @@ export class Tabela<T> {
 
   readonly carregando = input(false, { transform: booleanAttribute });
   readonly linhasDoEsqueleto = input(5);
+  /** Linhas mais altas, para listas curtas ou com texto em duas linhas. */
+  readonly espacosa = input(false, { transform: booleanAttribute });
 
   /** A linha inteira abre o detalhe, no clique e no Enter. */
   readonly clicavel = input(false, { transform: booleanAttribute });
@@ -67,8 +87,14 @@ export class Tabela<T> {
   protected readonly fantasmas = computed(() =>
     Array.from({ length: this.linhasDoEsqueleto() }, (_, i) => i),
   );
-  /** Larguras variadas, para o bloco parecer texto. */
-  protected readonly larguras = [168, 249, 146, 166, 155];
+
+  protected largura({ esqueleto, larguras }: Coluna, linha: number): number {
+    return naVez(larguras ?? LARGURAS[esqueleto ?? 'texto'], linha);
+  }
+
+  protected larguraApoio({ largurasApoio }: Coluna, linha: number): number {
+    return naVez(largurasApoio ?? [40], linha);
+  }
 
   protected ariaSort(coluna: Coluna): string | null {
     if (!coluna.ordenavel) return null;

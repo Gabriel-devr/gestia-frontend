@@ -9,6 +9,9 @@ const PADRAO = {
   restoreFocus: true,
   enterAnimationDuration: 200,
   exitAnimationDuration: 140,
+  // A 120 px do topo, e mais perto em janelas baixas. Se não couber, o diálogo rola.
+  position: { top: 'min(120px, 13.4vh)' },
+  maxHeight: 'calc(100vh - min(120px, 13.4vh) - 24px)',
 } satisfies MatDialogConfig;
 
 /** Abre diálogos com as medidas e os tempos do design. O componente usa `<app-dialogo>`. */

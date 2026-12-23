@@ -1,0 +1,86 @@
+<a class="voltar" routerLink="/empresa/equipes">
+  <app-icone nome="seta-esquerda" [tamanho]="14" />
+  Voltar para Equipes
+</a>
+
+@if (equipe.error() && !equipe.isLoading()) {
+  <app-estado-erro
+    titulo="A equipe não carregou"
+    descricao="O servidor não respondeu. Tente de novo em instantes. Se continuar, escreva para suporte@gestia.com.br."
+  >
+    <button appBotao type="button" (click)="equipe.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else {
+  @if (dados(); as dados) {
+    <app-cabecalho-pagina [titulo]="dados.nome" [descricao]="dados.descricao">
+      <button appBotao type="button" (click)="editar(dados)">Editar equipe</button>
+      @if (membros().length) {
+        <button appBotao variante="primario" type="button" (click)="adicionar(dados)">
+          Adicionar membro
+        </button>
+      }
+    </app-cabecalho-pagina>
+  } @else {
+    <h1 class="so-leitor">Equipe</h1>
+    <div class="cabecalho-carregando">
+      <div class="textos">
+        <app-esqueleto [largura]="180" [altura]="30" />
+        <app-esqueleto [largura]="260" [altura]="14" />
+      </div>
+      <app-esqueleto [largura]="124" [altura]="40" [raio]="8" />
+      <app-esqueleto [largura]="159" [altura]="40" [raio]="8" />
+    </div>
+  }
+
+  @if (dados(); as dados) {
+    @if (!membros().length) {
+      <app-estado-vazio
+        titulo="Nenhum membro ainda"
+        descricao="Comece por quem vai dirigir. Sem diretor, ninguém aprova as decisões da equipe."
+      >
+        <button appBotao variante="primario" type="button" (click)="adicionar(dados)">
+          Adicionar membro
+        </button>
+      </app-estado-vazio>
+    }
+  }
+  @if (!dados() || membros().length) {
+    <section>
+      <app-titulo-secao titulo="Membros" [contagem]="dados() ? membros().length : undefined" />
+      <app-tabela
+        rotulo="Membros"
+        [colunas]="colunas"
+        [linhas]="membros()"
+        [identificar]="porUsuario"
+        [carregando]="!dados()"
+        [linhasDoEsqueleto]="8"
+      >
+        <ng-template appCelula="pessoa" [appCelulaDe]="membros()" let-membro>
+          <app-celula-pessoa [nome]="membro.nome" [email]="membro.email" />
+        </ng-template>
+        <ng-template appCelula="papel" [appCelulaDe]="membros()" let-membro>
+          <span class="chips">
+            <app-chip-status [status]="membro.papel" />
+            @if (!membro.ativo) {
+              <app-chip>Inativo</app-chip>
+            }
+          </span>
+        </ng-template>
+        <ng-template appCelula="entrou" [appCelulaDe]="membros()" let-membro>
+          {{ dataCurta(membro.entrouEm) }}
+        </ng-template>
+        <ng-template appCelula="acoes" [appCelulaDe]="membros()" let-membro>
+          <button
+            appBotao
+            variante="texto"
+            type="button"
+            [attr.aria-label]="'Encerrar vínculo de ' + membro.nome"
+            (click)="encerrar(dados()!, membro)"
+          >
+            Encerrar vínculo
+          </button>
+        </ng-template>
+      </app-tabela>
+    </section>
+  }
+}

@@ -1,0 +1,133 @@
+@if (painel.error() && !painel.isLoading()) {
+  <app-cabecalho-pagina
+    titulo="Painel da empresa"
+    descricao="Totais da empresa e documentos com erro."
+  />
+  <app-estado-erro
+    class="abaixo-do-titulo"
+    titulo="O painel não carregou"
+    descricao="O servidor não respondeu. Tente de novo em instantes. Se continuar, escreva para suporte@gestia.com.br."
+  >
+    <button appBotao type="button" (click)="painel.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else {
+  @if (dados()) {
+    <app-cabecalho-painel [titulo]="titulo()" [descricao]="descricao()" />
+  } @else {
+    <h1 class="so-leitor">Painel da empresa</h1>
+    <div class="abertura-carregando">
+      <app-esqueleto [largura]="276" [altura]="32" [raio]="6" />
+      <app-esqueleto [largura]="520" [altura]="16" />
+    </div>
+  }
+
+  <div class="metricas">
+    <section class="empresa">
+      <app-titulo-secao titulo="Empresa" />
+      <div class="cards">
+        @if (dados(); as dados) {
+          <app-card-metrica
+            rotulo="Usuários"
+            acao="Ver usuários"
+            rota="/empresa/usuarios"
+            discreto
+            [valor]="dados.totais.usuarios"
+          />
+          <app-card-metrica
+            rotulo="Equipes"
+            acao="Ver equipes"
+            rota="/empresa/equipes"
+            discreto
+            [valor]="dados.totais.equipes"
+          />
+        } @else {
+          <app-esqueleto-card-metrica />
+          <app-esqueleto-card-metrica />
+        }
+      </div>
+    </section>
+    <section class="mes">
+      <app-titulo-secao [titulo]="mes" />
+      <div class="cards">
+        @if (dados(); as dados) {
+          <app-card-metrica
+            rotulo="Documentos enviados"
+            [valor]="dados.totais.documentosNoMes"
+            [nota]="dados.totais.documentos + ' no acervo'"
+          />
+          <app-card-metrica
+            rotulo="Consultas"
+            nota="Ao assistente"
+            [valor]="dados.totais.consultasNoMes"
+          />
+          <app-card-metrica
+            rotulo="Decisões propostas"
+            [valor]="dados.totais.decisoesNoMes"
+            [nota]="notaDecisoes()"
+          />
+        } @else {
+          <app-esqueleto-card-metrica />
+          <app-esqueleto-card-metrica />
+          <app-esqueleto-card-metrica />
+        }
+      </div>
+    </section>
+  </div>
+
+  @if (dados()?.totais?.equipes === 0) {
+    <app-estado-vazio
+      titulo="Nenhuma equipe ainda"
+      descricao="Comece pela primeira: é nela que ficam os documentos, as pessoas e as decisões."
+    >
+      <button appBotao variante="primario" type="button" (click)="criarEquipe()">
+        Criar equipe
+      </button>
+    </app-estado-vazio>
+  } @else {
+    <section class="erros">
+      <app-titulo-secao
+        titulo="Documentos com erro de indexação"
+        [contagem]="dados()?.documentosComErro?.length"
+      />
+      @if (dados()?.documentosComErro?.length === 0) {
+        <div class="sem-erros">
+          <h3>Nenhum documento com erro</h3>
+          <p>Se um arquivo falhar, ele aparece aqui com o motivo.</p>
+        </div>
+      } @else {
+        @let documentos = dados()?.documentosComErro ?? [];
+        <app-tabela
+          rotulo="Documentos com erro de indexação"
+          espacosa
+          [colunas]="colunas"
+          [linhas]="documentos"
+          [carregando]="!dados()"
+          [linhasDoEsqueleto]="3"
+        >
+          <ng-template appCelula="documento" [appCelulaDe]="documentos" let-documento>
+            <app-celula-titulo [titulo]="documento.titulo" [apoio]="documento.tipo" />
+          </ng-template>
+          <ng-template appCelula="equipe" [appCelulaDe]="documentos" let-documento>
+            {{ documento.equipeNome }}
+          </ng-template>
+          <ng-template appCelula="erro" [appCelulaDe]="documentos" let-documento>
+            {{ documento.erroIndexacao }}
+          </ng-template>
+          <ng-template appCelula="enviado" [appCelulaDe]="documentos" let-documento>
+            {{ dataCurta(documento.criadoEm) }}
+          </ng-template>
+          <ng-template appCelula="acoes" [appCelulaDe]="documentos" let-documento>
+            <a
+              appBotao
+              variante="texto"
+              [routerLink]="['/equipes', documento.equipeId, 'documentos']"
+              [attr.aria-label]="'Ver documento ' + documento.titulo"
+            >
+              Ver documento
+            </a>
+          </ng-template>
+        </app-tabela>
+      }
+    </section>
+  }
+}

@@ -1,0 +1,18 @@
+@use 'app/shared/equipes/formulario' as f;
+
+form {
+  @include f.campos;
+}
+
+.lado-a-lado {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 6px 16px;
+
+  > p {
+    grid-column: 1 / -1;
+    color: var(--cor-texto-secundario);
+    font: var(--tipo-legenda);
+  }
+}

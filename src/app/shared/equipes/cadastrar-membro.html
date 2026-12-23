@@ -1,0 +1,66 @@
+<app-dialogo
+  titulo="Cadastrar membro"
+  detalhe="A pessoa entra com o e-mail e a senha inicial. Nenhum e-mail é enviado."
+  [ocupado]="enviando()"
+>
+  @if (equipes.length) {
+    <form id="cadastrar-membro" [formGroup]="formulario" (ngSubmit)="enviar()">
+      <app-campo rotulo="Nome">
+        <input
+          appEntrada
+          formControlName="nome"
+          placeholder="Ex.: Caio Martins"
+          autocomplete="off"
+        />
+      </app-campo>
+      <app-campo rotulo="E-mail">
+        <input appEntrada type="email" formControlName="email" autocomplete="off" />
+      </app-campo>
+      <div class="lado-a-lado">
+        <app-campo rotulo="Equipe" [mensagens]="{ required: 'Escolha a equipe.' }">
+          <mat-select appSelecao formControlName="equipeId" placeholder="Escolha a equipe">
+            @for (equipe of equipes; track equipe.equipeId) {
+              <mat-option [value]="equipe.equipeId">{{ equipe.nome }}</mat-option>
+            }
+          </mat-select>
+        </app-campo>
+        <app-campo rotulo="Papel" [mensagens]="{ required: 'Escolha Diretor ou Colaborador.' }">
+          <mat-select appSelecao formControlName="papel" placeholder="Escolha o papel">
+            @for (papel of papeis; track papel) {
+              <mat-option [value]="papel">{{ papel }}</mat-option>
+            }
+          </mat-select>
+        </app-campo>
+        <p>Diretor envia documentos e avalia decisões. Colaborador consulta e propõe.</p>
+      </div>
+      <app-campo
+        rotulo="Senha inicial"
+        ajuda="Pelo menos 8 caracteres, com letras e números. Passe a senha à pessoa."
+      >
+        <input appEntrada type="password" formControlName="senha" autocomplete="new-password" />
+      </app-campo>
+    </form>
+  } @else {
+    <app-alerta tipo="aviso" titulo="Crie uma equipe primeiro">
+      Todo membro entra em uma equipe, e a empresa ainda não tem nenhuma.
+    </app-alerta>
+  }
+
+  <ng-container acoes>
+    <button appBotao variante="texto" type="button" [bloqueado]="enviando()" (click)="ref.close()">
+      {{ equipes.length ? 'Cancelar' : 'Fechar' }}
+    </button>
+    @if (equipes.length) {
+      <button
+        appBotao
+        variante="primario"
+        type="submit"
+        form="cadastrar-membro"
+        rotuloCarregando="Cadastrando…"
+        [carregando]="enviando()"
+      >
+        Cadastrar membro
+      </button>
+    }
+  </ng-container>
+</app-dialogo>

@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { type Params, RouterLink } from '@angular/router';
 import { Icone } from '../icone/icone';
 
@@ -10,10 +10,19 @@ import { Icone } from '../icone/icone';
     <p class="rotulo">{{ rotulo() }}</p>
     <p class="valor">{{ valor() }}</p>
     @if (rota(); as rota) {
-      <a class="ligacao" [routerLink]="rota" [queryParams]="parametros()">
+      <a
+        class="ligacao"
+        [class.discreto]="discreto()"
+        [routerLink]="rota"
+        [queryParams]="parametros()"
+      >
         {{ acao() }}
-        <app-icone nome="seta-direita" [tamanho]="14" />
+        @if (!discreto()) {
+          <app-icone nome="seta-direita" [tamanho]="14" />
+        }
       </a>
+    } @else if (nota()) {
+      <p class="nota">{{ nota() }}</p>
     }
   `,
   styles: `
@@ -40,6 +49,14 @@ import { Icone } from '../icone/icone';
     .ligacao {
       gap: 4px;
     }
+
+    .discreto {
+      font: var(--tipo-corpo);
+    }
+
+    .nota {
+      color: var(--cor-texto-secundario);
+    }
   `,
 })
 export class CardMetrica {
@@ -49,4 +66,8 @@ export class CardMetrica {
   readonly acao = input<string>();
   readonly rota = input<string | readonly unknown[]>();
   readonly parametros = input<Params>();
+  /** Atalho que só abre uma lista, sem nada a resolver: em peso normal e sem seta. */
+  readonly discreto = input(false, { transform: booleanAttribute });
+  /** Contexto do número, quando não há atalho: "60 no acervo". */
+  readonly nota = input<string>();
 }
