@@ -1,6 +1,13 @@
-import { Component, computed, input, output, ViewEncapsulation } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  computed,
+  input,
+  output,
+  ViewEncapsulation,
+} from '@angular/core';
 import { MatMenuModule } from '@angular/material/menu';
-import type { Acao, StatusAcao } from '@core/models';
+import { type Acao, STATUS_ACAO, type StatusAcao } from '@core/models';
 import { ChipStatus, rotuloDoStatus } from '@shared/ui/chip/chip-status';
 import { Icone } from '@shared/ui/icone/icone';
 
@@ -14,7 +21,7 @@ import { Icone } from '@shared/ui/icone/icone';
       <app-icone nome="seta-baixo" [tamanho]="16" />
     </button>
     <mat-menu #menu="matMenu" class="menu-status-acao">
-      @for (opcao of opcoes; track opcao) {
+      @for (opcao of opcoes(); track opcao) {
         <button
           mat-menu-item
           role="menuitemradio"
@@ -87,8 +94,12 @@ export class SeletorStatus {
   readonly acao = input.required<Pick<Acao, 'titulo' | 'status'>>();
   readonly mudar = output<StatusAcao>();
 
-  /** Cancelar não é de quem executa a ação. */
-  protected readonly opcoes: readonly StatusAcao[] = ['Aberta', 'EmAndamento', 'Concluida'];
+  /** Cancelar é de quem dirige a equipe, não de quem executa a ação. */
+  readonly podeCancelar = input(false, { transform: booleanAttribute });
+
+  protected readonly opcoes = computed(() =>
+    this.podeCancelar() ? STATUS_ACAO : STATUS_ACAO.filter((status) => status !== 'Cancelada'),
+  );
   protected readonly rotulo = computed(
     () => `Status: ${rotuloDoStatus(this.acao().status)}. Mudar o status de ${this.acao().titulo}`,
   );

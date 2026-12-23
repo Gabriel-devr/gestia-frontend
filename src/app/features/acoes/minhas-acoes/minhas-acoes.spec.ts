@@ -1,9 +1,12 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import type { Acao } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import type { OpcoesToast } from '@core/notificacoes/toast';
+import { MudarStatusDaAcao } from '@shared/data-access/mudar-status-da-acao';
 import { paraDataSemHora } from '@shared/util/datas';
 import { of, Subject, throwError } from 'rxjs';
+import type { Mock } from 'vitest';
 import { AcoesService } from '../data-access/acoes.service';
 import { MinhasAcoes } from './minhas-acoes';
 
@@ -31,17 +34,20 @@ const acao = (id: string, dias: number, dados: Partial<Acao> = {}): Acao => ({
 });
 
 describe('MinhasAcoes', () => {
-  const service = { listarMinhas: vi.fn(), alterarStatus: vi.fn() };
+  const service = { listarMinhas: vi.fn() };
+  let salvar: Mock<MudarStatusDaAcao['salvar']>;
   const notificacao = { sucesso: vi.fn<(titulo: string, opcoes: OpcoesToast) => void>() };
 
   beforeEach(() => {
     vi.resetAllMocks();
     TestBed.configureTestingModule({
       providers: [
+        provideHttpClient(),
         { provide: AcoesService, useValue: service },
         { provide: NotificacaoService, useValue: notificacao },
       ],
     });
+    salvar = vi.spyOn(TestBed.inject(MudarStatusDaAcao), 'salvar');
   });
 
   async function abrir() {
@@ -72,11 +78,11 @@ describe('MinhasAcoes', () => {
     const original = acao('1', -3);
     const resposta = new Subject<Acao>();
     service.listarMinhas.mockReturnValue(of([original]));
-    service.alterarStatus.mockReturnValue(resposta);
+    salvar.mockReturnValue(resposta);
     const { fixture, raiz, escolher } = await abrir();
 
     await escolher('Concluída');
-    expect(service.alterarStatus).toHaveBeenCalledWith('e1', '1', 'Concluida');
+    expect(salvar).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }), 'Concluida');
     expect(raiz.querySelector('app-linha-acao')?.textContent).toContain('Concluída hoje');
     expect(raiz.querySelector('header')?.textContent).toContain('0');
     expect(notificacao.sucesso).not.toHaveBeenCalled();
@@ -85,16 +91,16 @@ describe('MinhasAcoes', () => {
     resposta.complete();
     expect(notificacao.sucesso.mock.calls[0]?.[0]).toBe('Ação concluída');
 
-    service.alterarStatus.mockReturnValue(of(original));
+    salvar.mockReturnValue(of(original));
     notificacao.sucesso.mock.calls[0]?.[1].acao?.executar();
     await fixture.whenStable();
-    expect(service.alterarStatus).toHaveBeenLastCalledWith('e1', '1', 'Aberta');
+    expect(salvar).toHaveBeenLastCalledWith(expect.objectContaining({ id: '1' }), 'Aberta');
     expect(raiz.textContent).toContain('Venceu há 3 dias');
   });
 
   it('volta ao status anterior se a API recusar', async () => {
     service.listarMinhas.mockReturnValue(of([acao('1', -3)]));
-    service.alterarStatus.mockReturnValue(throwError(() => new Error()));
+    salvar.mockReturnValue(throwError(() => new Error()));
     const { raiz, escolher } = await abrir();
     await escolher('Em andamento');
     expect(raiz.querySelector('app-seletor-status button')?.textContent).toContain('Aberta');

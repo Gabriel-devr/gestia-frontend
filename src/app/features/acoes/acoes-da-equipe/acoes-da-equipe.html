@@ -1,0 +1,86 @@
+<app-cabecalho-pagina titulo="Ações da equipe" descricao="As atrasadas vêm primeiro.">
+  @if (!vazio() && !falhou()) {
+    <button appBotao variante="primario" type="button" (click)="criar()">Criar ação</button>
+  }
+</app-cabecalho-pagina>
+
+@if (falhou()) {
+  <app-estado-erro titulo="As ações não carregaram">
+    <button appBotao type="button" (click)="acoes.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else if (vazio()) {
+  <app-estado-vazio
+    titulo="Nenhuma ação ainda"
+    descricao="Crie a partir de uma decisão aprovada ou comece uma ação avulsa, com responsável e prazo."
+  >
+    <button appBotao variante="primario" type="button" (click)="criar()">Criar ação</button>
+  </app-estado-vazio>
+} @else {
+  <div class="filtros" role="search">
+    <app-campo rotulo="Responsável">
+      <mat-select
+        appSelecao
+        [value]="filtros().responsavelId ?? ''"
+        (selectionChange)="filtrar('responsavel', $event.value)"
+      >
+        <mat-option value="">Todos</mat-option>
+        @for (pessoa of responsaveis(); track pessoa.id) {
+          <mat-option [value]="pessoa.id">{{ pessoa.nome }}</mat-option>
+        }
+      </mat-select>
+    </app-campo>
+    <app-campo rotulo="Status">
+      <mat-select
+        appSelecao
+        [value]="filtros().status ?? ''"
+        (selectionChange)="filtrar('status', $event.value)"
+      >
+        <mat-option value="">Todos</mat-option>
+        @for (opcao of opcoesDeStatus; track opcao.valor) {
+          <mat-option [value]="opcao.valor">{{ opcao.rotulo }}</mat-option>
+        }
+      </mat-select>
+    </app-campo>
+    <app-campo rotulo="Prazo">
+      <mat-select
+        appSelecao
+        [value]="filtros().prazo ?? ''"
+        (selectionChange)="filtrar('prazo', $event.value)"
+      >
+        <mat-option value="">Qualquer data</mat-option>
+        @for (opcao of prazos; track opcao.valor) {
+          <mat-option [value]="opcao.valor">{{ opcao.rotulo }}</mat-option>
+        }
+      </mat-select>
+    </app-campo>
+    @if (filtrando()) {
+      <button appBotao variante="texto" type="button" (click)="limparFiltros()">
+        Limpar filtros
+      </button>
+    }
+  </div>
+
+  @if (acoes.isLoading()) {
+    <app-lista-acoes-carregando />
+  } @else if (visiveis().length) {
+    @if (filtrando()) {
+      <p class="resumo" role="status">{{ resumo() }}</p>
+    }
+    <ul>
+      @for (acao of visiveis(); track acao.id) {
+        <li>
+          <app-linha-acao [acao]="acao" comPessoas>
+            <app-seletor-status [acao]="acao" podeCancelar (mudar)="mudarStatus(acao, $event)" />
+          </app-linha-acao>
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-sem-resultado
+      [titulo]="resumo()"
+      descricao="Troque um filtro ou limpe todos para ver as outras ações da equipe."
+    >
+      <button appBotao type="button" (click)="limparFiltros()">Limpar filtros</button>
+    </app-sem-resultado>
+  }
+}

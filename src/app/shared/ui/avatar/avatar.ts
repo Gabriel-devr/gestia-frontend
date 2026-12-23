@@ -9,18 +9,22 @@ import { Component, computed, input } from '@angular/core';
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: 32px;
-      height: 32px;
       border-radius: var(--raio-pilula);
       background: var(--cor-lilas-claro);
       color: var(--cor-tinta);
       font: var(--tipo-cabecalho-tabela);
     }
   `,
-  host: { 'aria-hidden': 'true' },
+  host: {
+    'aria-hidden': 'true',
+    '[style.width.px]': 'tamanho()',
+    '[style.height.px]': 'tamanho()',
+  },
 })
 export class Avatar {
   readonly nome = input.required<string>();
+  /** 28 px nas listas de ações. */
+  readonly tamanho = input(32);
 
   protected readonly iniciais = computed(() => {
     const partes = this.nome().trim().split(/\s+/);
