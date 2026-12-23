@@ -1,0 +1,23 @@
+@use 'app/shared/ui/filtros/filtros' as f;
+
+:host {
+  display: grid;
+  gap: 24px;
+}
+
+app-estado-vazio,
+app-estado-erro {
+  max-width: 632px;
+}
+
+.filtros {
+  @include f.barra;
+}
+
+app-sem-resultado {
+  @include f.sem-resultado;
+}
+
+.nome {
+  font: var(--tipo-corpo-destaque);
+}
