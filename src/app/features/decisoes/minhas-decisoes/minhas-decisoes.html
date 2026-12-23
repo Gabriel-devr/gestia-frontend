@@ -29,21 +29,7 @@
     @if (visiveis().length) {
       <ul>
         @for (decisao of visiveis(); track decisao.id) {
-          <li>
-            <div class="texto">
-              <h2>
-                <a [routerLink]="['/equipes', equipeId(), 'decisoes', decisao.id]">
-                  {{ decisao.titulo }}
-                </a>
-              </h2>
-              <p class="resumo">{{ decisao.resumo }}</p>
-              @if (decisao.comentario) {
-                <p class="autor">{{ decisao.avaliadaPor?.nome }}, direção</p>
-                <p class="comentario">{{ decisao.comentario }}</p>
-              }
-            </div>
-            <app-chip-status [status]="decisao.status" />
-          </li>
+          <li [appLinhaDecisao]="decisao"></li>
         }
       </ul>
     } @else {

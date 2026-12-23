@@ -1,0 +1,47 @@
+<app-cabecalho-pagina
+  titulo="Decisões"
+  [descricao]="'O que a equipe ' + equipe() + ' propôs e o que foi resolvido.'"
+/>
+
+@if (decisoes.isLoading()) {
+  <app-lista-carregando />
+} @else if (decisoes.error()) {
+  <app-estado-erro titulo="As decisões não carregaram">
+    <button appBotao type="button" (click)="decisoes.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else if (vazia()) {
+  <app-estado-vazio
+    titulo="Nenhuma decisão ainda"
+    [descricao]="'As propostas da equipe ' + equipe() + ' aparecem aqui para você avaliar.'"
+  />
+} @else {
+  <app-abas
+    rotulo="Situação das decisões"
+    [abas]="abas()"
+    [selecionada]="filtro().valor"
+    (selecionadaChange)="mostrar($event)"
+  >
+    @if (visiveis().length) {
+      <ul>
+        @for (decisao of visiveis(); track decisao.id) {
+          <li [appLinhaDecisao]="decisao"></li>
+        }
+      </ul>
+      @if (filtradas().length > porPagina()) {
+        <app-paginacao
+          itens="decisões"
+          [total]="filtradas().length"
+          [porPagina]="porPagina()"
+          [(pagina)]="pagina"
+        />
+      }
+    } @else {
+      <app-sem-resultado
+        [titulo]="filtro().vazio"
+        descricao="As outras decisões da equipe estão em Todas."
+      >
+        <button type="button" class="ligacao" (click)="mostrar('todas')">Ver todas</button>
+      </app-sem-resultado>
+    }
+  </app-abas>
+}

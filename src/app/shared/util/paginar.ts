@@ -15,9 +15,10 @@ export interface Pagina<T> {
 export function paginar<T>(
   itens: Signal<readonly T[]>,
   filtro: Signal<unknown>,
-  porPagina = ITENS_POR_PAGINA,
+  tamanho: number | Signal<number> = ITENS_POR_PAGINA,
 ): Pagina<T> {
-  const ultima = computed(() => Math.max(1, Math.ceil(itens().length / porPagina)));
+  const porPagina = typeof tamanho === 'number' ? () => tamanho : tamanho;
+  const ultima = computed(() => Math.max(1, Math.ceil(itens().length / porPagina())));
   const pagina = linkedSignal<{ filtro: unknown; ultima: number }, number>({
     source: () => ({ filtro: filtro(), ultima: ultima() }),
     computation: (atual, anterior) =>
@@ -25,6 +26,8 @@ export function paginar<T>(
         ? Math.min(anterior.value, atual.ultima)
         : 1,
   });
-  const visiveis = computed(() => itens().slice((pagina() - 1) * porPagina, pagina() * porPagina));
+  const visiveis = computed(() =>
+    itens().slice((pagina() - 1) * porPagina(), pagina() * porPagina()),
+  );
   return { pagina, visiveis };
 }

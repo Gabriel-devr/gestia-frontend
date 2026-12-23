@@ -1,6 +1,5 @@
 import type { Routes } from '@angular/router';
 import { papelEquipeGuard } from '@core/guards/papel-equipe.guard';
-import { PaginaProvisoria } from '@shared/ui/pagina-provisoria';
 
 const daEquipe = papelEquipeGuard(['Diretor', 'Colaborador']);
 
@@ -9,7 +8,7 @@ export const decisoesRoutes: Routes = [
     path: '',
     title: 'Decisões',
     canActivate: [papelEquipeGuard(['Diretor'])],
-    component: PaginaProvisoria,
+    loadComponent: () => import('./lista/decisoes-da-equipe').then((m) => m.DecisoesDaEquipe),
   },
   {
     path: 'nova',
@@ -21,7 +20,7 @@ export const decisoesRoutes: Routes = [
     path: ':decisaoId',
     title: 'Decisão',
     canActivate: [daEquipe],
-    loadComponent: () => import('./detalhe/detalhe-decisao').then((m) => m.DetalheDecisao),
+    loadComponent: () => import('./detalhe/pagina-decisao').then((m) => m.PaginaDecisao),
   },
 ];
 
