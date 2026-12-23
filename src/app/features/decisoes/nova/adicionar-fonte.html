@@ -1,0 +1,76 @@
+<app-dialogo
+  titulo="Adicionar fonte"
+  [detalhe]="
+    'Escolha entre os trechos que o assistente já citou para você em ' + dados.equipe + '.'
+  "
+>
+  @if (consultas.isLoading()) {
+    <span class="so-leitor" role="status">Carregando os trechos…</span>
+    <div class="fantasma">
+      <app-esqueleto [altura]="68" [raio]="8" />
+      <app-esqueleto [largura]="320" />
+      <app-esqueleto [altura]="102" [raio]="12" />
+      <app-esqueleto [altura]="102" [raio]="12" />
+    </div>
+  } @else if (consultas.error()) {
+    <div class="mensagem" role="alert">
+      <h3>Os trechos não carregaram</h3>
+      <p>O servidor não respondeu. Tente de novo em instantes.</p>
+      <button type="button" class="ligacao" (click)="consultas.reload()">Tentar de novo</button>
+    </div>
+  } @else if (vazio()) {
+    <div class="mensagem">
+      <h3>Nenhum trecho para adicionar</h3>
+      <p>
+        Pergunte ao assistente sobre o assunto. Os trechos que ele citar aparecem aqui para você
+        vincular.
+      </p>
+    </div>
+  } @else {
+    <app-campo rotulo="Buscar nos trechos" icone="busca">
+      <input
+        appEntrada
+        type="search"
+        placeholder="Documento ou palavra do trecho"
+        [ngModel]="busca()"
+        (ngModelChange)="busca.set($event)"
+      />
+    </app-campo>
+    <div class="grupos">
+      @for (grupo of grupos(); track grupo.pergunta) {
+        <fieldset>
+          <legend>{{ grupo.pergunta }}</legend>
+          @for (trecho of grupo.trechos; track trecho.trechoId) {
+            <label appCaixaSelecao class="opcao" [class.marcada]="escolhido(trecho)">
+              <input type="checkbox" [checked]="escolhido(trecho)" (change)="alternar(trecho)" />
+              <span class="conteudo">
+                <span class="titulo">{{ trecho.documentoTitulo }}</span>
+                <span class="pagina">p. {{ trecho.pagina }}</span>
+                <span class="trecho">“{{ trecho.trecho }}”</span>
+              </span>
+            </label>
+          }
+        </fieldset>
+      } @empty {
+        <div class="mensagem" role="status">
+          <h3>Nenhum trecho com “{{ busca().trim() }}”</h3>
+          <p>Procure pelo nome do documento ou por outra palavra.</p>
+        </div>
+      }
+    </div>
+  }
+
+  <ng-container acoes>
+    <button appBotao variante="texto" type="button" (click)="ref.close()">Cancelar</button>
+    <button
+      appBotao
+      variante="primario"
+      type="button"
+      [bloqueado]="!escolhidos().length"
+      [appDica]="escolhidos().length ? '' : 'Escolha pelo menos um trecho.'"
+      (click)="adicionar()"
+    >
+      {{ rotulo() }}
+    </button>
+  </ng-container>
+</app-dialogo>

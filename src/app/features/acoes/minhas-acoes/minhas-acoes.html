@@ -1,0 +1,37 @@
+<app-cabecalho-pagina
+  titulo="Minhas ações"
+  descricao="Tudo o que está no seu nome, em todas as suas equipes."
+/>
+
+@if (acoes.isLoading()) {
+  <app-acoes-carregando />
+} @else if (acoes.error()) {
+  <app-estado-erro titulo="Suas ações não carregaram">
+    <button appBotao type="button" (click)="acoes.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else {
+  @for (grupo of grupos(); track grupo.id) {
+    <section [attr.aria-labelledby]="'grupo-' + grupo.id">
+      <header>
+        <h2 [id]="'grupo-' + grupo.id">{{ grupo.titulo }}</h2>
+        <p>{{ grupo.emAberto }}<span class="so-leitor"> em aberto</span></p>
+      </header>
+      <ul>
+        @for (acao of grupo.acoes; track acao.id) {
+          <li>
+            <app-linha-acao [acao]="acao">
+              <app-seletor-status [acao]="acao" (mudar)="mudarStatus(acao, $event)" />
+            </app-linha-acao>
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <app-estado-vazio
+      titulo="Nenhuma ação no seu nome"
+      descricao="Quando um diretor passar uma ação para você, ela aparece aqui com o prazo."
+      cor="menta"
+      ilustracao="sem-acoes"
+    />
+  }
+}

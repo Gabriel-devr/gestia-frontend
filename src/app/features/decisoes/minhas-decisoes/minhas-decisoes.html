@@ -1,0 +1,58 @@
+<app-cabecalho-pagina
+  titulo="Minhas decisões"
+  [descricao]="'O que você propôs em ' + equipe() + ' e o que o diretor respondeu.'"
+>
+  @if (!vazia() && !(decisoes.error() && !decisoes.isLoading())) {
+    <a appBotao variante="primario" [routerLink]="['/equipes', equipeId(), 'decisoes', 'nova']">
+      Propor decisão
+    </a>
+  }
+</app-cabecalho-pagina>
+
+@if (decisoes.isLoading()) {
+  <app-decisoes-carregando />
+} @else if (decisoes.error()) {
+  <app-estado-erro titulo="Suas decisões não carregaram">
+    <button appBotao type="button" (click)="decisoes.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else if (vazia()) {
+  <app-estado-vazio
+    titulo="Nenhuma decisão sua ainda"
+    descricao="Pergunte ao assistente e proponha a decisão a partir da resposta. As fontes já vão junto."
+  >
+    <a appBotao variante="primario" [routerLink]="['/equipes', equipeId(), 'assistente']">
+      Ir para o Assistente
+    </a>
+  </app-estado-vazio>
+} @else {
+  <app-abas rotulo="Situação das decisões" [abas]="abas()" [(selecionada)]="filtro">
+    @if (visiveis().length) {
+      <ul>
+        @for (decisao of visiveis(); track decisao.id) {
+          <li>
+            <div class="texto">
+              <h2>
+                <a [routerLink]="['/equipes', equipeId(), 'decisoes', decisao.id]">
+                  {{ decisao.titulo }}
+                </a>
+              </h2>
+              <p class="resumo">{{ decisao.resumo }}</p>
+              @if (decisao.comentario) {
+                <p class="autor">{{ decisao.avaliadaPor?.nome }}, direção</p>
+                <p class="comentario">{{ decisao.comentario }}</p>
+              }
+            </div>
+            <app-chip-status [status]="decisao.status" />
+          </li>
+        }
+      </ul>
+    } @else {
+      <app-sem-resultado
+        [titulo]="semResultado()"
+        descricao="As outras decisões que você propôs estão em Todas."
+      >
+        <button type="button" class="ligacao" (click)="filtro.set('Todas')">Ver todas</button>
+      </app-sem-resultado>
+    }
+  </app-abas>
+}
