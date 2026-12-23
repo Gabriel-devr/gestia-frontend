@@ -1,6 +1,6 @@
 import type { Routes } from '@angular/router';
-import { PaginaProvisoria } from '@shared/ui/pagina-provisoria';
+import { PainelDaEmpresa } from './painel-empresa';
 
 export const painelEmpresaRoutes: Routes = [
-  { path: '', title: 'Painel da empresa', component: PaginaProvisoria },
+  { path: '', title: 'Painel da empresa', component: PainelDaEmpresa },
 ];
