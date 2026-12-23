@@ -84,7 +84,7 @@ describe('EnviarDocumento', () => {
     expect(service.substituir).toHaveBeenCalledWith('e1', 'd1', expect.anything());
     envio.next({ situacao: 'enviando', percentual: 40 });
     await fixture.whenStable();
-    expect(raiz.querySelector('progress')!.value).toBe(40);
+    expect(raiz.querySelector('[role=progressbar]')!.getAttribute('aria-valuenow')).toBe('40');
     const documento = { id: 'd2' };
     envio.next({ situacao: 'concluido', documento } as AndamentoEnvio);
     expect(ref.close).toHaveBeenCalledWith(documento);
