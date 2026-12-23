@@ -1,4 +1,13 @@
-import { Component, computed, effect, inject, input, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  untracked,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
@@ -17,6 +26,7 @@ import { Dialogos } from '@shared/ui/dialogo/dialogos';
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
 import { EstadoVazio } from '@shared/ui/estados/estado-vazio';
 import { SemResultado } from '@shared/ui/estados/sem-resultado';
+import { acomodar } from '@shared/util/acomodar';
 import { porNome } from '@shared/util/texto';
 import { map } from 'rxjs';
 import { CriarAcao, type DadosCriarAcao } from '../criar/criar-acao';
@@ -51,6 +61,8 @@ export class AcoesDaEquipe {
   private readonly dialogos = inject(Dialogos);
   private readonly notificacao = inject(NotificacaoService);
   private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly equipeId = input.required<Id>();
   readonly responsavel = input<Id>();
@@ -119,6 +131,7 @@ export class AcoesDaEquipe {
         if (nova) this.limparFiltros();
         else if (decisaoId) this.trocarEndereco({ decisao: null });
         if (!nova) return;
+        if (!this.filtrando()) this.acomodarLinhas();
         this.acoes.update((acoes) => ordenar([...(acoes ?? []), nova]));
         this.notificacao.sucesso('Ação criada', {
           detalhe: `${nova.responsavel.nome} já vê a ação em Minhas ações.`,
@@ -128,9 +141,16 @@ export class AcoesDaEquipe {
 
   protected mudarStatus(acao: Acao, status: StatusAcao): void {
     this.mudanca.mudar(acao, status, {
-      mostrar: (nova) =>
-        this.acoes.update((acoes) => acoes?.map((atual) => (atual.id === nova.id ? nova : atual))),
+      mostrar: (nova) => {
+        // Com filtro de status, a ação pode sair da lista ou, se a API recusar, voltar a ela.
+        if (this.filtrando()) this.acomodarLinhas();
+        this.acoes.update((acoes) => acoes?.map((atual) => (atual.id === nova.id ? nova : atual)));
+      },
     });
+  }
+
+  private acomodarLinhas(): void {
+    acomodar(() => this.elemento.querySelectorAll('li'), this.injector);
   }
 
   private trocarEndereco(queryParams: Record<string, string | null>): void {

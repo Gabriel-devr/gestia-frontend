@@ -36,6 +36,7 @@ import { PainelTrecho } from '@shared/ui/citacao/painel-trecho';
 import { Dialogos } from '@shared/ui/dialogo/dialogos';
 import { Esqueleto } from '@shared/ui/estados/esqueleto';
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
+import { acomodar } from '@shared/util/acomodar';
 import { focarPrimeiroErro } from '@shared/util/foco';
 import { finalize, map, type Observable, of } from 'rxjs';
 import { DecisoesService } from '../data-access/decisoes.service';
@@ -169,6 +170,7 @@ export class ProporDecisao {
       .subscribe((novos) => {
         if (!novos) return;
         this.erroDasFontes.set(null);
+        this.acomodarFontes();
         this.trechos.update((atuais) => [...atuais, ...novos]);
       });
   }
@@ -177,10 +179,15 @@ export class ProporDecisao {
   protected removerFonte({ trechoId, ordem }: Fonte): void {
     this.erroDasFontes.set(null);
     this.trecho.set(null);
+    this.acomodarFontes();
     this.trechos.update((atuais) => atuais.filter((t) => t.trechoId !== trechoId));
     const total = this.trechos().length;
     const alvo = total ? `li:nth-child(${Math.min(ordem, total)}) [appBotaoIcone]` : '.adicionar';
     this.depoisDeDesenhar(() => this.elemento.querySelector<HTMLElement>(alvo)?.focus());
+  }
+
+  private acomodarFontes(): void {
+    acomodar(() => this.elemento.querySelectorAll('.fontes li, .adicionar'), this.injector);
   }
 
   protected abrirDocumento(fonte: Fonte): void {

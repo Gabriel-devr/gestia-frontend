@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatMenuModule } from '@angular/material/menu';
@@ -31,6 +41,7 @@ import { Celula } from '@shared/ui/tabela/celula';
 import { CelulaTitulo } from '@shared/ui/tabela/celula-titulo';
 import { Paginacao } from '@shared/ui/tabela/paginacao';
 import { type Coluna, type Ordem, Tabela } from '@shared/ui/tabela/tabela';
+import { acomodar } from '@shared/util/acomodar';
 import { ITENS_POR_PAGINA, paginar } from '@shared/util/paginar';
 import { dataCurta } from '@shared/util/tempo';
 import { map, startWith, tap } from 'rxjs';
@@ -75,6 +86,8 @@ export class Documentos {
   private readonly dialogos = inject(Dialogos);
   private readonly notificacao = inject(NotificacaoService);
   private readonly arquivos = inject(AbrirDocumentoService);
+  private readonly injector = inject(Injector);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly equipeId = input.required<Id>();
   /** Texto que já vem na busca, por exemplo do atalho do painel. */
@@ -147,7 +160,16 @@ export class Documentos {
   protected readonly identificar = ({ id }: Documento) => id;
   protected readonly dataCurta = dataCurta;
 
+  /** Enviado agora e ainda fora da lista, que vem de novo da API. */
+  private recemEnviado: Id | null = null;
+
   constructor() {
+    effect(() => {
+      // Roda antes do redesenho, com as linhas ainda no lugar antigo.
+      if (!this.visiveis().some(({ id }) => id === this.recemEnviado)) return;
+      this.recemEnviado = null;
+      acomodar(() => this.elemento.querySelectorAll('tr.linha'), this.injector);
+    });
     effect(() => {
       this.equipeId();
       const busca = this.busca() ?? '';
@@ -169,6 +191,7 @@ export class Documentos {
       .subscribe((documento) => {
         if (!documento) return;
         // O documento novo precisa aparecer, mesmo que um filtro o escondesse.
+        this.recemEnviado = documento.id;
         this.filtros.reset();
         this.ordem.set(RECENTES);
         this.documentos.reload();
