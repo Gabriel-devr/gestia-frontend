@@ -44,7 +44,11 @@
     </div>
 
     <div>
-      <section class="avaliacao" aria-labelledby="titulo-avaliacao">
+      <section
+        class="avaliacao"
+        [class.respondida]="respondidaAgora()"
+        aria-labelledby="titulo-avaliacao"
+      >
         @if (avaliacao(); as avaliacao) {
           <h2 id="titulo-avaliacao">{{ avaliacao.titulo }}</h2>
           @if (avaliacao.comentario) {
