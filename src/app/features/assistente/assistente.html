@@ -1,0 +1,149 @@
+@if (historicoAberto()) {
+  <app-painel-historico
+    [consultas]="perguntas()"
+    [situacao]="situacaoDoHistorico()"
+    [equipe]="equipe()"
+    [daEquipe]="ehDiretor()"
+    [atual]="envio() ? null : (consulta() ?? null)"
+    (abrir)="abrirDoHistorico($event)"
+    (tentarDeNovo)="historico.reload()"
+    (fechar)="alternarHistorico(false)"
+  />
+}
+
+<div class="conversa">
+  <div class="topo">
+    @if (!historicoAberto()) {
+      <button #abrirHistorico type="button" class="historico" (click)="alternarHistorico(true)">
+        <app-icone nome="historico" [tamanho]="18" />
+        Histórico
+      </button>
+    }
+  </div>
+  <p class="so-leitor" role="status">{{ aviso() }}</p>
+
+  @if (fase() === 'inicio') {
+    <div class="coluna inicio">
+      <header>
+        <h1>O que você precisa saber?</h1>
+        <p>
+          A resposta vem só dos documentos vigentes de {{ equipe() }}, com a página de cada fonte.
+        </p>
+      </header>
+      <app-campo-pergunta
+        [apoio]="ondeProcura()"
+        [(texto)]="rascunho"
+        (perguntar)="perguntar($event)"
+      />
+      @if (sugestoes.isLoading()) {
+        <div class="sugestoes" aria-hidden="true">
+          <div class="rotulo"><app-esqueleto [largura]="240" [altura]="14" /></div>
+          <div class="lista">
+            @for (largura of [242, 296, 366]; track largura) {
+              <div class="fantasma"><app-esqueleto [largura]="largura" /></div>
+            }
+          </div>
+        </div>
+      } @else if (sugestoes.hasValue() && sugestoes.value().length) {
+        <section class="sugestoes" aria-labelledby="titulo-sugestoes">
+          <h2 id="titulo-sugestoes" class="rotulo">O que estes documentos respondem</h2>
+          <ul class="lista">
+            @for (sugestao of sugestoes.value(); track sugestao) {
+              <li>
+                <button type="button" (click)="perguntar(sugestao)">
+                  {{ sugestao }}
+                  <app-icone nome="seta-direita" [tamanho]="16" />
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  } @else {
+    <div class="coluna">
+      <header>
+        @if (cabecalho(); as cabecalho) {
+          <h1 #titulo tabindex="-1">{{ cabecalho.pergunta }}</h1>
+          <p>{{ cabecalho.apoio }}</p>
+        } @else if (fase() === 'abrindo') {
+          <app-esqueleto class="titulo-fantasma" [largura]="480" [altura]="24" />
+          <app-esqueleto [largura]="220" [altura]="10" />
+        } @else {
+          <h1 #titulo tabindex="-1">Pergunta anterior</h1>
+        }
+      </header>
+
+      @switch (fase()) {
+        @case ('perguntando') {
+          <app-resposta-carregando [texto]="procurando()" />
+          <app-esqueleto [altura]="64" [raio]="12" />
+        }
+        @case ('abrindo') {
+          <app-resposta-carregando texto="Abrindo a resposta…" />
+          <app-esqueleto [altura]="64" [raio]="12" />
+        }
+        @case ('falhou') {
+          <app-estado-erro
+            titulo="A resposta não chegou"
+            descricao="O assistente não respondeu a tempo. Sua pergunta está guardada aqui; tente de novo em instantes."
+          >
+            <button appBotao type="button" (click)="perguntar(envio()!.pergunta)">
+              Tentar de novo
+            </button>
+          </app-estado-erro>
+        }
+        @case ('indisponivel') {
+          <app-estado-erro
+            titulo="Esta resposta não abriu"
+            descricao="Ela pode ser de outra pessoa ou equipe, ou o servidor não respondeu. Tente de novo em instantes."
+          >
+            <button appBotao type="button" (click)="resposta.reload()">Tentar de novo</button>
+          </app-estado-erro>
+        }
+        @case ('sem-evidencia') {
+          <app-sem-evidencia [descricao]="semTrecho()">
+            <button appBotao type="button" (click)="refazer(atual()!.pergunta)">
+              Refazer a pergunta
+            </button>
+          </app-sem-evidencia>
+        }
+        @case ('respondida') {
+          @if (atual(); as consulta) {
+            <app-resposta-com-fontes
+              [resposta]="consulta.resposta"
+              [fontes]="consulta.citacoes"
+              [aberta]="trecho()"
+              (abertaChange)="abrirTrecho($event)"
+              (abrirDocumento)="abrirDocumento($event)"
+            >
+              <a
+                appBotao
+                [routerLink]="['/equipes', equipeId(), 'decisoes', 'nova']"
+                [queryParams]="{ consulta: consulta.id }"
+              >
+                Propor decisão a partir desta resposta
+              </a>
+              <button appBotao variante="texto" type="button" (click)="copiar(consulta)">
+                Copiar resposta
+              </button>
+            </app-resposta-com-fontes>
+          }
+        }
+      }
+
+      @if (fase() !== 'perguntando' && fase() !== 'abrindo') {
+        <app-campo-pergunta compacto [(texto)]="rascunho" (perguntar)="perguntar($event)" />
+      }
+    </div>
+  }
+</div>
+
+@if (trecho() !== null && atual(); as consulta) {
+  <app-painel-trecho
+    [fontes]="consulta.citacoes"
+    [aberta]="trecho()"
+    (abertaChange)="abrirTrecho($event)"
+    (abrirDocumento)="abrirDocumento($event)"
+  />
+}

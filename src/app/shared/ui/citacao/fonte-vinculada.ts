@@ -22,6 +22,7 @@ import { Marcador } from './marcador';
     @if (editavel()) {
       <button
         appBotaoIcone="fechar"
+        [disabled]="travada()"
         [rotulo]="'Remover fonte ' + fonte().ordem"
         (click)="remover.emit()"
       ></button>
@@ -96,8 +97,13 @@ import { Marcador } from './marcador';
       font: var(--tipo-legenda);
     }
 
+    /* Três linhas bastam para reconhecer o trecho; ele inteiro está a um clique. */
     .trecho {
+      display: -webkit-box;
+      overflow: hidden;
       margin-top: 4px;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
       color: var(--cor-texto-secundario);
       font: var(--tipo-trecho);
     }
@@ -112,6 +118,8 @@ import { Marcador } from './marcador';
 export class FonteVinculada {
   readonly fonte = input.required<Fonte>();
   readonly editavel = input(false, { transform: booleanAttribute });
+  /** Durante um envio: o botão de remover continua no lugar, sem funcionar. */
+  readonly travada = input(false, { transform: booleanAttribute });
   readonly abrir = output<void>();
   readonly remover = output<void>();
 }

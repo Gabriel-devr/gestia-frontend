@@ -1,0 +1,65 @@
+<header>
+  <h2 id="titulo-historico">Histórico</h2>
+  <button
+    appBotaoIcone="fechar"
+    class="fechar"
+    rotulo="Fechar histórico"
+    (click)="fechar.emit()"
+  ></button>
+</header>
+
+@switch (situacao()) {
+  @case ('carregando') {
+    <p class="so-leitor" role="status">Carregando o histórico…</p>
+    <div class="grupo">
+      <div class="periodo"><app-esqueleto [largura]="48" [altura]="10" /></div>
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="fantasma">
+          <app-esqueleto [largura]="224" />
+          <app-esqueleto [largura]="120" />
+          <app-esqueleto [largura]="96" [altura]="9" />
+        </div>
+      }
+    </div>
+  }
+  @case ('erro') {
+    <div class="mensagem" role="alert">
+      <h3>O histórico não carregou</h3>
+      <p>O servidor não respondeu. Tente de novo em instantes.</p>
+      <button type="button" class="ligacao" (click)="tentarDeNovo.emit()">Tentar de novo</button>
+    </div>
+  }
+  @default {
+    @for (grupo of grupos(); track grupo.titulo) {
+      <section class="grupo">
+        <h3 class="periodo">{{ grupo.titulo }}</h3>
+        <ul>
+          @for (item of grupo.itens; track item.id) {
+            <li>
+              <button
+                type="button"
+                class="pergunta"
+                [attr.aria-current]="item.id === atual() ? 'true' : null"
+                (click)="abrir.emit(item.id)"
+              >
+                <span>{{ item.pergunta }}</span>
+                <span class="resumo">{{ item.resumo }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <div class="mensagem">
+        <h3>Nenhuma pergunta ainda</h3>
+        <p>
+          @if (daEquipe()) {
+            As perguntas feitas em {{ equipe() }} ficam aqui.
+          } @else {
+            As perguntas que você fizer em {{ equipe() }} ficam aqui. Só você vê esta lista.
+          }
+        </p>
+      </div>
+    }
+  }
+}

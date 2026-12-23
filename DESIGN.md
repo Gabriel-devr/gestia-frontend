@@ -40,6 +40,7 @@ As fontes são servidas pelo próprio site, com licença OFL em `public/fontes`.
 - **Raio:** 4 em marcador e dica, 8 em botão e campo, 12 em card e diálogo, 24 em bloco de marca. Cresce com o tamanho do objeto.
 - **Elevação:** card e tabela são planos. Só tem sombra o que está por cima: `flutuante` em toast, dica e seletor; `sobreposta` em diálogo, painel e menu.
 - **Tabela:** cabeçalho de 44 px e linhas de 56 px, para caber título e apoio sem perder densidade. Listas curtas, com texto que quebra em duas linhas, usam `espacosa`, de 73 px. Enquanto carrega, cada coluna informa a largura do esqueleto, para nada saltar.
+- **Lista:** linhas dentro de uma moldura só, separadas por 1 px (`shared/ui/lista`). Serve quando cada item tem texto de tamanho variado e colunas não ajudariam, como em Minhas ações e Minhas decisões.
 - **Diálogo:** abre a 120 px do topo e não muda de lugar quando o conteúdo cresce.
 - **Controles:** 40 px nos botões, 44 px nos campos, 52 px só nas telas de acesso.
 - **Movimento:** 120 ms em cor, até 240 ms em entrada, saída sempre mais curta. Com `prefers-reduced-motion`, só a opacidade muda.
