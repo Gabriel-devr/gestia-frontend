@@ -49,7 +49,9 @@ describe('PainelDaEmpresa', () => {
     const linha = tela.querySelector('tbody tr')!;
     expect(linha.textContent).toContain('Jurídico');
     expect(linha.textContent).toContain('protegido por senha');
-    expect(linha.querySelector('a')?.getAttribute('href')).toBe('/equipes/e1/documentos');
+    expect(linha.querySelector('a')?.getAttribute('href')).toBe(
+      '/equipes/e1/documentos?busca=Manual',
+    );
   });
 
   it('sem erros, diz isso no lugar da tabela', async () => {

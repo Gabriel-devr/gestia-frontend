@@ -121,6 +121,7 @@
               appBotao
               variante="texto"
               [routerLink]="['/equipes', documento.equipeId, 'documentos']"
+              [queryParams]="{ busca: documento.titulo }"
               [attr.aria-label]="'Ver documento ' + documento.titulo"
             >
               Ver documento
