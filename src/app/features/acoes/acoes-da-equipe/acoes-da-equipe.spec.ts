@@ -80,9 +80,12 @@ describe('AcoesDaEquipe', () => {
       equipeId: 'e1',
       decisaoId: 'd1',
     });
+    expect(navegar).toHaveBeenCalledTimes(1);
     expect(navegar).toHaveBeenCalledWith(
       [],
-      expect.objectContaining({ queryParams: { decisao: null } }),
+      expect.objectContaining({
+        queryParams: { responsavel: null, status: null, prazo: null, decisao: null },
+      }),
     );
     expect(notificacao.sucesso).toHaveBeenCalledWith('Ação criada', {
       detalhe: 'Camila Duarte já vê a ação em Minhas ações.',

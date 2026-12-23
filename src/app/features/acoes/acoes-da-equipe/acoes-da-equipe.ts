@@ -106,7 +106,7 @@ export class AcoesDaEquipe {
   }
 
   protected limparFiltros(): void {
-    this.trocarEndereco({ responsavel: null, status: null, prazo: null });
+    this.trocarEndereco({ responsavel: null, status: null, prazo: null, decisao: null });
   }
 
   protected criar(decisaoId?: Id): void {
@@ -114,10 +114,11 @@ export class AcoesDaEquipe {
       .abrir<CriarAcao, Acao, DadosCriarAcao>(CriarAcao, { equipeId: this.equipeId(), decisaoId })
       .afterClosed()
       .subscribe((nova) => {
-        // A decisão sai do endereço, para recarregar a página não reabrir o formulário.
-        if (decisaoId) this.trocarEndereco({ decisao: null });
+        // A decisão sai do endereço, para recarregar a página não reabrir o formulário. Com a ação
+        // criada, os filtros saem junto, para ela aparecer; duas navegações se cancelariam.
+        if (nova) this.limparFiltros();
+        else if (decisaoId) this.trocarEndereco({ decisao: null });
         if (!nova) return;
-        this.limparFiltros();
         this.acoes.update((acoes) => ordenar([...(acoes ?? []), nova]));
         this.notificacao.sucesso('Ação criada', {
           detalhe: `${nova.responsavel.nome} já vê a ação em Minhas ações.`,
