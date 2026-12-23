@@ -20,7 +20,7 @@ Como a interface se parece e por quê. Os valores estão em `src/styles/_tokens.
 | Semântica | `--cor-sucesso`, `aviso`, `erro`, `info`     | Status, alerta e validação                     | Texto escuro sobre fundo suave passa em contraste AA |
 | Citação   | `--cor-papel`, `marca-texto`, `marcador`     | Só fontes do assistente e de decisões          | Exclusivas, para a fonte nunca parecer mais um card  |
 
-O cabeçalho do painel da empresa é amarelo, e a tela sem empresas do SuperAdmin usa menta. O Diretor também tem amarelo, e o Colaborador, menta.
+O cabeçalho do painel da empresa é amarelo, e a tela sem empresas do SuperAdmin usa menta. O painel do Diretor também tem amarelo, e o do Colaborador, menta.
 
 ## Tipografia
 
@@ -41,6 +41,7 @@ As fontes são servidas pelo próprio site, com licença OFL em `public/fontes`.
 - **Elevação:** card e tabela são planos. Só tem sombra o que está por cima: `flutuante` em toast, dica e seletor; `sobreposta` em diálogo, painel e menu.
 - **Tabela:** cabeçalho de 44 px e linhas de 56 px, para caber título e apoio sem perder densidade. Listas curtas, com texto que quebra em duas linhas, usam `espacosa`, de 73 px. Enquanto carrega, cada coluna informa a largura do esqueleto, para nada saltar.
 - **Lista:** linhas dentro de uma moldura só, separadas por 1 px (`shared/ui/lista`). Serve quando cada item tem texto de tamanho variado e colunas não ajudariam, como em Minhas ações e Minhas decisões.
+- **Linha de ação:** `shared/acoes` traz a linha, o seletor de status e o esqueleto, iguais em Minhas ações, em Ações da equipe e no painel. Com `comPessoas`, mostra também quem cuida da ação, com avatar de 28 px, e quem a criou.
 - **Diálogo:** abre a 120 px do topo e não muda de lugar quando o conteúdo cresce.
 - **Controles:** 40 px nos botões, 44 px nos campos, 52 px só nas telas de acesso.
 - **Movimento:** 120 ms em cor, até 240 ms em entrada, saída sempre mais curta. Com `prefers-reduced-motion`, só a opacidade muda.
@@ -51,6 +52,7 @@ As fontes são servidas pelo próprio site, com licença OFL em `public/fontes`.
 - Foco sempre visível: anel azul de 2 px, separado do elemento por um filete claro.
 - Status e erro têm texto; a cor só reforça.
 - Botão bloqueado por uma regra usa `bloqueado` com `appDica`, para o motivo ser lido. O `disabled` fica para quando não há o que explicar.
+- Dica ligada a um chip usa `dicaClasse="dica-do-chip"`; menu de ações de uma linha usa a classe `menu-linha`, de 260 px. As duas ficam em `_material-theme.scss`.
 
 ## O que não fazer
 
