@@ -1,9 +1,19 @@
 :host {
+  position: relative;
   display: block;
   overflow: hidden;
-  border: 1px solid var(--cor-borda);
   border-radius: var(--raio-3);
   background: var(--cor-superficie);
+
+  // A borda é desenhada por cima, para não somar às medidas.
+  &::after {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: inherit;
+    content: '';
+    pointer-events: none;
+  }
 }
 
 table {
@@ -60,6 +70,34 @@ td {
   padding: 0 16px;
   border-top: 1px solid var(--cor-borda);
   overflow-wrap: break-word;
+
+  :host(.espacosa) & {
+    height: 73px;
+  }
+}
+
+.numero,
+.botoes {
+  text-align: right;
+
+  app-esqueleto {
+    margin-left: auto;
+  }
+}
+
+.numero {
+  font-variant-numeric: lining-nums;
+}
+
+// O texto do botão alinha com a margem de 24 px; a área clicável passa dela.
+.botoes {
+  padding-right: 12px;
+  padding-left: 0;
+  white-space: nowrap;
+
+  app-esqueleto {
+    margin-right: 12px;
+  }
 }
 
 .linha:hover {
@@ -82,7 +120,13 @@ td {
 
 .pilha {
   display: grid;
-  gap: 10px;
+  gap: 9px;
+}
+
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .ponta {

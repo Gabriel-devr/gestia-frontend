@@ -1,0 +1,67 @@
+<app-cabecalho-pagina
+  titulo="Equipes"
+  descricao="Cada equipe tem seus documentos, suas decisões e seus diretores."
+>
+  @if (!falhou() && !vazia()) {
+    <button appBotao variante="primario" type="button" (click)="criar()">Criar equipe</button>
+  }
+</app-cabecalho-pagina>
+
+@if (falhou()) {
+  <app-estado-erro
+    titulo="As equipes não carregaram"
+    descricao="O servidor não respondeu. Tente de novo em instantes. Se continuar, escreva para suporte@gestia.com.br."
+  >
+    <button appBotao type="button" (click)="equipes.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else if (vazia()) {
+  <app-estado-vazio
+    titulo="Nenhuma equipe ainda"
+    descricao="Crie uma para cada área, como Jurídico ou Compras. Os documentos e as decisões ficam dentro dela."
+  >
+    <button appBotao variante="primario" type="button" (click)="criar()">Criar equipe</button>
+  </app-estado-vazio>
+} @else {
+  <app-tabela
+    rotulo="Equipes"
+    espacosa
+    [colunas]="colunas"
+    [linhas]="lista()"
+    [identificar]="porId"
+    [carregando]="equipes.isLoading()"
+    [linhasDoEsqueleto]="3"
+  >
+    <ng-template appCelula="equipe" [appCelulaDe]="lista()" let-equipe>
+      <app-celula-titulo [titulo]="equipe.nome" [apoio]="equipe.descricao" />
+    </ng-template>
+    <ng-template appCelula="direcao" [appCelulaDe]="lista()" let-equipe>
+      @if (equipe.direcao) {
+        {{ equipe.direcao }}
+      } @else {
+        <app-chip tom="aviso">Sem diretor</app-chip>
+      }
+    </ng-template>
+    <ng-template appCelula="membros" [appCelulaDe]="lista()" let-equipe>
+      {{ equipe.totalMembros }}
+    </ng-template>
+    <ng-template appCelula="acoes" [appCelulaDe]="lista()" let-equipe>
+      <button
+        appBotao
+        variante="texto"
+        type="button"
+        [attr.aria-label]="'Editar ' + equipe.nome"
+        (click)="editar(equipe)"
+      >
+        Editar
+      </button>
+      <a
+        appBotao
+        variante="texto"
+        [routerLink]="equipe.id"
+        [attr.aria-label]="'Ver equipe ' + equipe.nome"
+      >
+        Ver equipe
+      </a>
+    </ng-template>
+  </app-tabela>
+}

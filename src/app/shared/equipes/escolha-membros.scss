@@ -1,0 +1,64 @@
+:host {
+  display: grid;
+  gap: 8px;
+}
+
+// Três linhas e meia: a última, cortada, mostra que a lista continua.
+.lista {
+  height: 198px;
+  overflow-y: auto;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-2);
+  overscroll-behavior: contain;
+}
+
+.pessoa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0 6px 0 12px;
+
+  & + & {
+    border-top: 1px solid var(--cor-borda);
+  }
+}
+
+.caixa-selecao {
+  flex: 1;
+  align-self: stretch;
+  align-items: center;
+  min-width: 0;
+}
+
+.nome {
+  display: block;
+  font: var(--tipo-corpo-destaque);
+}
+
+.email {
+  display: block;
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-legenda);
+  overflow-wrap: anywhere;
+}
+
+// Aparência de campo sem o rótulo, que seria repetido em cada linha.
+.campo-caixa {
+  flex: none;
+  width: 150px;
+}
+
+.ninguem {
+  padding: 16px 12px;
+  color: var(--cor-texto-secundario);
+}
+
+.resumo {
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-legenda);
+}
+
+.ligacao {
+  margin-top: 8px;
+}

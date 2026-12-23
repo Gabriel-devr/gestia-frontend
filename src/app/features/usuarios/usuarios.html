@@ -1,0 +1,120 @@
+<app-cabecalho-pagina
+  titulo="Usuários"
+  [descricao]="'Quem pode entrar na Gestia pela ' + empresa() + '.'"
+>
+  @if (!falhou() && !soVoce()) {
+    <button appBotao variante="primario" type="button" (click)="cadastrar()">
+      Cadastrar membro
+    </button>
+  }
+</app-cabecalho-pagina>
+
+@if (falhou()) {
+  <app-estado-erro
+    titulo="Os usuários não carregaram"
+    descricao="O servidor não respondeu. Tente de novo em instantes. Se continuar, escreva para suporte@gestia.com.br."
+  >
+    <button appBotao type="button" (click)="usuarios.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else if (soVoce()) {
+  @if (temEquipe()) {
+    <app-estado-vazio
+      titulo="Só você por aqui"
+      descricao="Cadastre as pessoas da empresa, cada uma com a equipe e o papel dela."
+    >
+      <button appBotao variante="primario" type="button" (click)="cadastrar()">
+        Cadastrar membro
+      </button>
+    </app-estado-vazio>
+  } @else {
+    <app-estado-vazio
+      titulo="Só você por aqui"
+      descricao="Todo membro entra em uma equipe. Crie a primeira e depois cadastre as pessoas."
+    >
+      <button appBotao variante="primario" type="button" (click)="criarEquipe()">
+        Criar equipe
+      </button>
+    </app-estado-vazio>
+  }
+} @else {
+  <div class="filtros" role="search">
+    <app-campo rotulo="Buscar usuários" icone="busca">
+      <input
+        appEntrada
+        type="search"
+        placeholder="Nome ou e-mail"
+        autocomplete="off"
+        [formControl]="busca"
+      />
+    </app-campo>
+    <app-campo rotulo="Status">
+      <mat-select appSelecao [formControl]="situacao">
+        <mat-option value="todos">Todos</mat-option>
+        <mat-option value="ativos">Ativos</mat-option>
+        <mat-option value="inativos">Inativos</mat-option>
+      </mat-select>
+    </app-campo>
+  </div>
+
+  @if (usuarios.isLoading() || filtrados().length) {
+    <app-tabela
+      rotulo="Usuários"
+      [colunas]="colunas"
+      [linhas]="visiveis()"
+      [identificar]="porId"
+      [carregando]="usuarios.isLoading()"
+      [linhasDoEsqueleto]="8"
+    >
+      <ng-template appCelula="usuario" [appCelulaDe]="visiveis()" let-usuario>
+        <app-celula-pessoa [nome]="usuario.nome" [email]="usuario.email" />
+      </ng-template>
+      <ng-template appCelula="equipes" [appCelulaDe]="visiveis()" let-usuario>
+        {{ usuario.ondeAtua }}
+      </ng-template>
+      <ng-template appCelula="status" [appCelulaDe]="visiveis()" let-usuario>
+        <app-chip [tom]="usuario.ativo ? 'sucesso' : 'neutro'">
+          {{ usuario.ativo ? 'Ativo' : 'Inativo' }}
+        </app-chip>
+      </ng-template>
+      <ng-template appCelula="criado" [appCelulaDe]="visiveis()" let-usuario>
+        {{ dataCurta(usuario.criadoEm) }}
+      </ng-template>
+      <ng-template appCelula="acoes" [appCelulaDe]="visiveis()" let-usuario>
+        @if (usuario.id === euId()) {
+          <span class="voce">Você</span>
+        } @else {
+          <button
+            appBotao
+            variante="texto"
+            type="button"
+            [attr.aria-label]="'Redefinir senha de ' + usuario.nome"
+            (click)="redefinirSenha(usuario)"
+          >
+            Redefinir senha
+          </button>
+          <button
+            appBotao
+            variante="texto"
+            type="button"
+            class="situacao"
+            [attr.aria-label]="(usuario.ativo ? 'Desativar ' : 'Ativar ') + usuario.nome"
+            (click)="alterarSituacao(usuario)"
+          >
+            {{ usuario.ativo ? 'Desativar' : 'Ativar' }}
+          </button>
+        }
+      </ng-template>
+      <app-paginacao
+        rodape
+        itens="usuários"
+        [total]="filtrados().length"
+        [resumoCurto]="resumo()"
+        [(pagina)]="pagina"
+      />
+    </app-tabela>
+  } @else {
+    <app-sem-resultado titulo="Nenhum usuário encontrado" [descricao]="semResultado().texto">
+      <button appBotao type="button" (click)="limparFiltros()">{{ semResultado().acao }}</button>
+    </app-sem-resultado>
+  }
+}

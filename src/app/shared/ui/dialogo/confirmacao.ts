@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import type { Observable } from 'rxjs';
+import { Alerta } from '../alerta/alerta';
 import { Botao } from '../botao/botao';
 import { Dialogo } from './dialogo';
 
@@ -9,6 +10,8 @@ export interface DadosConfirmacao {
   titulo: string;
   /** A consequência, antes do botão. */
   detalhe: string;
+  /** Efeito que a pessoa pode não esperar, como deixar a equipe sem diretor. */
+  aviso?: { titulo: string; texto: string };
   /** Repete o verbo da pergunta: "Suspender empresa". */
   confirmar: string;
   /** Vermelho por padrão. Use `false` no que é reversível e inofensivo, como reativar. */
@@ -24,9 +27,12 @@ export interface DadosConfirmacao {
 
 @Component({
   selector: 'app-confirmacao',
-  imports: [Botao, Dialogo],
+  imports: [Alerta, Botao, Dialogo],
   template: `
     <app-dialogo [titulo]="dados.titulo" [detalhe]="dados.detalhe" [ocupado]="executando()">
+      @if (dados.aviso; as aviso) {
+        <app-alerta tipo="aviso" [titulo]="aviso.titulo">{{ aviso.texto }}</app-alerta>
+      }
       <ng-container acoes>
         <button
           appBotao

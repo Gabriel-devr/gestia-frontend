@@ -1,0 +1,32 @@
+@use 'app/shared/ui/filtros/filtros' as f;
+
+:host {
+  display: grid;
+  gap: 24px;
+}
+
+app-estado-vazio,
+app-estado-erro {
+  max-width: 632px;
+}
+
+.filtros {
+  @include f.barra;
+}
+
+app-sem-resultado {
+  @include f.sem-resultado;
+}
+
+.voce {
+  padding-right: 12px;
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-legenda);
+}
+
+// Com "Ativar", mais curto que "Desativar", a coluna de "Redefinir senha" sairia do prumo.
+.situacao {
+  justify-content: flex-end;
+  min-width: 88px;
+  margin-left: 4px;
+}

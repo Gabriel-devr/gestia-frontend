@@ -110,6 +110,16 @@ describe('mock: acesso e pessoas', () => {
     expect(await statusDe(helena.get(`/equipes/${EQUIPE.jardins}/documentos`))).toBe(404);
   });
 
+  it('o Admin redefine a senha dos outros, mas não a própria', async () => {
+    const helena = await entrarComo('helena');
+    const novaSenha = 'outra12345';
+    await helena.patch(`/usuarios/${PESSOA.rafael}/senha`, { novaSenha });
+    await entrarComo('rafael', novaSenha);
+    expect(await statusDe(helena.patch(`/usuarios/${PESSOA.helena}/senha`, { novaSenha }))).toBe(
+      409,
+    );
+  });
+
   describe('cadastro de membro', () => {
     const novo = (dados = {}) => ({
       nome: 'Joana Freitas',

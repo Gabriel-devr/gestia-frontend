@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { Ilustracao } from '../ilustracao/ilustracao';
 
-/** Topo dos painéis. A cor muda por papel: amarelo Diretor, menta Colaborador, lilás Admin. */
+/** Topo dos painéis. Amarelo para Diretor e Admin, menta para Colaborador. */
 @Component({
   selector: 'app-cabecalho-painel',
   imports: [Ilustracao],

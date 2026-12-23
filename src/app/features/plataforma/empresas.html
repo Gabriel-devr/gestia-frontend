@@ -1,0 +1,94 @@
+<app-cabecalho-pagina
+  titulo="Empresas"
+  descricao="Cadastro e contadores de uso. O conteúdo de cada empresa é só dela."
+/>
+
+@if (falhou()) {
+  <app-estado-erro
+    titulo="As empresas não carregaram"
+    descricao="O servidor não respondeu. Tente de novo em instantes."
+  >
+    <button appBotao type="button" (click)="empresas.reload()">Tentar de novo</button>
+  </app-estado-erro>
+} @else if (vazia()) {
+  <app-estado-vazio
+    cor="menta"
+    ilustracao="sem-acoes"
+    titulo="Nenhuma empresa ainda"
+    descricao="Cada empresa aparece aqui assim que cria a conta na Gestia."
+  />
+} @else {
+  <div class="filtros" role="search">
+    <app-campo rotulo="Buscar empresas" icone="busca">
+      <input
+        appEntrada
+        type="search"
+        placeholder="Nome ou CNPJ"
+        autocomplete="off"
+        [formControl]="busca"
+      />
+    </app-campo>
+    <app-campo rotulo="Status">
+      <mat-select appSelecao [formControl]="status">
+        <mat-option value="Todas">Todas</mat-option>
+        <mat-option value="Ativa">Ativas</mat-option>
+        <mat-option value="Suspensa">Suspensas</mat-option>
+      </mat-select>
+    </app-campo>
+  </div>
+
+  @if (empresas.isLoading() || filtradas().length) {
+    <app-tabela
+      rotulo="Empresas"
+      [colunas]="colunas"
+      [linhas]="visiveis()"
+      [identificar]="porId"
+      [carregando]="empresas.isLoading()"
+      [linhasDoEsqueleto]="8"
+    >
+      <ng-template appCelula="empresa" [appCelulaDe]="visiveis()" let-empresa>
+        <span class="nome">{{ empresa.nome }}</span>
+      </ng-template>
+      <ng-template appCelula="cnpj" [appCelulaDe]="visiveis()" let-empresa>
+        {{ empresa.cnpj }}
+      </ng-template>
+      <ng-template appCelula="status" [appCelulaDe]="visiveis()" let-empresa>
+        <app-chip-status [status]="empresa.status" />
+      </ng-template>
+      <ng-template appCelula="cadastro" [appCelulaDe]="visiveis()" let-empresa>
+        {{ dataCurta(empresa.criadoEm) }}
+      </ng-template>
+      <ng-template appCelula="usuarios" [appCelulaDe]="visiveis()" let-empresa>
+        {{ empresa.totalUsuarios }}
+      </ng-template>
+      <ng-template appCelula="documentos" [appCelulaDe]="visiveis()" let-empresa>
+        {{ empresa.totalDocumentos }}
+      </ng-template>
+      <ng-template appCelula="consultas" [appCelulaDe]="visiveis()" let-empresa>
+        {{ empresa.consultasNoMes }}
+      </ng-template>
+      <ng-template appCelula="acoes" [appCelulaDe]="visiveis()" let-empresa>
+        <button
+          appBotao
+          variante="texto"
+          type="button"
+          [attr.aria-label]="(empresa.status === 'Ativa' ? 'Suspender ' : 'Ativar ') + empresa.nome"
+          (click)="alterarStatus(empresa)"
+        >
+          {{ empresa.status === 'Ativa' ? 'Suspender' : 'Ativar' }}
+        </button>
+      </ng-template>
+      <app-paginacao
+        rodape
+        itens="empresas"
+        [total]="filtradas().length"
+        [resumoCurto]="resumo()"
+        [(pagina)]="pagina"
+      />
+    </app-tabela>
+  } @else {
+    <app-sem-resultado titulo="Nenhuma empresa encontrada" [descricao]="semResultado().texto">
+      <button appBotao type="button" (click)="limparFiltros()">{{ semResultado().acao }}</button>
+    </app-sem-resultado>
+  }
+}

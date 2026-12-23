@@ -1,0 +1,69 @@
+:host {
+  display: grid;
+  gap: 28px;
+}
+
+app-estado-vazio,
+app-estado-erro {
+  max-width: 632px;
+}
+
+// O respiro de um título de página é de 24 px; o dos blocos do painel, de 28.
+.abaixo-do-titulo {
+  margin-top: -4px;
+}
+
+.abertura-carregando {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  height: 176px;
+  padding-left: 40px;
+  border-radius: var(--raio-bloco);
+  background: var(--cor-amarelo-claro);
+
+  app-esqueleto {
+    background: var(--cor-superficie);
+  }
+}
+
+.metricas {
+  display: grid;
+  grid-template-columns: 432fr 656fr;
+  gap: 24px;
+}
+
+.cards {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+
+  .empresa & {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mes & {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.erros {
+  display: grid;
+  gap: 12px;
+}
+
+.sem-erros {
+  padding: 23px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  background: var(--cor-superficie);
+
+  h3 {
+    font: var(--tipo-titulo-4);
+  }
+
+  p {
+    margin-top: 4px;
+    color: var(--cor-texto-secundario);
+  }
+}

@@ -1,14 +1,27 @@
 import type { Routes } from '@angular/router';
 import { papelEquipeGuard } from '@core/guards/papel-equipe.guard';
 import { PaginaProvisoria } from '@shared/ui/pagina-provisoria';
+import { DetalheEquipe } from './detalhe/detalhe-equipe';
+import { ListaEquipes } from './lista/lista-equipes';
 
-/** Usadas em `/empresa/equipes` (Admin) e em `/minhas-equipes` (Diretor). */
+/** Admin, em `/empresa/equipes`: todas as equipes da empresa. */
 export const equipesRoutes: Routes = [
+  { path: '', title: 'Equipes', component: ListaEquipes },
+  {
+    path: ':equipeId',
+    title: 'Equipe',
+    canActivate: [papelEquipeGuard([], { admin: true })],
+    component: DetalheEquipe,
+  },
+];
+
+/** Diretor, em `/minhas-equipes`: só as que dirige. */
+export const minhasEquipesRoutes: Routes = [
   { path: '', title: 'Equipes', component: PaginaProvisoria },
   {
     path: ':equipeId',
     title: 'Equipe',
-    canActivate: [papelEquipeGuard(['Diretor'], { admin: true })],
+    canActivate: [papelEquipeGuard(['Diretor'])],
     component: PaginaProvisoria,
   },
 ];

@@ -1,0 +1,14 @@
+// Barra de busca e filtros acima de uma tabela, e o card de busca sem resultado no lugar dela.
+@mixin barra {
+  display: grid;
+  grid-template-columns: 400px 200px;
+  gap: 16px;
+}
+
+@mixin sem-resultado {
+  max-width: 632px;
+  padding: 32px 40px;
+  border-radius: var(--raio-3);
+  background: var(--cor-superficie);
+  box-shadow: inset 0 0 0 1px var(--cor-borda);
+}
