@@ -37,6 +37,9 @@ interface DadosDaSessao {
   equipes: EquipeDaSessao[];
 }
 
+/** A tela sem permissão relê a sessão; se isso também levasse a ela, seria um laço. */
+const SEM_DESVIO = { context: tratarNaTela(403) };
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -148,7 +151,7 @@ export class AuthService {
 
   private buscarDados(): Observable<UsuarioAtual> {
     const sessao = this.sessao;
-    return this.http.get<UsuarioAtual>(api('/me')).pipe(
+    return this.http.get<UsuarioAtual>(api('/me'), SEM_DESVIO).pipe(
       switchMap((usuario) =>
         this.buscarEquipes(usuario).pipe(map((equipes): DadosDaSessao => ({ usuario, equipes }))),
       ),
@@ -163,7 +166,7 @@ export class AuthService {
   /** `/api/me` só traz vínculos, e o Admin não tem nenhum: para ele valem todas as da empresa. */
   private buscarEquipes(usuario: UsuarioAtual): Observable<EquipeDaSessao[]> {
     if (usuario.papelSistema !== 'Admin') return of(usuario.equipes);
-    return this.http.get<EquipeResumo[]>(api('/equipes')).pipe(
+    return this.http.get<EquipeResumo[]>(api('/equipes'), SEM_DESVIO).pipe(
       map((equipes) =>
         equipes.map(({ id, nome, totalMembros }) => ({
           equipeId: id,

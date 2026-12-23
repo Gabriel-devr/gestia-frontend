@@ -72,7 +72,7 @@ describe('Login', () => {
   ])('com voltar=%s, abre %s', async (voltar, destino) => {
     const { enviar, navegar } = await criar(of({}), { voltar });
     await enviar('helena@aurora.com.br', 'qualquer1');
-    expect(navegar).toHaveBeenCalledWith(destino, { replaceUrl: true });
+    expect(navegar).toHaveBeenCalledWith(destino, expect.objectContaining({ replaceUrl: true }));
   });
 
   it('na plataforma, não oferece conta nova nem troca de senha', async () => {

@@ -4,6 +4,7 @@ import { AuthService } from '@core/auth/auth.service';
 import { authGuard, inicioGuard } from '@core/guards/auth.guard';
 import { papelEmAlgumaEquipeGuard, papelEquipeGuard } from '@core/guards/papel-equipe.guard';
 import { papelSistemaGuard } from '@core/guards/papel-sistema.guard';
+import { sessaoAtualizadaGuard } from '@core/guards/sessao-atualizada.guard';
 
 declare const ngDevMode: unknown;
 
@@ -124,6 +125,7 @@ export const routes: Routes = [
       {
         path: 'sem-permissao',
         title: 'Sem permissão',
+        canActivate: [sessaoAtualizadaGuard],
         loadComponent: () => import('@layout/paginas/sem-permissao').then((m) => m.SemPermissao),
       },
     ],

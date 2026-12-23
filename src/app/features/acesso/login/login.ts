@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { lerProblema } from '@core/http/problema';
 import { rotaInicial } from '@core/navegacao/rota-inicial';
+import { APOS_ENTRAR } from '@core/navegacao/sem-permissao';
 import { Alerta } from '@shared/ui/alerta/alerta';
 import { Botao } from '@shared/ui/botao/botao';
 import { Campo } from '@shared/ui/campo/campo';
@@ -56,7 +57,8 @@ export class Login {
     const { email, senha } = this.formulario.getRawValue();
     this.enviando.set(true);
     this.auth.entrar({ email: email.trim(), senha }).subscribe({
-      next: () => void this.router.navigateByUrl(this.destino(), { replaceUrl: true }),
+      next: () =>
+        void this.router.navigateByUrl(this.destino(), { replaceUrl: true, info: APOS_ENTRAR }),
       error: (erro: unknown) => {
         this.enviando.set(false);
         this.recusar(erro);
