@@ -1,0 +1,31 @@
+@use 'app/shared/ui/lista/lista' as l;
+
+:host {
+  display: grid;
+  gap: 28px;
+  padding: var(--margem-conteudo);
+}
+
+app-estado-vazio,
+app-estado-erro {
+  max-width: 632px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  > h2 {
+    font: var(--tipo-titulo-3);
+  }
+
+  > p {
+    color: var(--cor-texto-secundario);
+  }
+}
+
+ul {
+  @include l.lista;
+}

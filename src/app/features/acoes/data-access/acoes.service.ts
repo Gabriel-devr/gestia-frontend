@@ -11,6 +11,7 @@ import type {
   MembroEquipe,
   StatusAcao,
 } from '@core/models';
+import { FALHAS_DO_SERVIDOR } from '@shared/util/falhas';
 import type { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -23,7 +24,9 @@ export class AcoesService {
 
   /** Ações da pessoa logada em todas as equipes dela. */
   listarMinhas(): Observable<Acao[]> {
-    return this.http.get<Acao[]>(api('/acoes/minhas'));
+    return this.http.get<Acao[]>(api('/acoes/minhas'), {
+      context: tratarNaTela(...FALHAS_DO_SERVIDOR),
+    });
   }
 
   criar(equipeId: Id, dados: CriarAcao): Observable<Acao> {

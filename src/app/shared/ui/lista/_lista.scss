@@ -1,0 +1,21 @@
+// Linhas dentro de uma moldura só. A borda é desenhada por cima, para não somar às medidas.
+@mixin lista {
+  position: relative;
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--raio-3);
+  background: var(--cor-borda);
+  list-style: none;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: inherit;
+    content: '';
+    pointer-events: none;
+  }
+}
