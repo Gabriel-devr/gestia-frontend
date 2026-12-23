@@ -1,0 +1,7 @@
+@use 'app/features/acesso/formulario' as f;
+
+@include f.pagina;
+
+.rodape .sozinha {
+  margin-left: 0;
+}
