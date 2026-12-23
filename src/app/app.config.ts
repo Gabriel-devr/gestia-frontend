@@ -8,9 +8,10 @@ import {
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { MAT_DATE_LOCALE } from '@angular/material/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, TitleStrategy, withComponentInputBinding } from '@angular/router';
 import { erroInterceptor } from '@core/http/erro.interceptor';
 import { jwtInterceptor } from '@core/http/jwt.interceptor';
+import { TituloStrategy } from '@core/navegacao/titulo.strategy';
 import { routes } from './app.routes';
 
 registerLocaleData(ptBr, 'pt-BR');
@@ -24,6 +25,7 @@ export const appConfig: ApplicationConfig = {
       withInterceptorsFromDi(),
     ),
     provideRouter(routes, withComponentInputBinding()),
+    { provide: TitleStrategy, useExisting: TituloStrategy },
     { provide: LOCALE_ID, useValue: 'pt-BR' },
     { provide: DEFAULT_CURRENCY_CODE, useValue: 'BRL' },
     { provide: MAT_DATE_LOCALE, useValue: 'pt-BR' },
