@@ -46,7 +46,7 @@
             <app-card-decisao
               [decisao]="decisao"
               [rota]="rotaDaDecisao(decisao)"
-              [quando]="quando(decisao.criadoEm)"
+              [quando]="haQuantosDias(decisao.criadoEm)"
               [legenda]="autoria(decisao)"
             />
           }

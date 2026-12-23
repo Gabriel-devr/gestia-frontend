@@ -17,7 +17,7 @@ import { EsqueletoCardDecisao, EsqueletoCardMetrica } from '@shared/ui/estados/e
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
 import { EstadoVazio } from '@shared/ui/estados/estado-vazio';
 import { saudar } from '@shared/util/saudacao';
-import { quando } from '@shared/util/tempo';
+import { haQuantosDias } from '@shared/util/tempo';
 import { contar } from '@shared/util/texto';
 import { PainelEquipeService } from './data-access/painel-equipe.service';
 
@@ -114,7 +114,7 @@ export class PainelDaEquipe {
   protected readonly emDia = computed(
     () => !!this.dados() && !this.decisoes().length && !this.acoes().length,
   );
-  protected readonly quando = quando;
+  protected readonly haQuantosDias = haQuantosDias;
 
   protected rotaDaDecisao({ id }: Decisao): readonly unknown[] {
     return this.rota('decisoes', id);

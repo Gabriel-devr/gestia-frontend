@@ -1,4 +1,4 @@
-import { diasAte, diaDaSemana, quando } from './tempo';
+import { diasAte, diaDaSemana, haQuantosDias, quando } from './tempo';
 
 describe('tempo', () => {
   beforeEach(() => {
@@ -14,6 +14,12 @@ describe('tempo', () => {
     expect(quando(em(22, 14, 20))).toBe('hoje, às 14:20');
     expect(quando(em(21, 23, 59))).toBe('ontem, às 23:59');
     expect(quando(em(14, 10, 0))).toBe('em 14/12/2026');
+  });
+
+  it('conta há quantos dias foi, pelo calendário', () => {
+    expect(haQuantosDias(em(22, 8, 0))).toBe('hoje');
+    expect(haQuantosDias(em(21, 23, 59))).toBe('ontem');
+    expect(haQuantosDias(em(17, 9, 0))).toBe('há 5 dias');
   });
 
   it('conta os dias pelo calendário, atravessando o ano', () => {
