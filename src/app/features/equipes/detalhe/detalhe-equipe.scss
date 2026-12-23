@@ -1,0 +1,52 @@
+:host {
+  display: grid;
+  gap: 24px;
+}
+
+.voltar {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--raio-1);
+  color: var(--cor-tinta);
+  font: var(--tipo-corpo-destaque);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+app-cabecalho-pagina,
+.cabecalho-carregando {
+  margin-top: -8px;
+}
+
+.cabecalho-carregando {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 74px;
+}
+
+.textos {
+  display: grid;
+  flex: 1;
+  gap: 18px;
+}
+
+app-estado-vazio,
+app-estado-erro {
+  max-width: 632px;
+}
+
+section {
+  display: grid;
+  gap: 12px;
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+}

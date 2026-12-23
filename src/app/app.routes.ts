@@ -66,7 +66,8 @@ export const routes: Routes = [
       {
         path: 'minhas-equipes',
         canActivate: [papelEmAlgumaEquipeGuard('Diretor')],
-        loadChildren: () => import('@features/equipes/equipes.routes').then((m) => m.equipesRoutes),
+        loadChildren: () =>
+          import('@features/equipes/equipes.routes').then((m) => m.minhasEquipesRoutes),
       },
       {
         path: 'minhas-acoes',
