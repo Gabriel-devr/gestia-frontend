@@ -1,7 +1,11 @@
-import type { Routes } from '@angular/router';
+import type { CanDeactivateFn, Routes } from '@angular/router';
 import { papelEquipeGuard } from '@core/guards/papel-equipe.guard';
+import type { ProporDecisao } from './nova/propor-decisao';
 
 const daEquipe = papelEquipeGuard(['Diretor', 'Colaborador']);
+
+const semPerderTexto: CanDeactivateFn<ProporDecisao> = (tela, _rota, _atual, destino) =>
+  tela.podeSair(destino.url);
 
 export const decisoesRoutes: Routes = [
   {
@@ -14,6 +18,7 @@ export const decisoesRoutes: Routes = [
     path: 'nova',
     title: 'Propor decisão',
     canActivate: [daEquipe],
+    canDeactivate: [semPerderTexto],
     loadComponent: () => import('./nova/propor-decisao').then((m) => m.ProporDecisao),
   },
   {

@@ -5,7 +5,7 @@ import type { UsuarioDaEmpresa } from '@core/models';
 import { DialogosDeEquipe } from '@shared/equipes/dialogos-de-equipe';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { Dialogos } from '@shared/ui/dialogo/dialogos';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { UsuariosService } from './data-access/usuarios.service';
 import { Usuarios } from './usuarios';
 
@@ -43,7 +43,11 @@ describe('Usuarios', () => {
         },
         {
           provide: AuthService,
-          useValue: { equipes, usuario: signal({ id: 'helena', organizacaoNome: 'Aurora' }) },
+          useValue: {
+            encerrada: NEVER,
+            equipes,
+            usuario: signal({ id: 'helena', organizacaoNome: 'Aurora' }),
+          },
         },
       ],
     });

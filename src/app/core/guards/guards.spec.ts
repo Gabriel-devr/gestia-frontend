@@ -1,8 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { type NavigationBehaviorOptions, provideRouter, Router } from '@angular/router';
 import { AuthService, type EquipeDaSessao } from '@core/auth/auth.service';
 import type { PapelSistema } from '@core/models';
+import { APOS_ENTRAR } from '@core/navegacao/sem-permissao';
 import { of, throwError } from 'rxjs';
 import { authGuard, inicioGuard, visitanteGuard } from './auth.guard';
 import { papelEmAlgumaEquipeGuard, papelEquipeGuard } from './papel-equipe.guard';
@@ -64,8 +65,8 @@ function montar(papelSistema: PapelSistema | null, equipes: EquipeDaSessao[] = [
   const router = TestBed.inject(Router);
   return {
     selecionarEquipe,
-    abrir: async (url: string) => {
-      await router.navigateByUrl(url);
+    abrir: async (url: string, extras?: NavigationBehaviorOptions) => {
+      await router.navigateByUrl(url, extras);
       return router.url;
     },
   };
@@ -92,6 +93,14 @@ describe('guards', () => {
     ['Usuario', [], '/minhas-acoes'],
   ] as const)('a raiz leva %s à sua primeira tela', async (papel, equipes, destino) => {
     expect(await montar(papel, [...equipes]).abrir('/')).toBe(destino);
+  });
+
+  it('logo após entrar, um endereço que não serve à pessoa a leva ao próprio início', async () => {
+    const { abrir } = montar('Usuario', [COLABORA]);
+    const extras = { info: APOS_ENTRAR };
+    expect(await abrir('/plataforma', extras)).toBe('/equipes/colabora/assistente');
+    expect(await abrir('/equipes/colabora/decisoes', extras)).toBe('/equipes/colabora/assistente');
+    expect(await abrir('/privada', extras)).toBe('/privada');
   });
 
   it('papelSistemaGuard separa a plataforma das empresas', async () => {

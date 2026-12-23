@@ -78,10 +78,16 @@ export class Shell {
     if (equipe.equipeId === this.auth.equipeSelecionada()?.equipeId) return;
     const menu = montarMenu(this.auth.papelSistema(), equipe);
     const destino = telaNaOutraEquipe(this.caminho(), menu, equipe.equipeId);
+    const anterior = this.auth.equipeSelecionada();
     this.auth.selecionarEquipe(equipe.equipeId);
-    if (destino) {
-      void this.router.navigateByUrl(destino === 'inicio' ? rotaInicial(this.auth) : destino);
-    }
+    if (!destino) return;
+    void this.router
+      .navigateByUrl(destino === 'inicio' ? rotaInicial(this.auth) : destino)
+      .then((foi) => {
+        // A pessoa desistiu de sair da tela: o topo volta a mostrar a equipe dela.
+        const continua = this.auth.equipeSelecionada()?.equipeId === equipe.equipeId;
+        if (foi === false && anterior && continua) this.auth.selecionarEquipe(anterior.equipeId);
+      });
   }
 
   protected sair(): void {

@@ -1,8 +1,17 @@
+import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
 import { Subject } from 'rxjs';
 import { Dialogos } from './dialogos';
 
 describe('Dialogos.confirmar', () => {
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideRouter([{ path: '**', children: [] }])],
+    }),
+  );
+
   const estavel = () => TestBed.tick();
   const botao = (texto: string) =>
     [...document.querySelectorAll<HTMLButtonElement>('app-confirmacao button')].find((b) =>
@@ -57,5 +66,16 @@ describe('Dialogos.confirmar', () => {
     botao('Revogar').click();
     envio.complete();
     await vi.waitFor(() => expect(respostas).toEqual([true]));
+  });
+
+  it.each([
+    ['ao sair da conta', () => TestBed.inject(AuthService).sair()],
+    ['ao ir para sem permissão', () => TestBed.inject(Router).navigateByUrl('/sem-permissao')],
+  ])('fecha %s, mesmo no meio de um envio', async (_quando, acontecer) => {
+    const respostas = abrir(() => new Subject());
+    botao('Revogar').click();
+    estavel();
+    void acontecer();
+    await vi.waitFor(() => expect(respostas).toEqual([false]));
   });
 });

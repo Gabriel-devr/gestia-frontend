@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
+import { sessaoAtualizadaGuard } from '@core/guards/sessao-atualizada.guard';
 import { api } from './api';
 import { tratarNaTela } from './contexto';
 import { erroInterceptor } from './erro.interceptor';
@@ -12,6 +13,8 @@ import { jwtInterceptor } from './jwt.interceptor';
 
 @Component({ template: '' })
 class Vazia {}
+
+const RECUSA = { status: 403, statusText: 'erro' };
 
 describe('interceptors', () => {
   const erroNoToast = vi.fn();
@@ -26,7 +29,10 @@ describe('interceptors', () => {
       providers: [
         provideHttpClient(withInterceptors([erroInterceptor, jwtInterceptor])),
         provideHttpClientTesting(),
-        provideRouter([{ path: '**', component: Vazia }]),
+        provideRouter([
+          { path: 'sem-permissao', component: Vazia, canActivate: [sessaoAtualizadaGuard] },
+          { path: '**', component: Vazia },
+        ]),
         { provide: NotificacaoService, useValue: { erro: erroNoToast } },
       ],
     });
@@ -66,9 +72,45 @@ describe('interceptors', () => {
     expect(auth.token()).toBe('t2');
   });
 
-  it('no 403, abre a tela sem permissão', async () => {
+  it('descarta a resposta e o erro que chegam depois de sair, mesmo se a pessoa voltar', async () => {
+    const auth = TestBed.inject(AuthService);
+    const reagir = vi.fn();
+    const observador = { next: reagir, error: reagir, complete: reagir };
+    http.get(api('/a')).subscribe(observador);
+    http.get(api('/b')).subscribe(observador);
+    http.get(api('/c')).subscribe(observador);
+    auth.sair();
+    auth.iniciarSessao({ token: 't1' } as never).subscribe();
+    servidor.expectOne(api('/a')).flush({ id: 1 });
+    servidor.expectOne(api('/b')).flush(null, { status: 500, statusText: 'erro' });
+    servidor.expectOne(api('/c')).flush(null, { status: 403, statusText: 'erro' });
+    await new Promise((pronto) => setTimeout(pronto));
+    expect(reagir).not.toHaveBeenCalled();
+    expect(erroNoToast).not.toHaveBeenCalled();
+    expect(router.url).toBe('/minhas-acoes');
+  });
+
+  it('no 403, relê a sessão e abre a tela sem permissão', async () => {
     falhar(403);
+    const eu = { id: 'u1', papelSistema: 'Usuario', equipes: [] };
+    await vi.waitFor(() => servidor.expectOne(api('/me')).flush(eu));
+    expect(TestBed.inject(AuthService).equipes()).toEqual([]);
     await vi.waitFor(() => expect(router.url).toBe('/sem-permissao'));
+  });
+
+  it('relê a sessão uma vez quando a tela inteira é recusada, sem laço se isso também falhar', async () => {
+    for (const caminho of ['/a', '/b', '/c'] as const) {
+      http.get(api(caminho)).subscribe({ error: () => undefined });
+    }
+    for (const caminho of ['/a', '/b', '/c'] as const) {
+      servidor.expectOne(api(caminho)).flush(null, { status: 403, statusText: 'erro' });
+    }
+    await vi.waitFor(() => servidor.expectOne(api('/me')).flush(null, RECUSA));
+    await vi.waitFor(() => expect(router.url).toBe('/sem-permissao'));
+    http.get(api('/d')).subscribe({ error: () => undefined });
+    servidor.expectOne(api('/d')).flush(null, RECUSA);
+    await new Promise((pronto) => setTimeout(pronto));
+    servidor.verify();
   });
 
   it('mostra os demais erros em toast e repassa a falha', () => {

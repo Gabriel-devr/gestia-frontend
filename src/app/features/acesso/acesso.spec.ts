@@ -1,7 +1,8 @@
 import type { AbstractControl, ValidatorFn } from '@angular/forms';
 import { FormControl } from '@angular/forms';
 import { formatarCnpj, limparCnpj } from './cnpj';
-import { cnpjCompleto, emailCompleto, senhaNova } from './validadores';
+import { emailCompleto } from '@shared/util/validadores';
+import { cnpjCompleto, senhaNova } from './validadores';
 
 const mensagem = (validar: ValidatorFn, valor: string) => {
   const controle: AbstractControl = new FormControl(valor);

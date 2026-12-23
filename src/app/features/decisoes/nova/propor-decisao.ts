@@ -3,6 +3,7 @@ import {
   afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -13,14 +14,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import {
-  type AbstractControl,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  type ValidationErrors,
-} from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { nomeDaEquipe } from '@core/auth/nome-da-equipe';
 import { lerProblema } from '@core/http/problema';
 import type { Id, TrechoFonte } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
@@ -37,16 +34,13 @@ import { Dialogos } from '@shared/ui/dialogo/dialogos';
 import { Esqueleto } from '@shared/ui/estados/esqueleto';
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
 import { acomodar } from '@shared/util/acomodar';
+import { enquantoNaTela } from '@shared/util/enquanto-na-tela';
 import { focarPrimeiroErro } from '@shared/util/foco';
-import { finalize, map, type Observable, of } from 'rxjs';
+import { preenchido } from '@shared/util/validadores';
+import { finalize, map, type Observable, of, tap } from 'rxjs';
 import { DecisoesService } from '../data-access/decisoes.service';
 import { AdicionarFonte, type DadosAdicionarFonte } from './adicionar-fonte';
 import { daConsulta, daDecisao, type Origem, SEM_ORIGEM } from './origem';
-
-/** Só espaços não contam como preenchido. */
-function preenchido({ value }: AbstractControl<string>): ValidationErrors | null {
-  return value.trim() ? null : { required: true };
-}
 
 /**
  * Formulário da proposta. Com `?consulta=id`, abre com a resposta do assistente e as fontes dela;
@@ -78,7 +72,9 @@ export class ProporDecisao {
   private readonly notificacao = inject(NotificacaoService);
   private readonly documentos = inject(AbrirDocumentoService);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly destruicao = inject(DestroyRef);
   private readonly injector = inject(Injector);
+  private readonly seAindaAqui = enquantoNaTela();
 
   readonly equipeId = input.required<Id>();
   readonly consulta = input<Id>();
@@ -86,9 +82,7 @@ export class ProporDecisao {
 
   private readonly alerta = viewChild(Alerta);
 
-  protected readonly equipe = computed(
-    () => this.auth.equipes().find((e) => e.equipeId === this.equipeId())?.nome ?? '',
-  );
+  protected readonly equipe = computed(() => nomeDaEquipe(this.auth, this.equipeId()));
   protected readonly voltar = computed(() => {
     const consulta = this.consulta();
     return consulta
@@ -130,10 +124,13 @@ export class ProporDecisao {
   );
 
   protected readonly form = inject(NonNullableFormBuilder).group({
-    titulo: ['', preenchido],
-    contexto: ['', preenchido],
+    titulo: ['', preenchido('Escreva um título que diga o que será feito.')],
+    contexto: ['', preenchido('Conte o que aconteceu e por que é preciso decidir.')],
     alternativas: [''],
-    justificativa: ['', preenchido],
+    justificativa: [
+      '',
+      preenchido('Explique por que esta é a melhor alternativa. O diretor avalia com base nisso.'),
+    ],
   });
   private readonly trechos = linkedSignal<Origem | null, TrechoFonte[]>({
     source: () => (this.origem.hasValue() ? this.origem.value() : null),
@@ -150,6 +147,27 @@ export class ProporDecisao {
     effect(() => {
       if (this.origem.hasValue()) this.form.reset(this.origem.value().campos);
     });
+  }
+
+  /**
+   * Pergunta antes de perder o que foi digitado. Não pergunta durante o envio, que segue sozinho,
+   * nem quando a saída não é escolha da pessoa: ao sair da conta ou ao perder o acesso.
+   */
+  podeSair(destino: string): boolean | Observable<boolean> {
+    const obrigada = !this.auth.token() || destino.startsWith('/sem-permissao');
+    const digitou =
+      this.form.dirty && Object.values(this.form.getRawValue()).some((texto) => texto.trim());
+    if (obrigada || this.enviando() || !digitou) return true;
+    return this.dialogos
+      .confirmar({
+        titulo: 'Sair sem enviar a proposta?',
+        detalhe: 'O que você escreveu será perdido.',
+        confirmar: 'Sair sem enviar',
+      })
+      .pipe(
+        // Um redirecionamento no caminho não deve perguntar de novo.
+        tap((sair) => sair && this.form.markAsPristine()),
+      );
   }
 
   protected adicionarFonte(): void {
@@ -219,8 +237,13 @@ export class ProporDecisao {
       .pipe(finalize(() => this.enviando.set(false)))
       .subscribe({
         next: ({ id, equipeId, equipeNome }) => {
-          // Voltar depois do envio não deve reabrir o formulário já enviado.
-          void this.router.navigate(['/equipes', equipeId, 'decisoes', id], { replaceUrl: true });
+          this.form.markAsPristine();
+          this.seAindaAqui(() => {
+            // Trocar de equipe no meio do envio reaproveita a tela para outra proposta.
+            if (this.equipeId() !== equipeId) return;
+            // Voltar depois do envio não deve reabrir o formulário já enviado.
+            void this.router.navigate(['/equipes', equipeId, 'decisoes', id], { replaceUrl: true });
+          });
           this.notificacao.sucesso('Decisão enviada', {
             detalhe: `O diretor de ${equipeNome} já pode avaliar.`,
           });
@@ -233,6 +256,13 @@ export class ProporDecisao {
   private mostrarErros(erro: unknown): void {
     const problema = lerProblema(erro);
     if (problema.status !== 400) return;
+    if (this.destruicao.destroyed) {
+      // Sem o formulário para mostrar o motivo, o aviso é o único jeito de saber que não foi.
+      this.notificacao.erro('A decisão não foi enviada', {
+        detalhe: Object.values(problema.errors ?? {})[0]?.[0] ?? problema.detail,
+      });
+      return;
+    }
     const gerais: string[] = [];
     for (const [nome, mensagens] of Object.entries(problema.errors ?? {})) {
       const texto = mensagens.join(' ');

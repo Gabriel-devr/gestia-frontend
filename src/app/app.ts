@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
@@ -9,6 +9,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { ShellCarregando } from '@layout/shell/shell-carregando';
 import { filter, map, take } from 'rxjs';
 
@@ -43,4 +44,11 @@ export class App {
 
   /** Só quem já tem sessão vê a moldura; para os outros, a primeira tela é a de login. */
   protected readonly abrindo = computed(() => !this.primeiraTelaPronta() && !!this.auth.token());
+
+  constructor() {
+    const notificacao = inject(NotificacaoService);
+    effect(() => {
+      if (this.primeiraTelaPronta()) notificacao.preparar();
+    });
+  }
 }

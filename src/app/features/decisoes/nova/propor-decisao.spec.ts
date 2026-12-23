@@ -8,7 +8,7 @@ import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { Dialogos } from '@shared/ui/dialogo/dialogos';
 import { of, Subject, throwError } from 'rxjs';
 import { DecisoesService } from '../data-access/decisoes.service';
-import { ProporDecisao } from './propor-decisao';
+import { decisoesRoutes } from '../decisoes.routes';
 
 const trecho = (trechoId: string) =>
   ({ trechoId, documentoId: 'd1', documentoTitulo: `Documento ${trechoId}` }) as TrechoFonte;
@@ -19,19 +19,24 @@ const consulta = {
   citacoes: [trecho('t1'), trecho('t2')],
 } as unknown as Consulta;
 
+/** A rota de verdade, com a pergunta ao sair, mas sem o guard de papel. */
+const nova = decisoesRoutes.find(({ path }) => path === 'nova');
+
 describe('ProporDecisao', () => {
   const service = { consultaDeOrigem: vi.fn(), obter: vi.fn(), propor: vi.fn() };
-  const dialogos = { abrir: vi.fn() };
-  const notificacao = { sucesso: vi.fn() };
+  const dialogos = { abrir: vi.fn(), confirmar: vi.fn() };
+  const token = vi.fn();
+  const notificacao = { sucesso: vi.fn(), erro: vi.fn() };
 
   beforeEach(() => {
     vi.resetAllMocks();
+    token.mockReturnValue('t');
     service.consultaDeOrigem.mockReturnValue(of(consulta));
     TestBed.configureTestingModule({
       providers: [
         provideRouter(
           [
-            { path: 'equipes/:equipeId/decisoes/nova', component: ProporDecisao },
+            { ...nova, path: 'equipes/:equipeId/decisoes/nova', canActivate: [] },
             { path: '**', children: [] },
           ],
           withComponentInputBinding(),
@@ -43,6 +48,7 @@ describe('ProporDecisao', () => {
           provide: AuthService,
           useValue: {
             equipes: () => [{ equipeId: 'e1', nome: 'Compras' }],
+            token,
             usuario: () => ({ id: 'p1' }),
           },
         },
@@ -66,7 +72,7 @@ describe('ProporDecisao', () => {
       raiz.querySelector<HTMLElement>('[type=submit]')!.click();
       await estavel();
     };
-    return { raiz, campo, preencher, enviar, estavel };
+    return { harness, raiz, campo, preencher, enviar, estavel };
   }
 
   it('abre com o contexto e as fontes da resposta e envia a proposta', async () => {
@@ -124,6 +130,66 @@ describe('ProporDecisao', () => {
     await enviar();
     expect(service.propor).toHaveBeenCalledOnce();
     expect(campo('titulo').readOnly).toBe(true);
+  });
+
+  it('avisa do envio sem tirar a pessoa da tela para onde ela foi', async () => {
+    const chegada = new Subject<Pick<Decisao, 'id' | 'equipeId' | 'equipeNome'>>();
+    service.propor.mockReturnValue(chegada);
+    const { harness, preencher, enviar } = await abrir();
+    await preencher('titulo', 'Título');
+    await preencher('justificativa', 'Porque sim');
+    await enviar();
+    await harness.navigateByUrl('/minhas-acoes');
+    expect(chegada.observed).toBe(true);
+    chegada.next({ id: 'd9', equipeId: 'e1', equipeNome: 'Compras' });
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/minhas-acoes');
+    expect(notificacao.sucesso).toHaveBeenCalledOnce();
+  });
+
+  it('avisa da recusa que chega depois de a pessoa sair da tela', async () => {
+    const chegada = new Subject<never>();
+    service.propor.mockReturnValue(chegada);
+    const { harness, preencher, enviar } = await abrir();
+    await preencher('titulo', 'Título');
+    await preencher('justificativa', 'Porque sim');
+    await enviar();
+    await harness.navigateByUrl('/minhas-acoes');
+    const corpo = { title: 'Dados inválidos', status: 400, errors: { titulo: ['Já existe.'] } };
+    chegada.error(new HttpErrorResponse({ status: 400, error: corpo }));
+    expect(notificacao.erro).toHaveBeenCalledWith('A decisão não foi enviada', {
+      detalhe: 'Já existe.',
+    });
+  });
+
+  describe('ao sair', () => {
+    const url = () => TestBed.inject(Router).url;
+
+    it('pergunta só se algo foi digitado, e fica se a pessoa desistir', async () => {
+      const { harness, preencher } = await abrir();
+      await preencher('titulo', 'Título');
+      dialogos.confirmar.mockReturnValue(of(false));
+      await harness.navigateByUrl('/minhas-acoes');
+      expect(url()).toContain('/decisoes/nova');
+      dialogos.confirmar.mockReturnValue(of(true));
+      await harness.navigateByUrl('/minhas-acoes');
+      expect(url()).toBe('/minhas-acoes');
+      expect(dialogos.confirmar).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ['sem nada digitado', '', '/minhas-acoes', 't'],
+      ['só com espaços', '  ', '/minhas-acoes', 't'],
+      ['ao sair da conta', 'Título', '/login', null],
+      ['ao perder o acesso', 'Título', '/sem-permissao', 't'],
+    ])('não pergunta %s', async (_caso, titulo, destino, comToken) => {
+      const { harness, preencher } = await abrir('');
+      if (titulo) await preencher('titulo', titulo);
+      token.mockReturnValue(comToken);
+      await harness.navigateByUrl(destino);
+      expect(url()).toBe(destino);
+      expect(dialogos.confirmar).not.toHaveBeenCalled();
+    });
   });
 
   it('remove e adiciona fontes, renumerando', async () => {

@@ -13,9 +13,9 @@ import { Botao } from '@shared/ui/botao/botao';
 import { Campo } from '@shared/ui/campo/campo';
 import { Entrada } from '@shared/ui/campo/entrada';
 import { focarPrimeiroErro } from '@shared/util/foco';
+import { emailCompleto } from '@shared/util/validadores';
 import { AcessoService } from '../data-access/acesso.service';
 import { MolduraAcesso } from '../moldura/moldura-acesso';
-import { emailCompleto } from '../validadores';
 
 const ESPERA_PARA_REENVIAR = 60;
 

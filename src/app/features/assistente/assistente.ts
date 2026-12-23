@@ -14,6 +14,7 @@ import {
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { nomeDaEquipe } from '@core/auth/nome-da-equipe';
 import type { Consulta, Id } from '@core/models';
 import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { AbrirDocumentoService } from '@shared/data-access/abrir-documento.service';
@@ -27,6 +28,7 @@ import { Esqueleto } from '@shared/ui/estados/esqueleto';
 import { EstadoErro } from '@shared/ui/estados/estado-erro';
 import { Icone } from '@shared/ui/icone/icone';
 import { acomodar } from '@shared/util/acomodar';
+import { enquantoNaTela } from '@shared/util/enquanto-na-tela';
 import { quando } from '@shared/util/tempo';
 import { CampoPergunta } from './componentes/campo-pergunta';
 import { PainelHistorico } from './componentes/painel-historico';
@@ -71,6 +73,7 @@ export class Assistente {
   private readonly clipboard = inject(Clipboard);
   private readonly documentos = inject(AbrirDocumentoService);
   private readonly injector = inject(Injector);
+  private readonly seAindaAqui = enquantoNaTela();
 
   readonly equipeId = input.required<Id>();
   /** Resposta aberta, vinda da URL. */
@@ -82,9 +85,7 @@ export class Assistente {
   private readonly abrirHistorico = viewChild<ElementRef<HTMLElement>>('abrirHistorico');
 
   protected readonly ehDiretor = computed(() => this.auth.papelEm(this.equipeId()) === 'Diretor');
-  protected readonly equipe = computed(
-    () => this.auth.equipes().find((e) => e.equipeId === this.equipeId())?.nome ?? '',
-  );
+  protected readonly equipe = computed(() => nomeDaEquipe(this.auth, this.equipeId()));
 
   protected readonly historico = rxResource({
     params: () => this.equipeId(),
@@ -205,15 +206,17 @@ export class Assistente {
     this.irParaOTopo();
 
     this.service.perguntar(equipeId, { pergunta }).subscribe({
-      next: (consulta) => {
-        if (this.equipeId() !== equipeId) return;
-        this.guardar(consulta);
-        // A pessoa pode ter aberto outra resposta enquanto esta não chegava.
-        if (this.envio() !== envio) return;
-        this.recente.set(consulta);
-        void this.abrirConsulta(consulta.id);
-        this.avisar(consulta);
-      },
+      // Fora daqui não há o que mostrar: a resposta fica no histórico, para quando a pessoa voltar.
+      next: (consulta) =>
+        this.seAindaAqui(() => {
+          if (this.equipeId() !== equipeId) return;
+          this.guardar(consulta);
+          // A pessoa pode ter aberto outra resposta enquanto esta não chegava.
+          if (this.envio() !== envio) return;
+          this.recente.set(consulta);
+          void this.abrirConsulta(consulta.id);
+          this.avisar(consulta);
+        }),
       error: () => {
         if (this.envio() === envio) this.envio.set({ ...envio, falhou: true });
       },

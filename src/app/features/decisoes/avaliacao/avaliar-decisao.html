@@ -50,7 +50,7 @@
         aria-labelledby="titulo-avaliacao"
       >
         @if (avaliacao(); as avaliacao) {
-          <h2 id="titulo-avaliacao">{{ avaliacao.titulo }}</h2>
+          <h2 #resultado id="titulo-avaliacao" tabindex="-1">{{ avaliacao.titulo }}</h2>
           @if (avaliacao.comentario) {
             <p class="comentario">{{ avaliacao.comentario }}</p>
           }

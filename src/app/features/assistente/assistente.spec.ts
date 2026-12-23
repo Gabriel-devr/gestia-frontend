@@ -56,7 +56,10 @@ describe('Assistente', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(
-          [{ path: 'equipes/:equipeId/assistente', component: Assistente }],
+          [
+            { path: 'equipes/:equipeId/assistente', component: Assistente },
+            { path: 'minhas-acoes', children: [] },
+          ],
           withComponentInputBinding(),
         ),
         { provide: AssistenteService, useValue: service },
@@ -127,6 +130,30 @@ describe('Assistente', () => {
     await harness.fixture.whenStable();
     expect(raiz.querySelector('h1')?.textContent).toBe('Pergunta antiga?');
     expect(raiz.querySelector('app-painel-historico')?.textContent).toContain('Pergunta nova?');
+  });
+
+  it('não puxa de volta quem saiu da tela antes da resposta', async () => {
+    const chegada = new Subject<Consulta>();
+    service.perguntar.mockReturnValue(chegada);
+    const { harness, clicar } = await abrir();
+    await clicar('Quem aprova?');
+    await harness.navigateByUrl('/minhas-acoes');
+    expect(chegada.observed).toBe(true);
+    chegada.next(consulta('c1'));
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/minhas-acoes');
+  });
+
+  it('nem quem já está a caminho de outra tela', async () => {
+    const chegada = new Subject<Consulta>();
+    service.perguntar.mockReturnValue(chegada);
+    const { harness, clicar } = await abrir();
+    await clicar('Quem aprova?');
+    const saida = harness.navigateByUrl('/minhas-acoes');
+    chegada.next(consulta('c1'));
+    await saida;
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/minhas-acoes');
   });
 
   it('abre o trecho citado e fecha o histórico, que disputaria o espaço', async () => {

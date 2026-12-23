@@ -8,10 +8,11 @@ import { Botao } from '@shared/ui/botao/botao';
 import { Campo } from '@shared/ui/campo/campo';
 import { Entrada } from '@shared/ui/campo/entrada';
 import { focarPrimeiroErro } from '@shared/util/foco';
+import { emailCompleto, preenchido } from '@shared/util/validadores';
 import { MascaraCnpj } from '../cnpj';
 import { AcessoService } from '../data-access/acesso.service';
 import { MolduraAcesso } from '../moldura/moldura-acesso';
-import { cnpjCompleto, emailCompleto, preenchido, senhaNova } from '../validadores';
+import { cnpjCompleto, senhaNova } from '../validadores';
 
 @Component({
   selector: 'app-cadastro',

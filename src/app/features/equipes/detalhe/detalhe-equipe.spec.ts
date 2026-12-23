@@ -6,7 +6,7 @@ import { NotificacaoService } from '@core/notificacoes/notificacao.service';
 import { EquipesService } from '@shared/data-access/equipes.service';
 import { DialogosDeEquipe } from '@shared/equipes/dialogos-de-equipe';
 import { Dialogos } from '@shared/ui/dialogo/dialogos';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { DetalheEquipe } from './detalhe-equipe';
 
 const membro = (nome: string, papel: PapelEquipe, ativo = true): MembroEquipe => ({
@@ -42,7 +42,7 @@ describe('DetalheEquipe', () => {
         { provide: DialogosDeEquipe, useValue: { adicionarMembro, redefinirSenha } },
         {
           provide: AuthService,
-          useValue: { usuario: () => ({ id: euId }), recarregar },
+          useValue: { encerrada: NEVER, usuario: () => ({ id: euId }), recarregar },
         },
         { provide: NotificacaoService, useValue: { sucesso: vi.fn() } },
       ],

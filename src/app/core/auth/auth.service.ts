@@ -17,6 +17,7 @@ import {
   type Observable,
   of,
   shareReplay,
+  Subject,
   switchMap,
   tap,
   throwError,
@@ -36,6 +37,9 @@ interface DadosDaSessao {
   equipes: EquipeDaSessao[];
 }
 
+/** A tela sem permissão relê a sessão; se isso também levasse a ela, seria um laço. */
+const SEM_DESVIO = { context: tratarNaTela(403) };
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -45,6 +49,11 @@ export class AuthService {
   private readonly dados = signal<DadosDaSessao | null>(null);
   private readonly equipeSelecionadaId = signal<Id | null>(null);
   private carregamento: Observable<UsuarioAtual | null> | null = null;
+  private numeroDaSessao = 0;
+  private readonly _encerrada = new Subject<void>();
+
+  /** Avisa quem guarda algo da sessão, como diálogos e toasts abertos, que ela acabou. */
+  readonly encerrada = this._encerrada.asObservable();
 
   readonly token = this._token.asReadonly();
   readonly usuario = computed(() => this.dados()?.usuario ?? null);
@@ -54,6 +63,14 @@ export class AuthService {
     () => this.equipes().find((e) => e.equipeId === this.equipeSelecionadaId()) ?? null,
   );
   readonly papelNaEquipe = computed(() => this.equipeSelecionada()?.papel ?? null);
+
+  /**
+   * Muda a cada entrada e saída. Comparar o token não basta para reconhecer o que ficou da sessão
+   * anterior: quem sai e entra de novo pode receber o mesmo.
+   */
+  get sessao(): number {
+    return this.numeroDaSessao;
+  }
 
   /** 400, 401 e 403 (empresa suspensa) ficam com a tela de login, que os explica no formulário. */
   entrar(credenciais: Credenciais): Observable<UsuarioAtual> {
@@ -69,9 +86,11 @@ export class AuthService {
     this.sair();
     this.armazenamento.gravarToken(token);
     this._token.set(token);
+    const sessao = this.sessao;
     return this.buscarDados().pipe(
       catchError((erro: unknown) => {
-        if (this._token() === token) this.sair();
+        // Sem avisar o fim da sessão, que fecharia o toast com o motivo da falha.
+        if (this.sessao === sessao) this.limpar();
         return throwError(() => erro);
       }),
     );
@@ -117,6 +136,12 @@ export class AuthService {
 
   /** Encerra a sessão. Quem chama decide para onde navegar. */
   sair(): void {
+    this.limpar();
+    this._encerrada.next();
+  }
+
+  private limpar(): void {
+    this.numeroDaSessao++;
     this.armazenamento.apagarToken();
     this._token.set(null);
     this.dados.set(null);
@@ -125,14 +150,14 @@ export class AuthService {
   }
 
   private buscarDados(): Observable<UsuarioAtual> {
-    const token = this._token();
-    return this.http.get<UsuarioAtual>(api('/me')).pipe(
+    const sessao = this.sessao;
+    return this.http.get<UsuarioAtual>(api('/me'), SEM_DESVIO).pipe(
       switchMap((usuario) =>
         this.buscarEquipes(usuario).pipe(map((equipes): DadosDaSessao => ({ usuario, equipes }))),
       ),
       tap((dados) => {
         // A pessoa pode ter saído ou trocado de conta enquanto a resposta não chegava.
-        if (this._token() === token) this.aplicar(dados);
+        if (this.sessao === sessao) this.aplicar(dados);
       }),
       map(({ usuario }) => usuario),
     );
@@ -141,7 +166,7 @@ export class AuthService {
   /** `/api/me` só traz vínculos, e o Admin não tem nenhum: para ele valem todas as da empresa. */
   private buscarEquipes(usuario: UsuarioAtual): Observable<EquipeDaSessao[]> {
     if (usuario.papelSistema !== 'Admin') return of(usuario.equipes);
-    return this.http.get<EquipeResumo[]>(api('/equipes')).pipe(
+    return this.http.get<EquipeResumo[]>(api('/equipes'), SEM_DESVIO).pipe(
       map((equipes) =>
         equipes.map(({ id, nome, totalMembros }) => ({
           equipeId: id,

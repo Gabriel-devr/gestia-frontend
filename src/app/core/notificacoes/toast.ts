@@ -1,5 +1,4 @@
-import type { ComponentType } from '@angular/cdk/portal';
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, type Type } from '@angular/core';
 
 export interface OpcoesToast {
   /** O que fazer agora. O título já diz o que houve. */
@@ -13,8 +12,16 @@ export interface DadosToast extends OpcoesToast {
   titulo: string;
 }
 
+/** Quem desenha o toast, com o componente e o Material. */
+export interface ExibidorDeToast {
+  mostrar(dados: DadosToast): void;
+  fechar(): void;
+}
+
 /**
- * Componente que desenha o toast, com os dados em `MAT_SNACK_BAR_DATA`. O core só conhece o
+ * Traz o exibidor sob demanda, para o Material não pesar no pacote inicial. O core só conhece o
  * contrato; o visual fica em `shared/ui` e é ligado em `app.config.ts`.
  */
-export const COMPONENTE_TOAST = new InjectionToken<ComponentType<unknown>>('COMPONENTE_TOAST');
+export const CARREGAR_TOAST = new InjectionToken<() => Promise<Type<ExibidorDeToast>>>(
+  'CARREGAR_TOAST',
+);

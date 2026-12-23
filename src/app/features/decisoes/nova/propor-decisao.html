@@ -48,10 +48,7 @@
     }
     <div class="colunas">
       <div class="campos">
-        <app-campo
-          rotulo="Título"
-          [mensagens]="{ required: 'Escreva um título que diga o que será feito.' }"
-        >
+        <app-campo rotulo="Título">
           <input
             appEntrada
             formControlName="titulo"
@@ -59,24 +56,13 @@
             [readonly]="enviando()"
           />
         </app-campo>
-        <app-campo
-          rotulo="Contexto"
-          ajuda="O que aconteceu e por que é preciso decidir."
-          [mensagens]="{ required: 'Conte o que aconteceu e por que é preciso decidir.' }"
-        >
+        <app-campo rotulo="Contexto" ajuda="O que aconteceu e por que é preciso decidir.">
           <textarea appEntrada formControlName="contexto" [readonly]="enviando()"></textarea>
         </app-campo>
         <app-campo rotulo="Alternativas" ajuda="O que mais foi considerado.">
           <textarea appEntrada formControlName="alternativas" [readonly]="enviando()"></textarea>
         </app-campo>
-        <app-campo
-          rotulo="Justificativa"
-          ajuda="Por que esta alternativa, e não as outras."
-          [mensagens]="{
-            required:
-              'Explique por que esta é a melhor alternativa. O diretor avalia com base nisso.',
-          }"
-        >
+        <app-campo rotulo="Justificativa" ajuda="Por que esta alternativa, e não as outras.">
           <textarea
             appEntrada
             formControlName="justificativa"

@@ -68,7 +68,8 @@ export class DetalheDecisao {
   protected readonly avaliacao = computed(() => {
     const decisao = this.decisao();
     if (!decisao?.avaliadaPor || !decisao.avaliadaEm) return null;
-    const verbo = decisao.status === 'Aprovada' ? 'aprovou' : 'rejeitou';
+    // Em revisão é uma aprovada que cita um documento substituído depois.
+    const verbo = decisao.status === 'Rejeitada' ? 'rejeitou' : 'aprovou';
     return {
       titulo: `${decisao.avaliadaPor.nome} ${verbo}`,
       comentario: decisao.comentarioAvaliacao,
