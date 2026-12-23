@@ -1,0 +1,109 @@
+:host {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-3);
+  background: var(--cor-superficie);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+th {
+  height: 44px;
+  padding: 0 16px;
+  color: var(--cor-texto-secundario);
+  font: var(--tipo-cabecalho-tabela);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: -6px;
+    padding: 6px;
+    border: 0;
+    border-radius: var(--raio-1);
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--cor-tinta);
+    }
+  }
+
+  app-icone {
+    transition: transform 160ms var(--saida-suave);
+  }
+
+  .subindo {
+    transform: rotate(180deg);
+  }
+
+  // Continua no lugar, para o título não andar quando a coluna passa a ordenar.
+  .inativa {
+    opacity: 0;
+  }
+
+  button:is(:hover, :focus-visible) .inativa {
+    opacity: 0.5;
+  }
+}
+
+td {
+  height: 57px;
+  padding: 0 16px;
+  border-top: 1px solid var(--cor-borda);
+  overflow-wrap: break-word;
+}
+
+.linha:hover {
+  background: var(--cor-fundo);
+}
+
+.clicavel {
+  cursor: pointer;
+}
+
+.clicavel:focus-visible {
+  outline: 2px solid var(--cor-foco);
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.sem-linhas {
+  padding: 32px 40px;
+}
+
+.pilha {
+  display: grid;
+  gap: 10px;
+}
+
+.ponta {
+  margin-left: auto;
+}
+
+.rodape {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 16px;
+  border-top: 1px solid var(--cor-borda);
+
+  &[hidden],
+  &:empty {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  th app-icone {
+    transition: none;
+  }
+}
