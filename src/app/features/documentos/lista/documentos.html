@@ -83,6 +83,7 @@
         <button
           appBotaoIcone="acoes"
           tamanho="compacto"
+          [id]="'acoes-' + documento.id"
           [rotulo]="'Ações de ' + documento.titulo"
           [matMenuTriggerFor]="menu"
           [matMenuTriggerData]="{ documento }"

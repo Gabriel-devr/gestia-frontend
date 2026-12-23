@@ -1,6 +1,8 @@
 import {
+  afterNextRender,
   Component,
   computed,
+  DestroyRef,
   effect,
   ElementRef,
   inject,
@@ -86,6 +88,7 @@ export class Documentos {
   private readonly dialogos = inject(Dialogos);
   private readonly notificacao = inject(NotificacaoService);
   private readonly arquivos = inject(AbrirDocumentoService);
+  private readonly destruicao = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
@@ -167,7 +170,10 @@ export class Documentos {
     effect(() => {
       // Roda antes do redesenho, com as linhas ainda no lugar antigo.
       if (!this.visiveis().some(({ id }) => id === this.recemEnviado)) return;
+      const novo = this.recemEnviado!;
       this.recemEnviado = null;
+      // A linha que tinha o foco pode ter ido para outra página com a chegada da nova.
+      this.focarLinha(novo, true);
       acomodar(() => this.elemento.querySelectorAll('tr.linha'), this.injector);
     });
     effect(() => {
@@ -189,6 +195,7 @@ export class Documentos {
       })
       .afterClosed()
       .subscribe((documento) => {
+        if (substituir) this.focarLinha(substituir.id);
         if (!documento) return;
         // O documento novo precisa aparecer, mesmo que um filtro o escondesse.
         this.recemEnviado = documento.id;
@@ -212,6 +219,7 @@ export class Documentos {
         executar: () => this.alterarStatus(documento, 'Revogado'),
       })
       .subscribe((revogou) => {
+        this.focarLinha(documento.id);
         if (!revogou) return;
         this.notificacao.sucesso('Documento revogado', {
           detalhe: `O assistente não usa mais “${documento.titulo}”.`,
@@ -230,11 +238,31 @@ export class Documentos {
         executar: () => this.alterarStatus(documento, 'Vigente'),
       })
       .subscribe((reativou) => {
+        this.focarLinha(documento.id);
         if (!reativou) return;
         this.notificacao.sucesso('Documento reativado', {
           detalhe: `“${documento.titulo}” voltou a ser vigente.`,
         });
       });
+  }
+
+  /**
+   * O item do menu que abriu o diálogo já não existe para receber o foco de volta. Ele vai para o
+   * botão da linha ou, se um filtro a escondeu, para a busca.
+   */
+  private focarLinha(id: Id, soSePerdido = false): void {
+    if (this.destruicao.destroyed) return;
+    afterNextRender(
+      () => {
+        const { activeElement, body } = document;
+        if (soSePerdido && activeElement !== body) return;
+        const alvo =
+          document.getElementById(`acoes-${id}`) ??
+          this.elemento.querySelector<HTMLElement>('[type=search]');
+        alvo?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   private alterarStatus({ id }: Documento, status: StatusDocumentoEditavel) {
