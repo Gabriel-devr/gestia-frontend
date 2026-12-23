@@ -13,7 +13,7 @@ import { estaAtrasada, estaEmAberto, explicarPrazo } from './prazo';
   imports: [Avatar],
   template: `
     <div class="texto">
-      <h3 [class.encerrada]="!emAberto()">{{ acao().titulo }}</h3>
+      <h3 [attr.aria-level]="nivel()" [class.encerrada]="!emAberto()">{{ acao().titulo }}</h3>
       <p>{{ origem() }}</p>
     </div>
     @if (comPessoas()) {
@@ -95,6 +95,8 @@ import { estaAtrasada, estaEmAberto, explicarPrazo } from './prazo';
 })
 export class LinhaAcao {
   readonly acao = input.required<Acao>();
+  /** Nível do título para o leitor de tela. Use 2 quando a lista vem direto abaixo do `h1`. */
+  readonly nivel = input<2 | 3>(3);
   readonly comPessoas = input(false, { transform: booleanAttribute });
 
   protected readonly emAberto = computed(() => estaEmAberto(this.acao()));

@@ -69,7 +69,7 @@
     <ul>
       @for (acao of visiveis(); track acao.id) {
         <li>
-          <app-linha-acao [acao]="acao" comPessoas>
+          <app-linha-acao [acao]="acao" [nivel]="2" comPessoas>
             <app-seletor-status [acao]="acao" podeCancelar (mudar)="mudarStatus(acao, $event)" />
           </app-linha-acao>
         </li>
