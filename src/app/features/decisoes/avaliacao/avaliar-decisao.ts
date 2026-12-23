@@ -1,5 +1,14 @@
 import type { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  type ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
@@ -77,6 +86,12 @@ export class AvaliarDecisao {
     computation: () => false,
   });
 
+  private readonly tituloDoResultado = viewChild<ElementRef<HTMLElement>>('resultado');
+  private readonly focarResultado = linkedSignal<Id, boolean>({
+    source: this.decisaoId,
+    computation: () => false,
+  });
+
   private readonly euId = computed(() => this.auth.usuario()?.id);
   protected readonly ehMinha = computed(() => this.decisao()?.propostaPor.id === this.euId());
   protected readonly proponente = computed(() =>
@@ -97,7 +112,8 @@ export class AvaliarDecisao {
     if (!avaliadaPor || !avaliadaEm) return null;
     const dia = dataCurta(avaliadaEm);
     return {
-      titulo: `${status === 'Aprovada' ? 'Aprovada' : 'Rejeitada'} por ${nomear(avaliadaPor, this.euId())}`,
+      // Em revisão é uma aprovada que cita um documento substituído depois.
+      titulo: `${status === 'Rejeitada' ? 'Rejeitada' : 'Aprovada'} por ${nomear(avaliadaPor, this.euId())}`,
       comentario: comentarioAvaliacao,
       dia,
       quando: `${dia}, às ${horaCurta(avaliadaEm)}`,
@@ -113,6 +129,16 @@ export class AvaliarDecisao {
     ].filter(({ texto }) => texto);
   });
 
+  constructor() {
+    // Os botões que abriram o diálogo saem da tela; o foco segue para o que ficou no lugar deles.
+    afterRenderEffect(() => {
+      const titulo = this.tituloDoResultado()?.nativeElement;
+      if (!titulo || !this.focarResultado()) return;
+      titulo.focus();
+      this.focarResultado.set(false);
+    });
+  }
+
   protected avaliar(decisao: Decisao, resposta: DadosDialogoAvaliacao['resposta']): void {
     this.dialogos
       .abrir<DialogoAvaliacao, ResultadoAvaliacao, DadosDialogoAvaliacao>(DialogoAvaliacao, {
@@ -122,6 +148,7 @@ export class AvaliarDecisao {
       .afterClosed()
       .subscribe((resultado) => {
         if (!resultado) return;
+        this.focarResultado.set(true);
         if (resultado === 'ja-avaliada') {
           this.resposta.reload();
           this.notificacao.info('Esta decisão já foi avaliada', {

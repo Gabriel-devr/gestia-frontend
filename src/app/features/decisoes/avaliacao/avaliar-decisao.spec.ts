@@ -56,6 +56,7 @@ describe('AvaliarDecisao', () => {
   async function abrir(decisao: Decisao) {
     service.obter.mockReturnValue(of(decisao));
     fixture = TestBed.createComponent(AvaliarDecisao);
+    document.body.append(fixture.nativeElement as HTMLElement);
     fixture.componentRef.setInput('equipeId', 'e1');
     fixture.componentRef.setInput('decisaoId', 'd1');
     await fixture.whenStable();
@@ -120,6 +121,7 @@ describe('AvaliarDecisao', () => {
     expect(raiz.querySelector('.avaliacao')!.textContent).toContain(
       'Rejeitada por Marina Couto (você)',
     );
+    expect(document.activeElement?.textContent).toBe('Rejeitada por Marina Couto (você)');
   });
 
   it('aprova sem comentário e oferece criar a ação', async () => {
@@ -140,6 +142,19 @@ describe('AvaliarDecisao', () => {
       '/equipes/e1/acoes?decisao=d1',
     );
     expect(notificacao.sucesso.mock.calls[0]?.[1].acao?.rotulo).toBe('Criar ação');
+  });
+
+  it('em revisão, diz quem aprovou, e não que foi rejeitada', async () => {
+    await abrir({
+      ...pendente,
+      status: 'EmRevisao',
+      avaliadaPor: { id: 'p1', nome: 'Marina Couto' },
+      avaliadaEm: '2026-12-22T12:00:00Z',
+    });
+    expect(raiz.querySelector('.avaliacao h2')!.textContent).toBe(
+      'Aprovada por Marina Couto (você)',
+    );
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('mostra a resposta da outra pessoa se ela avaliou antes', async () => {
