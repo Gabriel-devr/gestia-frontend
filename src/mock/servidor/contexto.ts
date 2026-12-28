@@ -70,6 +70,22 @@ export class Contexto extends ContextoPublico {
     return this.banco.equipes.filter((e) => this.dirige(e.id));
   }
 
+  /**
+   * O Admin alcança a empresa toda, menos a própria senha. O Diretor, só os colaboradores das
+   * equipes que dirige, e nunca quem também dirige alguma: com a senha nova, ele poderia agir na
+   * outra equipe.
+   */
+  podeRedefinirSenha(usuarioId: Id): boolean {
+    if (usuarioId === this.usuario.id) return false;
+    if (this.ehAdmin) return true;
+    if (this.banco.equipes.some((e) => this.banco.vinculo(e.id, usuarioId)?.papel === 'Diretor')) {
+      return false;
+    }
+    return this.equipesDirigidas().some(
+      (e) => this.banco.vinculo(e.id, usuarioId)?.papel === 'Colaborador',
+    );
+  }
+
   exigirAdmin(): void {
     if (!this.ehAdmin) throw semPermissao();
   }

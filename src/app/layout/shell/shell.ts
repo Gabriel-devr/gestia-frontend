@@ -91,7 +91,7 @@ export class Shell {
   }
 
   protected sair(): void {
-    this.auth.sair();
+    this.auth.encerrar();
     void this.router.navigateByUrl(rotaDeLogin(this.caminho()));
   }
 }

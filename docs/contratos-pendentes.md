@@ -75,7 +75,8 @@ Não estão nos documentos. Confirme antes de implementá-las na API.
 - O relatório não aceita período que termina no futuro.
 - A geração do relatório responde só quando ele fica pronto. Se a pessoa sair da tela antes, o pedido é cancelado e nada deve ser salvo.
 
-## Pontos em aberto
+## Pontos resolvidos
 
-- **Senha de quem dirige outra equipe:** `MembroEquipe` só traz o papel na equipe aberta. Se a pessoa é colaboradora ali e dirige outra, o Diretor só descobre que não pode redefinir a senha quando a API recusa com 403. Um campo `podeRedefinirSenha` em `GET /api/equipes/{id}/membros` deixaria o botão bloqueado desde o início.
-- **Último Diretor:** nada impede encerrar o vínculo do único Diretor, nem o Admin criar uma equipe sem nenhum. As decisões dela ficariam sem quem avalie.
+- **Senha de quem dirige outra equipe:** cada `MembroEquipe` traz `podeRedefinirSenha`, calculado para quem pergunta. A tela bloqueia o botão com ele.
+- **Último diretor:** a API recusa com 409 encerrar o vínculo do único diretor ativo.
+- **Sessão:** o token de acesso dura poucos minutos. `POST /api/auth/renovar` troca o cookie da sessão por outro token, e `POST /api/auth/sair` a encerra no servidor.

@@ -116,6 +116,13 @@ export const rotasAcesso: Rota[] = [
     return semConteudo();
   }),
 
+  // Os tokens daqui não vencem. Um 401 é sempre o fim da sessão.
+  rotaPublica('POST', '/auth/renovar', () => {
+    throw falha(401, 'Sua sessão terminou. Entre de novo.');
+  }),
+
+  rotaPublica('POST', '/auth/sair', () => semConteudo()),
+
   rota('GET', '/me', 'logado', ({ banco, usuario }): UsuarioAtual => {
     const organizacao = banco.organizacoes.find((o) => o.id === usuario.organizacaoId);
     return {

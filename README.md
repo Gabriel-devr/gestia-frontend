@@ -2,7 +2,7 @@
 
 Front-end da Gestia, a plataforma que guarda o conhecimento de cada equipe, liga as decisões às fontes que as embasaram e acompanha as ações que saem delas.
 
-Angular 22, Angular Material, SCSS e TypeScript estrito. Por enquanto roda com dados simulados, sem depender do back-end.
+Angular 22, Angular Material, SCSS e TypeScript estrito. Usa a API da Gestia e também roda com dados simulados.
 
 ## Como o sistema funciona
 
@@ -32,17 +32,19 @@ npm install
 npm start
 ```
 
-Abra http://localhost:4200.
+Abra http://localhost:4200. A API precisa estar rodando em http://localhost:5000: o `proxy.conf.json` leva `/api` até ela. Para usar só o front, veja [Dados simulados](#dados-simulados).
 
-| Comando          | O que faz                                        |
-| ---------------- | ------------------------------------------------ |
-| `npm start`      | Servidor de desenvolvimento, com dados simulados |
-| `npm run build`  | Build de produção, sem o mock                    |
-| `npm test`       | Testes unitários                                 |
-| `npm run lint`   | Lint, incluindo as fronteiras entre camadas      |
-| `npm run format` | Formata com o Prettier                           |
+| Comando          | O que faz                                       |
+| ---------------- | ----------------------------------------------- |
+| `npm start`      | Servidor de desenvolvimento, ligado à API local |
+| `npm run build`  | Build de produção, sem o mock                   |
+| `npm test`       | Testes unitários                                |
+| `npm run lint`   | Lint, incluindo as fronteiras entre camadas     |
+| `npm run format` | Formata com o Prettier                          |
 
 ## Dados simulados
+
+Para trabalhar sem a API, mude `useMock` para `true` em `src/environments/environment.development.ts`.
 
 - O conteúdo é o das telas do design, com as datas movidas para perto de hoje.
 - Tudo fica em memória: recarregar a página volta aos dados iniciais. A sessão continua, exceto a de quem foi cadastrado durante o teste.
@@ -89,12 +91,11 @@ As rotas e os guards já existem. Troque `PaginaProvisoria` pelo componente da t
 
 O layout dá 40 px de margem ao conteúdo. Uma tela que precise ir até as bordas declara `data: { semMargem: true }` na rota. O menu de cada papel fica em `layout/navegacao/menus.ts`.
 
-Os erros da API já são tratados: 401 volta ao login, 403 abre "Sem permissão" e os demais viram toast. Os services de formulário deixam a tela mostrar os erros de validação; use `lerProblema(erro)` para obter as mensagens por campo.
+Os erros da API já são tratados: no 401, o token de acesso é renovado e o pedido, repetido uma vez; se a sessão acabou, a pessoa volta ao login. O 403 abre "Sem permissão" e os demais viram toast. Os services de formulário deixam a tela mostrar os erros de validação; use `lerProblema(erro)` para obter as mensagens por campo.
 
-## Trocar o mock pela API
+## Ligação com a API
 
-1. Em `src/environments/environment.development.ts`, mude `useMock` para `false` e ajuste `apiUrl`.
-2. Em `src/environments/environment.ts`, preencha `apiUrl` com o endereço da API de produção. Vazio significa a mesma origem do site.
+O site e a API precisam estar na mesma origem, com `apiUrl` vazio: a sessão é renovada por um cookie que o navegador só envia assim. Em desenvolvimento, o `proxy.conf.json` cuida disso; em produção, a hospedagem do site precisa levar `/api` à API.
 
 O build de produção não inclui o código do mock. Quando ele não for mais necessário, apague `src/mock` e a linha `carregarMock` do environment de desenvolvimento; nenhuma tela ou service muda.
 
