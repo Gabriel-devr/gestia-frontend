@@ -73,7 +73,8 @@
               "buildTarget": "gestia-frontend:build:production"
             },
             "development": {
-              "buildTarget": "gestia-frontend:build:development"
+              "buildTarget": "gestia-frontend:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
