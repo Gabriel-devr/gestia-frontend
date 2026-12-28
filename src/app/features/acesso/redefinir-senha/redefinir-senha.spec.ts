@@ -8,11 +8,11 @@ import { RedefinirSenha } from './redefinir-senha';
 
 describe('RedefinirSenha', () => {
   async function criar(resposta: unknown, token?: string) {
-    const sair = vi.fn();
+    const encerrar = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: AuthService, useValue: { sair } },
+        { provide: AuthService, useValue: { encerrar } },
         { provide: AcessoService, useValue: { redefinirSenha: () => resposta } },
       ],
     });
@@ -29,7 +29,7 @@ describe('RedefinirSenha', () => {
       tela.querySelector('form')!.dispatchEvent(new Event('submit'));
       await fixture.whenStable();
     };
-    return { tela, enviar, sair };
+    return { tela, enviar, encerrar };
   }
 
   it('sem token, já abre como link expirado', async () => {
@@ -38,17 +38,17 @@ describe('RedefinirSenha', () => {
   });
 
   it('exige a mesma senha nas duas', async () => {
-    const { tela, enviar, sair } = await criar(of(undefined), 't');
+    const { tela, enviar, encerrar } = await criar(of(undefined), 't');
     await enviar('nova12345', 'outra12345');
     expect(tela.textContent).toContain('As duas senhas estão diferentes.');
-    expect(sair).not.toHaveBeenCalled();
+    expect(encerrar).not.toHaveBeenCalled();
   });
 
   it('ao salvar, encerra a sessão aberta no navegador', async () => {
-    const { tela, enviar, sair } = await criar(of(undefined), 't');
+    const { tela, enviar, encerrar } = await criar(of(undefined), 't');
     await enviar('nova12345', 'nova12345');
     expect(tela.querySelector('h1')?.textContent).toBe('Senha alterada');
-    expect(sair).toHaveBeenCalled();
+    expect(encerrar).toHaveBeenCalled();
   });
 
   it('com o link recusado pela API, oferece pedir outro', async () => {

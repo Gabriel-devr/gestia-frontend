@@ -71,7 +71,7 @@ export class RedefinirSenha {
     this.acesso.redefinirSenha({ token, novaSenha }).subscribe({
       next: () => {
         // O link pode ter sido aberto com outra sessão ativa; a próxima entrada é com a senha nova.
-        this.auth.sair();
+        this.auth.encerrar();
         this.salva.set(true);
       },
       error: (erro: unknown) => {

@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { api } from '@core/http/api';
 import { tratarNaTela } from '@core/http/contexto';
@@ -40,6 +40,9 @@ interface DadosDaSessao {
 /** A tela sem permissão relê a sessão; se isso também levasse a ela, seria um laço. */
 const SEM_DESVIO = { context: tratarNaTela(403) };
 
+/** Quem pediu a renovação ou a saída já reage à falha; um aviso daqui sairia em dobro. */
+const SEM_AVISO = { context: tratarNaTela(0, 401, 429, 500, 502, 503, 504) };
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -49,6 +52,7 @@ export class AuthService {
   private readonly dados = signal<DadosDaSessao | null>(null);
   private readonly equipeSelecionadaId = signal<Id | null>(null);
   private carregamento: Observable<UsuarioAtual | null> | null = null;
+  private renovacao: Observable<void> | null = null;
   private numeroDaSessao = 0;
   private readonly _encerrada = new Subject<void>();
 
@@ -96,6 +100,34 @@ export class AuthService {
     );
   }
 
+  /**
+   * Troca o token vencido por outro, com o cookie que só o servidor lê. Vários pedidos recusados ao
+   * mesmo tempo esperam a mesma troca. Falha com 401 se a sessão acabou.
+   */
+  renovar(): Observable<void> {
+    if (!this.renovacao) {
+      const sessao = this.sessao;
+      const usuarioId = this.usuario()?.id;
+      const renovacao: Observable<void> = this.http
+        .post<RespostaLogin>(api('/auth/renovar'), null, SEM_AVISO)
+        .pipe(
+          map(({ token, usuario }) => {
+            // O cookie é um só no navegador: outra aba pode ter entrado com outra conta.
+            if (usuarioId && usuario.id !== usuarioId) throw new HttpErrorResponse({ status: 401 });
+            if (this.sessao !== sessao) return;
+            this.armazenamento.gravarToken(token);
+            this._token.set(token);
+          }),
+          finalize(() => {
+            if (this.renovacao === renovacao) this.renovacao = null;
+          }),
+          shareReplay(1),
+        );
+      this.renovacao = renovacao;
+    }
+    return this.renovacao;
+  }
+
   /** Garante os dados do usuário em memória. Emite nulo quando não há sessão. */
   carregar(): Observable<UsuarioAtual | null> {
     const usuario = this.usuario();
@@ -134,7 +166,16 @@ export class AuthService {
     return this.equipes().find((e) => e.equipeId === equipeId)?.papel ?? null;
   }
 
-  /** Encerra a sessão. Quem chama decide para onde navegar. */
+  /** A pessoa quis sair: a sessão acaba também no servidor. Quem chama decide para onde navegar. */
+  encerrar(): void {
+    // Sai antes de limpar, ainda com o token. Se falhar, a saída vale neste navegador.
+    this.http.post<void>(api('/auth/sair'), null, SEM_AVISO).subscribe({ error: () => undefined });
+    this.sair();
+    // A sessão do navegador é uma só, e acabou para todas as abas.
+    this.armazenamento.apagarToken();
+  }
+
+  /** Esquece a sessão neste navegador. Quem chama decide para onde navegar. */
   sair(): void {
     this.limpar();
     this._encerrada.next();
@@ -142,11 +183,13 @@ export class AuthService {
 
   private limpar(): void {
     this.numeroDaSessao++;
-    this.armazenamento.apagarToken();
+    // Outra aba pode ter entrado com outra conta: o token dela fica.
+    if (this.armazenamento.lerToken() === this._token()) this.armazenamento.apagarToken();
     this._token.set(null);
     this.dados.set(null);
     this.equipeSelecionadaId.set(null);
     this.carregamento = null;
+    this.renovacao = null;
   }
 
   private buscarDados(): Observable<UsuarioAtual> {

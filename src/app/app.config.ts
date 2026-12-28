@@ -15,6 +15,7 @@ import {
 } from '@angular/router';
 import { erroInterceptor } from '@core/http/erro.interceptor';
 import { jwtInterceptor } from '@core/http/jwt.interceptor';
+import { renovacaoInterceptor } from '@core/http/renovacao.interceptor';
 import { TituloStrategy } from '@core/navegacao/titulo.strategy';
 import { CARREGAR_TOAST } from '@core/notificacoes/toast';
 import { routes } from './app.routes';
@@ -26,7 +27,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // Os interceptors vindos da injeção rodam por último: é por ali que o mock se encaixa.
     provideHttpClient(
-      withInterceptors([erroInterceptor, jwtInterceptor]),
+      withInterceptors([erroInterceptor, renovacaoInterceptor, jwtInterceptor]),
       withInterceptorsFromDi(),
     ),
     provideRouter(
