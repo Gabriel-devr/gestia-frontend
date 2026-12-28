@@ -23,6 +23,8 @@ export interface MembroEquipe {
   papel: PapelEquipe;
   ativo: boolean;
   entrouEm: DataHora;
+  /** Se quem está logado pode redefinir a senha desta pessoa. */
+  podeRedefinirSenha: boolean;
 }
 
 export interface EquipeResumo {

@@ -154,7 +154,15 @@ export function verRelatorio(banco: BancoMock, linha: LinhaRelatorio): Relatorio
   };
 }
 
-export function verMembro(banco: BancoMock, vinculo: LinhaVinculo): MembroEquipe {
+/** Depende de quem pergunta. As visões que não mostram os membros não precisam dela. */
+type PodeRedefinirSenha = (usuarioId: Id) => boolean;
+const ninguem: PodeRedefinirSenha = () => false;
+
+export function verMembro(
+  banco: BancoMock,
+  vinculo: LinhaVinculo,
+  podeRedefinirSenha = ninguem,
+): MembroEquipe {
   const usuario = banco.usuarios.find((u) => u.id === vinculo.usuarioId);
   return {
     usuarioId: vinculo.usuarioId,
@@ -163,18 +171,27 @@ export function verMembro(banco: BancoMock, vinculo: LinhaVinculo): MembroEquipe
     papel: vinculo.papel,
     ativo: usuario?.ativo ?? false,
     entrouEm: vinculo.entrouEm,
+    podeRedefinirSenha: podeRedefinirSenha(vinculo.usuarioId),
   };
 }
 
-export function verMembros(banco: BancoMock, equipeId: Id): MembroEquipe[] {
+export function verMembros(
+  banco: BancoMock,
+  equipeId: Id,
+  podeRedefinirSenha = ninguem,
+): MembroEquipe[] {
   return banco.vinculos
     .filter((v) => v.equipeId === equipeId && !v.saiuEm)
-    .map((v) => verMembro(banco, v))
+    .map((v) => verMembro(banco, v, podeRedefinirSenha))
     .sort(direcaoPrimeiro);
 }
 
-export function verEquipe(banco: BancoMock, linha: LinhaEquipe): EquipeDetalhe {
-  const membros = verMembros(banco, linha.id);
+export function verEquipe(
+  banco: BancoMock,
+  linha: LinhaEquipe,
+  podeRedefinirSenha = ninguem,
+): EquipeDetalhe {
+  const membros = verMembros(banco, linha.id, podeRedefinirSenha);
   return {
     id: linha.id,
     nome: linha.nome,

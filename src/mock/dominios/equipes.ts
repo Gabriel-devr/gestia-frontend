@@ -23,6 +23,8 @@ function podeSerMembro(ctx: Contexto, usuarioId: Id | undefined): boolean {
   );
 }
 
+const podeRedefinirSenha = (ctx: Contexto) => (usuarioId: Id) => ctx.podeRedefinirSenha(usuarioId);
+
 /** Quem volta para a equipe reabre o vínculo antigo, porque a chave é equipe + usuário. */
 function vincular(ctx: Contexto, equipeId: Id, { usuarioId, papel }: AdicionarMembro) {
   const vinculo: LinhaVinculo = { equipeId, usuarioId, papel, entrouEm: agora(), saiuEm: null };
@@ -78,10 +80,12 @@ export const rotasEquipes: Rota[] = [
     ctx.banco.equipes.push(equipe);
     if (!ctx.ehAdmin) vincular(ctx, equipe.id, { usuarioId: ctx.usuario.id, papel: 'Diretor' });
     convidados.forEach((m) => vincular(ctx, equipe.id, m));
-    return criado(verEquipe(ctx.banco, equipe));
+    return criado(verEquipe(ctx.banco, equipe, podeRedefinirSenha(ctx)));
   }),
 
-  rota('GET', '/equipes/:equipeId', 'empresa', (ctx) => verEquipe(ctx.banco, ctx.exigirGestao())),
+  rota('GET', '/equipes/:equipeId', 'empresa', (ctx) =>
+    verEquipe(ctx.banco, ctx.exigirGestao(), podeRedefinirSenha(ctx)),
+  ),
 
   rota('PUT', '/equipes/:equipeId', 'empresa', (ctx) => {
     ctx.exigirAdmin();
@@ -90,11 +94,11 @@ export const rotasEquipes: Rota[] = [
     validarNome(ctx, nome, equipe.id);
     equipe.nome = nome?.trim() ?? equipe.nome;
     equipe.descricao = descricao?.trim() ?? '';
-    return verEquipe(ctx.banco, equipe);
+    return verEquipe(ctx.banco, equipe, podeRedefinirSenha(ctx));
   }),
 
   rota('GET', '/equipes/:equipeId/membros', 'empresa', (ctx) =>
-    verMembros(ctx.banco, ctx.exigirGestao().id),
+    verMembros(ctx.banco, ctx.exigirGestao().id, podeRedefinirSenha(ctx)),
   ),
 
   rota('POST', '/equipes/:equipeId/membros', 'empresa', (ctx) => {
@@ -108,13 +112,23 @@ export const rotasEquipes: Rota[] = [
     if (ctx.banco.vinculo(equipe.id, usuarioId)) {
       throw falha(409, 'Esta pessoa já faz parte da equipe.');
     }
-    return criado(verMembro(ctx.banco, vincular(ctx, equipe.id, { usuarioId, papel })));
+    const vinculo = vincular(ctx, equipe.id, { usuarioId, papel });
+    return criado(verMembro(ctx.banco, vinculo, podeRedefinirSenha(ctx)));
   }),
 
   rota('DELETE', '/equipes/:equipeId/membros/:usuarioId', 'empresa', (ctx) => {
     const equipe = ctx.exigirGestao();
     const vinculo = ctx.banco.vinculo(equipe.id, ctx.param('usuarioId'));
     if (!vinculo) throw naoEncontrado('Este vínculo');
+    const restaDirecao = verMembros(ctx.banco, equipe.id).some(
+      (m) => m.papel === 'Diretor' && m.ativo && m.usuarioId !== vinculo.usuarioId,
+    );
+    if (vinculo.papel === 'Diretor' && !restaDirecao) {
+      throw falha(
+        409,
+        'A equipe não pode ficar sem diretor. Adicione outro antes de encerrar este vínculo.',
+      );
+    }
     vinculo.saiuEm = agora();
     return semConteudo();
   }),

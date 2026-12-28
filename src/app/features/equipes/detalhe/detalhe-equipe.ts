@@ -124,12 +124,15 @@ export class DetalheEquipe {
     this.dialogosDeEquipe.cadastrarMembro({ equipeId: id }).subscribe(() => this.equipe.reload());
   }
 
-  /** Vazio quando pode. Quem dirige só outra equipe é recusado pela API, com a mesma explicação. */
-  protected porQueNaoRedefinir({ usuarioId, papel }: MembroEquipe): string {
+  /** Vazio quando pode. */
+  protected porQueNaoRedefinir({ usuarioId, papel, podeRedefinirSenha }: MembroEquipe): string {
     if (usuarioId === this.auth.usuario()?.id) {
       return 'Para trocar a sua, saia e use “Esqueci a senha”.';
     }
-    return papel === 'Diretor' ? 'Só o Admin redefine a senha de quem dirige uma equipe.' : '';
+    if (papel === 'Diretor') return 'Só o Admin redefine a senha de quem dirige uma equipe.';
+    return podeRedefinirSenha
+      ? ''
+      : 'Esta pessoa dirige outra equipe. Só o Admin redefine a senha dela.';
   }
 
   protected redefinirSenha({ usuarioId, nome, email }: MembroEquipe): void {
@@ -151,7 +154,7 @@ export class DetalheEquipe {
         ...(semDirecao && {
           aviso: {
             titulo: euMesmo ? 'Só você dirige esta equipe' : `${nome} é a única pessoa na direção`,
-            texto: `Sem diretor, ninguém aprova decisões em ${equipe.nome}. Se puder, adicione outro diretor antes.`,
+            texto: `Sem diretor, ninguém aprova decisões em ${equipe.nome}. Adicione outro diretor antes de encerrar este vínculo.`,
           },
         }),
         confirmar: 'Encerrar vínculo',

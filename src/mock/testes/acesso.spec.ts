@@ -241,6 +241,26 @@ describe('mock: acesso e pessoas', () => {
     });
   });
 
+  it('não deixa a equipe sem diretor', async () => {
+    const helena = await entrarComo('helena');
+    const vinculo = `/equipes/${EQUIPE.compras}/membros/${PESSOA.beatriz}` as const;
+    expect(await statusDe(helena.delete(vinculo))).toBe(409);
+  });
+
+  it('diz de quem o Diretor pode redefinir a senha', async () => {
+    const daEquipe = async (quem: 'beatriz' | 'helena') => {
+      const cliente = await entrarComo(quem);
+      const { membros } = await cliente.get<EquipeDetalhe>(`/equipes/${EQUIPE.compras}`);
+      return (id: string) => membros.find((m) => m.usuarioId === id)?.podeRedefinirSenha;
+    };
+    const paraBeatriz = await daEquipe('beatriz');
+    expect(paraBeatriz(PESSOA.rafael)).toBe(true);
+    // Colaboradora aqui, mas dirige o Jurídico.
+    expect(paraBeatriz(PESSOA.marina)).toBe(false);
+    expect(paraBeatriz(PESSOA.beatriz)).toBe(false);
+    expect((await daEquipe('helena'))(PESSOA.marina)).toBe(true);
+  });
+
   it('desativar alguém corta o acesso; o Admin não desativa a si mesmo', async () => {
     const helena = await entrarComo('helena');
     const rafael = await entrarComo('rafael');

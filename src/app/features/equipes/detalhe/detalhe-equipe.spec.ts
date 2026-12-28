@@ -9,13 +9,19 @@ import { Dialogos } from '@shared/ui/dialogo/dialogos';
 import { NEVER, of, throwError } from 'rxjs';
 import { DetalheEquipe } from './detalhe-equipe';
 
-const membro = (nome: string, papel: PapelEquipe, ativo = true): MembroEquipe => ({
+const membro = (
+  nome: string,
+  papel: PapelEquipe,
+  ativo = true,
+  podeRedefinirSenha = papel === 'Colaborador',
+): MembroEquipe => ({
   usuarioId: nome.toLowerCase(),
   nome,
   email: `${nome.toLowerCase()}@x.com.br`,
   papel,
   ativo,
   entrouEm: '2026-01-08T12:00:00Z',
+  podeRedefinirSenha,
 });
 
 describe('DetalheEquipe', () => {
@@ -107,11 +113,20 @@ describe('DetalheEquipe', () => {
 
   it('ao Diretor, oferece a senha só de colaboradores e não deixa editar a equipe', async () => {
     redefinirSenha.mockReturnValue(of());
-    const { tela } = await criar([membro('Bia', 'Diretor'), membro('Caio', 'Colaborador')], true);
+    const { tela } = await criar(
+      [
+        membro('Bia', 'Diretor'),
+        membro('Caio', 'Colaborador'),
+        membro('Davi', 'Colaborador', true, false),
+      ],
+      true,
+    );
     const senha = (nome: string) =>
       tela.querySelector<HTMLElement>(`[aria-label="Redefinir senha de ${nome}"]`)!;
     expect(senha('Bia').getAttribute('aria-disabled')).toBe('true');
+    expect(senha('Davi').getAttribute('aria-disabled')).toBe('true');
     senha('Bia').click();
+    senha('Davi').click();
     expect(redefinirSenha).not.toHaveBeenCalled();
     senha('Caio').click();
     expect(redefinirSenha).toHaveBeenCalledWith({
