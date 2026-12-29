@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "angular",
+  "outputDirectory": "dist/gestia-frontend/browser",
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "https://gestia-api-production.up.railway.app/api/$1",
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-gestia-origem" },
+          "args": "$PROXY_SEGREDO",
+          "env": ["PROXY_SEGREDO"]
+        }
+      ]
+    },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/index.html" }
+  ]
+}
